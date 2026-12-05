@@ -137,4 +137,6 @@ async function loginConReintentos() {
 loginConReintentos();
 
 const { initConsole } = require('./console');
-client.once('ready', () => initConsole(client));
+// discord.js >=14.27 emite 'clientReady' (en v15 desaparecerá 'ready'; escuchar
+// 'ready' además imprime un DeprecationWarning en cada arranque).
+client.once('clientReady', () => initConsole(client));

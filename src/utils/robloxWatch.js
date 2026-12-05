@@ -18,6 +18,7 @@ let enCurso = false;
 let dmUser = null;
 let avisoDmFallo = false;
 let avisoApiFallo = false;
+let avisoAmigosFallo = false;
 
 const estado = new Map();         // id Roblox -> 'offline' | 'web' | 'juego:<placeId>' | 'studio'
 const nombres = new Map();        // id Roblox -> nombre de usuario en Roblox
@@ -147,6 +148,14 @@ async function revisarPares({ silencioso = false } = {}) {
     return lineas;
 }
 
+// Un solo aviso en consola si friends/count falla (Roblox ha respondido 404 de
+// forma puntual); mientras falle se salta el aviso de amigos sin spamear.
+function avisarFalloAmigos(motivo) {
+    if (avisoAmigosFallo) return;
+    avisoAmigosFallo = true;
+    console.error(`[RobloxWatch] No pude consultar friends/count (${motivo}); mientras falle no habrá avisos de amigos (el resto sigue funcionando). Se avisa una sola vez.`);
+}
+
 // Recuento de amigos (endpoint público; la lista de nombres exige cookie).
 // Devuelve las líneas de cambio para mandarlas juntas en un solo DM.
 async function revisarAmigos({ silencioso = false } = {}) {
@@ -156,7 +165,10 @@ async function revisarAmigos({ silencioso = false } = {}) {
         try {
             const r = await fetch(`https://friends.roblox.com/v1/users/${id}/friends/count`);
             if (r.ok) cuenta = (await r.json()).count;
-        } catch {}
+            else avisarFalloAmigos(`HTTP ${r.status}`);
+        } catch (e) {
+            avisarFalloAmigos(e.message || e);
+        }
         if (cuenta === null || typeof cuenta !== 'number') continue;
         const antes = amigos.get(id);
         amigos.set(id, cuenta);
@@ -250,6 +262,7 @@ function reiniciar() {
     contadorRevisiones = 0;
     primeraRevision = true;
     avisoApiFallo = false;
+    avisoAmigosFallo = false;
 }
 
 function iniciarRobloxWatch(cli) {
