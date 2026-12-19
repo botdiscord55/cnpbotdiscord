@@ -6,6 +6,7 @@ const {
 const { getPlantilla, updatePlantilla } = require('../database/plantillas');
 const { resolverReclamacion } = require('../database/reclamaciones');
 const { logAction } = require('../utils/actionLog');
+const { esInstructor } = require('../utils/plantillasCard');
 
 module.exports = [
     {
@@ -25,7 +26,23 @@ module.exports = [
                 return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
             }
 
-            if (confirmacion !== 'CONFIRMAR') {
+            if (plantilla.userId !== interaction.user.id && !(await esInstructor(interaction))) {
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'retirar', motivo: 'no es el solicitante ni instructor' });
+                const errorContainer = new ContainerBuilder()
+                    .setAccentColor(0xed4245)
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Solo el solicitante o un instructor pueden retirar esta plantilla.`)
+                    );
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+            }
+
+            const confirmacionNormalizada = (confirmacion || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .replace(/[^a-z]/g, '');
+
+            if (confirmacionNormalizada !== 'confirmar') {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'retirar', motivo: 'debías escribir CONFIRMAR' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)

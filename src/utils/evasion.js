@@ -1,6 +1,7 @@
 const {
     ContainerBuilder,
     TextDisplayBuilder,
+    EmbedBuilder,
     SeparatorBuilder,
     SeparatorSpacingSize,
     ActionRowBuilder,
@@ -13,6 +14,7 @@ const { getVetoByUser, createVeto, updateVeto } = require('../database/vetos');
 const { registrarTestMsg } = require('../database/testmsgs');
 const { checkRole } = require('../buttons/veto');
 const { logAction } = require('./actionLog');
+const { envGuild, rolesDe } = require('./servidores');
 
 const SEG = 1000;
 const MIN = 60 * SEG;
@@ -24,15 +26,11 @@ const MUTE_TOPE_MS = 27 * DIA; // el máximo de Discord es 27 días
 const MOTIVO_EVASION = 'Evasión de CK 2/2: abandonó el servidor para evadir el Character Kill obligatorio';
 
 const DURACIONES_MENU = [
-    { label: '1 día', value: '1d' },
     { label: '3 días', value: '3d' },
-    { label: '5 días', value: '5d' },
     { label: '7 días', value: '7d' },
-    { label: '10 días', value: '10d' },
     { label: '14 días', value: '14d' },
     { label: '21 días', value: '21d' },
     { label: '27 días (tope del mute)', value: '27d' },
-    { label: '30 días', value: '30d' },
     { label: 'Personalizado...', value: 'custom' },
 ];
 
@@ -89,11 +87,14 @@ function evaluarRama(snapshot, { rolAceptada, rolDenegada2 } = {}) {
         return { rama: 'nuevo', detalle: 'Sin registro de salida (primera entrada o el bot estaba caído) → solo recibe el rol sin plantilla.' };
     }
     const roles = snapshot.roles || [];
-    const tieneDenegada2 = !!(rolDenegada2 && roles.includes(String(rolDenegada2)));
-    const tieneAceptada = !!(rolAceptada && roles.includes(String(rolAceptada)));
+    const idsDenegada2 = String(rolDenegada2 || '').split(',').map(s => s.trim()).filter(Boolean);
+    const idsAceptada = String(rolAceptada || '').split(',').map(s => s.trim()).filter(Boolean);
+    const rolEvadido = roles.find(id => idsDenegada2.includes(String(id))) || null;
+    const tieneDenegada2 = !!rolEvadido;
+    const tieneAceptada = idsAceptada.some(id => roles.includes(id));
 
     if (tieneDenegada2 && !tieneAceptada) {
-        return { rama: 'evasion', detalle: 'Tenía plantilla denegada 2/2 (CK obligatorio) al salir → se restaura TODO y se envía la tarjeta de veto por evasión.' };
+        return { rama: 'evasion', rolEvadido, detalle: 'Tenía plantilla denegada 2/2 (CK obligatorio) al salir → se restaura TODO y se envía la tarjeta de veto por evasión.' };
     }
     if (tieneAceptada) {
         return { rama: 'aceptada', detalle: 'Tenía plantilla aceptada al salir → es como abandonar: solo recibe el rol sin plantilla (sin castigo y sin restaurar).' };
@@ -106,15 +107,15 @@ function evaluarRama(snapshot, { rolAceptada, rolDenegada2 } = {}) {
 
 // ─── Snapshot ────────────────────────────────────────────────────────────────
 
-function rolesExcluidos() {
+function rolesExcluidos(ctx) {
     return new Set([
-        process.env.rolveto_academico,
-        process.env.vetoedadooc_insuficiente,
-    ].filter(Boolean).map(String));
+        ...rolesDe(ctx, 'rolveto_academico'),
+        ...rolesDe(ctx, 'vetoedadooc_insuficiente'),
+    ]);
 }
 
 function rolesRestaurables(member) {
-    const excluir = rolesExcluidos();
+    const excluir = rolesExcluidos(member);
     const out = [];
     for (const [roleId, role] of member.roles.cache) {
         if (roleId === member.guild.id) continue;
@@ -127,7 +128,7 @@ function rolesRestaurables(member) {
 
 async function restaurarMiembro(member, snapshot) {
     const restaurados = [];
-    const excluir = rolesExcluidos();
+    const excluir = rolesExcluidos(member);
     for (const roleId of (snapshot.roles || [])) {
         if (excluir.has(String(roleId))) continue;
         const role = member.guild.roles.cache.get(String(roleId));
@@ -155,7 +156,7 @@ async function restaurarMiembro(member, snapshot) {
 
 async function imponerVetoVigente(member, veto) {
     const detalles = [];
-    const vetoRoleId = process.env.rolveto_academico;
+    const vetoRoleId = envGuild(member, 'rolveto_academico');
     if (vetoRoleId) {
         try {
             if (!member.roles.cache.has(vetoRoleId)) {
@@ -177,7 +178,7 @@ async function imponerVetoVigente(member, veto) {
 
 async function avisarVetoVigente(client, member, veto, detalles) {
     try {
-        const canal = await client.channels.fetch(process.env.canalregistros_vetos);
+        const canal = await client.channels.fetch(envGuild(member, 'canalregistros_vetos'));
         const container = new ContainerBuilder()
             .setAccentColor(0xfee75c)
             .addTextDisplayComponents(
@@ -200,57 +201,52 @@ function parsearSuffix(suffix) {
     return { userId: s, esTest: false };
 }
 
-function tarjetaEvasion({ userId, nick, rolesRestaurados, esTest }) {
-    const container = new ContainerBuilder()
-        .setAccentColor(0xed4245)
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`### ${esTest ? '🧪 TEST — ' : ''}⚠ EVASIÓN DETECTADA — CK 2/2 evadido`)
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `> **Usuario:** <@${userId}> (\`${userId}\`)\n` +
-                `> **Apodo al salir:** ${nick || 'sin apodo'}\n` +
-                `> **Motivo:** Tenía plantilla denegada 2/2 (CK obligatorio), abandonó el servidor y ha vuelto para evadirlo.\n` +
-                `> **Restaurado al volver:** ${rolesRestaurados.length ? rolesRestaurados.join(' · ') : 'ningún rol (ya no existen)'}${nick ? ' + apodo' : ''}`
-            )
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                '-# **Elige la duración del veto:** mute real de Discord (máximo 27 días) + rol de veto por el tiempo total. ' +
-                'El veto se retira solo al cumplirse el plazo. «Personalizado...» admite `27d`, `1mes`, `2meses`, `1w`, `48h`...'
-            )
-        )
-        .addActionRowComponents(
-            new ActionRowBuilder().addComponents(
-                new StringSelectMenuBuilder()
-                    .setCustomId(`evadur_${esTest ? 'test_' : ''}${userId}`)
-                    .setPlaceholder('Elige la duración del veto (1 a 30 días)')
-                    .addOptions(DURACIONES_MENU)
-            )
-        )
-        .addActionRowComponents(
-            new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                    .setCustomId(`evadenegar_${esTest ? 'test_' : ''}${userId}`)
-                    .setLabel('No vetar')
-                    .setStyle(ButtonStyle.Secondary)
-                    .setEmoji(process.env.emoji_greytick)
-            )
-        );
-    return container;
+function mencionRol(id) {
+    const primero = String(id || '').split(',')[0].trim();
+    return primero ? `<@&${primero}>` : 'el rol de plantilla denegada 2/2';
 }
 
-async function enviarTarjetaEvasion(client, { userId, nick, rolesRestaurados, esTest }) {
-    const canal = await client.channels.fetch(process.env.canalregistros_vetos);
+function tarjetaEvasion({ userId, nick, rolesRestaurados, rolesTotales, esTest, guildId, rolEvadido }) {
+    const rolDenegada2 = envGuild({ guildId }, 'rolplantilla_denegada2');
+    const rolVeto = envGuild({ guildId }, 'rolveto_academico');
+    const total = Number(rolesTotales) || rolesRestaurados.length;
+    const restaur =
+        `<@${userId}> (ID: \`${userId}\`) ha abandonado y entrado al servidor evadiendo el rol ` +
+        `${mencionRol(rolEvadido || rolDenegada2)} o ${mencionRol(rolVeto)}.`;
+
+    const embed = new EmbedBuilder()
+        .setColor(0xed4245)
+        .setTitle('Evasión detectada')
+        .setDescription(
+            `${restaur}\n` +
+            `Se restauraron ${rolesRestaurados.length}/${total} role(s): ` +
+            `${rolesRestaurados.length ? rolesRestaurados.join(', ') : 'ninguno'}.`
+        );
+
+    const rowDuracion = new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder()
+            .setCustomId(`evadur_${esTest ? 'test_' : ''}${userId}`)
+            .setPlaceholder('Elige la duración del veto')
+            .addOptions(DURACIONES_MENU)
+    );
+
+    const rowNoVetar = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+            .setCustomId(`evadenegar_${esTest ? 'test_' : ''}${userId}`)
+            .setLabel('No vetar')
+            .setStyle(ButtonStyle.Secondary)
+            .setEmoji(process.env.emoji_yellowtick)
+    );
+
+    return { embed, rows: [rowDuracion, rowNoVetar] };
+}
+
+async function enviarTarjetaEvasion(client, { userId, nick, rolesRestaurados, rolesTotales, esTest, guildId, rolEvadido }) {
+    const canal = await client.channels.fetch(envGuild({ guildId }, 'canalregistros_vetos'));
+    const { embed, rows } = tarjetaEvasion({ userId, nick, rolesRestaurados, rolesTotales, esTest, guildId, rolEvadido });
     const enviado = await canal.send({
-        components: [tarjetaEvasion({ userId, nick, rolesRestaurados, esTest })],
-        flags: MessageFlagsBitField.Flags.IsComponentsV2,
+        embeds: [embed],
+        components: rows,
         ...(esTest ? { allowed_mentions: { parse: [] } } : {}),
     });
     if (esTest) registrarTestMsg(enviado && enviado.id, canal.id, 'evasion');
@@ -314,7 +310,7 @@ async function aplicarVetoMenu(interaction, suffix, dur, { nombreLog = 'elegir l
     const detalles = [];
     if (!esTest) {
         const target = await interaction.guild.members.fetch(userId).catch(() => null);
-        const vetoRoleId = process.env.rolveto_academico;
+        const vetoRoleId = envGuild(interaction, 'rolveto_academico');
         if (target && vetoRoleId) {
             try {
                 if (!target.roles.cache.has(vetoRoleId)) {
@@ -363,30 +359,22 @@ async function aplicarVetoMenu(interaction, suffix, dur, { nombreLog = 'elegir l
 
     // Tarjeta de confirmación (edición de la tarjeta original)
     const duracionRestante = dur.label;
-    const container = new ContainerBuilder()
-        .setAccentColor(esTest ? 0xfee75c : 0x57f287)
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`### ${esTest ? '🧪 TEST — ' : ''}${process.env.emoji_oposiciones} VETO CONFIRMADO — \`${vetoId}\``)
+    const embed = new EmbedBuilder()
+        .setColor(esTest ? 0xfee75c : 0x81c784)
+        .setTitle(`${esTest ? '🧪 TEST — ' : ''}VETO CONFIRMADO — ${vetoId}`)
+        .setDescription(
+            `> **Usuario:** <@${userId}>\n` +
+            `> **Duración:** ${duracionRestante}\n` +
+            `> **Termina:** <t:${Math.floor((ahora + dur.ms) / 1000)}:R>\n` +
+            `> **Motivo:** ${MOTIVO_EVASION}\n` +
+            `> **Confirmado por:** <@${interaction.user.id}>\n` +
+            (detalles.length ? `> **Aplicado:** ${detalles.join(' · ')}\n` : '')
         )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `> **Usuario:** <@${userId}>\n` +
-                `> **Duración:** ${duracionRestante}\n` +
-                `> **Termina:** <t:${Math.floor((ahora + dur.ms) / 1000)}:R>\n` +
-                `> **Motivo:** ${MOTIVO_EVASION}\n` +
-                `> **Confirmado por:** <@${interaction.user.id}>\n` +
-                (detalles.length ? `> **Aplicado:** ${detalles.join(' · ')}\n` : '')
-            )
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`-# 🔑 Código de retirada: \`${codigoRetiro}\``)
-        );
+        .setFooter({ text: `🔑 Código de retirada: ${codigoRetiro}` });
 
+    const rows = [];
     if (!esTest) {
-        container.addActionRowComponents(
+        rows.push(
             new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId(`quitar_veto_${userId}`)
@@ -398,8 +386,8 @@ async function aplicarVetoMenu(interaction, suffix, dur, { nombreLog = 'elegir l
     }
 
     const payload = {
-        components: [container],
-        flags: MessageFlagsBitField.Flags.IsComponentsV2,
+        embeds: [embed],
+        components: rows,
         ...(esTest ? { allowed_mentions: { parse: [] } } : {}),
     };
     try {

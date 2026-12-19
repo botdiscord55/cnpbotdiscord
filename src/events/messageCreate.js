@@ -63,6 +63,18 @@ async function handlePlantillas(message, args) {
     }
 }
 
+function buildComandosEmbed() {
+    return new EmbedBuilder()
+        .setTitle('Comandos')
+        .setColor(0x81c784)
+        .addFields(
+            { name: '!cambiarapodo @usuario <apodo>', value: 'Cambia el apodo de alguien.', inline: false },
+            { name: '!plantillas ver [@usuario]', value: 'Mira tus plantillas o las de la persona que menciones.', inline: false },
+            { name: '!plantillas vertotal', value: 'Números totales de plantillas. Solo instructores.', inline: false },
+            { name: '!comandos', value: 'Te manda esta lista por privado.', inline: false }
+        );
+}
+
 module.exports = {
     name: Events.MessageCreate,
     async execute(message) {
@@ -75,11 +87,16 @@ module.exports = {
             }
         }
 
-        if (message.author.id !== process.env.duenio_delbot) return;
         if (!message.content.startsWith('!')) return;
 
         const args = message.content.slice(1).trim().split(/ +/);
         const command = args.shift().toLowerCase();
+
+        // Además del dueño, estos IDs pueden usar !cambiarapodo.
+        const CAMBIARAPODO_IDS = [process.env.duenio_delbot, '1196137231426015334'].filter(Boolean);
+        if (message.author.id !== process.env.duenio_delbot) {
+            if (!(command === 'cambiarapodo' && CAMBIARAPODO_IDS.includes(message.author.id))) return;
+        }
 
         if (command === 'cambiarapodo') {
             const target = message.mentions.members.first();
@@ -88,173 +105,67 @@ module.exports = {
                 try { member = await message.guild.members.fetch(args[0]); } catch {}
             }
             if (!member) {
-                logAction(message, { tipo: 'comando', estado: 'warning', nombre: '!cambiarapodo', motivo: 'no se encontró el usuario' });
+                logAction(message, {
+                    tipo: 'comando',
+                    estado: 'warning',
+                    nombre: '!cambiarapodo',
+                    motivo: 'no se encontró el usuario',
+                    nota: args[0] ? `Usuario buscado: \`${args[0]}\`.` : '',
+                });
                 try { await message.delete(); } catch {}
                 return;
             }
-            const newNick = args.slice(target ? 1 : 1).join(' ');
+            const nuevosArgs = target
+                ? args.slice(1).filter(a => !/^<@!?\d+>$/.test(a))
+                : args.slice(1);
+            const newNick = nuevosArgs.join(' ');
             if (!newNick) {
-                logAction(message, { tipo: 'comando', estado: 'warning', nombre: '!cambiarapodo', motivo: 'no se especificó el nuevo apodo' });
+                logAction(message, {
+                    tipo: 'comando',
+                    estado: 'warning',
+                    nombre: '!cambiarapodo',
+                    motivo: 'no se especificó el nuevo apodo',
+                    objetivoId: member.id,
+                });
                 try { await message.delete(); } catch {}
                 return;
             }
-            try { await member.setNickname(newNick); } catch {}
+            const oldNick = member.nickname || member.user.username;
+            let errorCambio = null;
+            try { await member.setNickname(newNick); } catch (e) { errorCambio = e; }
             try { await message.delete(); } catch {}
-            logAction(message, { tipo: 'comando', estado: 'ok', nombre: '!cambiarapodo' });
-        }
-
-        if (command === 'quitarenopos') {
-            const ids = args.flatMap(a => a.split(',').map(s => s.trim().replace(/^<@!?(\d{15,21})>$/, '$1'))).filter(Boolean);
-            const rolEnOposiciones = process.env.rolen_oposiciones;
-            for (const id of ids) {
-                try {
-                    const member = await message.guild.members.fetch(id);
-                    if (rolEnOposiciones && member.roles.cache.has(rolEnOposiciones)) {
-                        await member.roles.remove(rolEnOposiciones);
-                    }
-                } catch {}
+            if (errorCambio) {
+                logAction(message, {
+                    tipo: 'comando',
+                    estado: 'warning',
+                    nombre: '!cambiarapodo',
+                    motivo: `no se pudo cambiar el apodo (${errorCambio.message})`,
+                    objetivoId: member.id,
+                    campos: [
+                        { name: 'Anterior', value: oldNick || '(ninguno)' },
+                        { name: 'Nuevo', value: newNick },
+                    ],
+                });
+                return;
             }
-            try { await message.delete(); } catch {}
-            logAction(message, { tipo: 'comando', estado: 'ok', nombre: '!quitarenopos' });
-        }
-
-        if (command === 'darplantillaaceptada') {
-            const ids = args.flatMap(a => a.split(',').map(s => s.trim().replace(/^<@!?(\d{15,21})>$/, '$1'))).filter(Boolean);
-            const rolPlantilla = process.env.rolplantilla_aceptada;
-            const rolSinPlantilla = process.env.rol_sinplantilla;
-            for (const id of ids) {
-                try {
-                    const member = await message.guild.members.fetch(id);
-                    if (rolPlantilla && !member.roles.cache.has(rolPlantilla)) {
-                        await member.roles.add(rolPlantilla);
-                    }
-                    if (rolSinPlantilla && member.roles.cache.has(rolSinPlantilla)) {
-                        await member.roles.remove(rolSinPlantilla);
-                    }
-                } catch {}
-            }
-            try { await message.delete(); } catch {}
-            logAction(message, { tipo: 'comando', estado: 'ok', nombre: '!darplantillaaceptada' });
-        }
-
-        if (command === 'quitarplantillaaceptada') {
-            const ids = args.flatMap(a => a.split(',').map(s => s.trim().replace(/^<@!?(\d{15,21})>$/, '$1'))).filter(Boolean);
-            const rolPlantilla = process.env.rolplantilla_aceptada;
-            const rolSinPlantilla = process.env.rol_sinplantilla;
-            for (const id of ids) {
-                try {
-                    const member = await message.guild.members.fetch(id);
-                    if (rolPlantilla && member.roles.cache.has(rolPlantilla)) {
-                        await member.roles.remove(rolPlantilla);
-                    }
-                    if (rolSinPlantilla && !member.roles.cache.has(rolSinPlantilla)) {
-                        await member.roles.add(rolSinPlantilla);
-                    }
-                } catch {}
-            }
-            try { await message.delete(); } catch {}
-            logAction(message, { tipo: 'comando', estado: 'ok', nombre: '!quitarplantillaaceptada' });
-        }
-
-        if (command === 'quitarplantilladenegada1' || command === 'retirarplantilladenegada1') {
-            const ids = args.flatMap(a => a.split(',').map(s => s.trim().replace(/^<@!?(\d{15,21})>$/, '$1'))).filter(Boolean);
-            const rolDenegada1 = process.env.rolplantilla_denegada1;
-            let encontrados = 0;
-            for (const id of ids) {
-                try {
-                    const member = await message.guild.members.fetch(id);
-                    encontrados++;
-                    if (rolDenegada1 && member.roles.cache.has(rolDenegada1)) {
-                        await member.roles.remove(rolDenegada1);
-                        console.log(`[quitarplantilladenegada1] Rol retirado a ${id}`);
-                    } else {
-                        console.log(`[quitarplantilladenegada1] ${id} no tiene el rol`);
-                    }
-                } catch (e) {
-                    console.log(`[quitarplantilladenegada1] Error con ${id}: ${e.message}`);
-                }
-            }
-            try { await message.delete(); } catch {}
-            if (!ids.length || !encontrados) {
-                logAction(message, { tipo: 'comando', estado: 'warning', nombre: '!quitarplantilladenegada1', motivo: 'no se encontró ningún usuario válido' });
-            } else {
-                logAction(message, { tipo: 'comando', estado: 'ok', nombre: '!quitarplantilladenegada1' });
-            }
-        }
-
-        if (command === 'quitarplantilladenegada2' || command === 'retirarplantilladenegada2') {
-            const ids = args.flatMap(a => a.split(',').map(s => s.trim().replace(/^<@!?(\d{15,21})>$/, '$1'))).filter(Boolean);
-            const rolDenegada2 = process.env.rolplantilla_denegada2;
-            let encontrados = 0;
-            for (const id of ids) {
-                try {
-                    const member = await message.guild.members.fetch(id);
-                    encontrados++;
-                    if (rolDenegada2 && member.roles.cache.has(rolDenegada2)) {
-                        await member.roles.remove(rolDenegada2);
-                        console.log(`[quitarplantilladenegada2] Rol retirado a ${id}`);
-                    } else {
-                        console.log(`[quitarplantilladenegada2] ${id} no tiene el rol`);
-                    }
-                } catch (e) {
-                    console.log(`[quitarplantilladenegada2] Error con ${id}: ${e.message}`);
-                }
-            }
-            try { await message.delete(); } catch {}
-            if (!ids.length || !encontrados) {
-                logAction(message, { tipo: 'comando', estado: 'warning', nombre: '!quitarplantilladenegada2', motivo: 'no se encontró ningún usuario válido' });
-            } else {
-                logAction(message, { tipo: 'comando', estado: 'ok', nombre: '!quitarplantilladenegada2' });
-            }
+            logAction(message, {
+                tipo: 'comando',
+                estado: 'ok',
+                nombre: '!cambiarapodo',
+                objetivoId: member.id,
+                campos: [
+                    { name: 'Anterior', value: oldNick || '(ninguno)' },
+                    { name: 'Nuevo', value: newNick },
+                ],
+            });
         }
 
         if (command === 'comandos') {
-            const embed = new EmbedBuilder()
-                .setTitle('Comandos Disponibles')
-                .setColor(0xfee75c)
-                .addFields(
-                    { name: '!cambiarapodo @user/id <apodo>', value: 'Cambia el apodo de un usuario.', inline: false },
-                    { name: '!quitarenopos @user/id,id,id', value: 'Retira el rol de en oposiciones.', inline: false },
-                    { name: '!darplantillaaceptada @user/id,id,id', value: 'Asigna el rol de plantilla aceptada.', inline: false },
-                    { name: '!quitarplantillaaceptada @user/id,id,id', value: 'Retira plantilla aceptada y asigna sin plantilla.', inline: false },
-                    { name: '!quitarplantilladenegada1 @user/id,id,id', value: 'Retira el rol de plantilla denegada (1/2).', inline: false },
-                    { name: '!quitarplantilladenegada2 @user/id,id,id', value: 'Retira el rol de plantilla denegada (2/2).', inline: false },
-                    { name: '!plantillas ver [@user/id]', value: 'Historial de plantillas. Sin usuario: tu registro (reclamadas/aceptadas/denegadas). Con usuario: el suyo y lo que haya gestionado.', inline: false },
-                    { name: '!plantillas vertotal', value: 'Estadísticas globales — solo instructores (no muestra quién envió plantillas; con botones CSV/JSON).', inline: false },
-                    { name: '!comandos', value: 'Muestra esta lista de comandos.', inline: false }
-                );
-
             try {
-                await message.author.send({ embeds: [embed] });
+                await message.author.send({ embeds: [buildComandosEmbed()] });
             } catch {}
             try { await message.delete(); } catch {}
             logAction(message, { tipo: 'comando', estado: 'ok', nombre: '!comandos' });
-        }
-
-        if (command === 'comandoscmd') {
-            const embed = new EmbedBuilder()
-                .setTitle('Comandos de la Consola (CMD)')
-                .setColor(0x57f287)
-                .setDescription('Se escriben en la ventana **Bot CNP - Consola**, no en Discord:')
-                .addFields(
-                    { name: 'plantillaenviar test [id_usuario]', value: 'Crea una plantilla de prueba (se puede reclamar para probar; sin efectos reales).', inline: false },
-                    { name: 'plantillas [id_usuario]', value: 'Muestra el resumen de plantillas de un usuario y su registro de gestiones.', inline: false },
-                    { name: 'reclamaciones [id_usuario]', value: 'Muestra las reclamaciones de un instructor.', inline: false },
-                    { name: 'plantillaeliminar <id_plantilla>', value: 'Borra una plantilla por su ID (la ID sale en la tarjeta).', inline: false },
-                    { name: 'limpiartest', value: 'Borra los mensajes de prueba de Discord y todos sus registros.', inline: false },
-                    { name: 'limpiarregistro <id_usuario>', value: 'Borra todos los registros y mensajes de Discord de ese usuario.', inline: false },
-                    { name: 'limpiarmensajes <id_canal> <cantidad>', value: 'Borra los últimos N mensajes de un canal (1-500).', inline: false },
-                    { name: 'limpiarmensaje <enlace|id>', value: 'Borra un mensaje: por enlace, o <id_canal> <id_mensaje>, o solo su id.', inline: false },
-                    { name: 'vetotest [id_usuario] [dias]', value: 'Crea un veto de prueba en el canal de vetos (sin efecto real).', inline: false },
-                    { name: 'recuperarplantillas', value: 'Recupera plantillas antiguas (copias locales + historial de Discord) sin duplicar.', inline: false },
-                    { name: 'ayuda', value: 'Vuelve a imprimir esta lista en la consola.', inline: false }
-                );
-
-            try {
-                await message.author.send({ embeds: [embed] });
-            } catch {}
-            try { await message.delete(); } catch {}
-            logAction(message, { tipo: 'comando', estado: 'ok', nombre: '!comandoscmd' });
         }
     },
 };

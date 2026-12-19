@@ -5,7 +5,8 @@ const {
     SeparatorSpacingSize,
     MessageFlagsBitField,
 } = require('discord.js');
-const { loadDB, updateOposicion, getOposicion } = require('../database/oposiciones');
+const { loadDB, updateOposicion, getOposicion, deleteOposicion } = require('../database/oposiciones');
+const { envGuild, guildDeOposicion } = require('./servidores');
 
 const GRACIA_MS = 6 * 60 * 60 * 1000;
 const SIN_FECHA_MS = 7 * 24 * 60 * 60 * 1000;
@@ -29,8 +30,8 @@ function vencimiento(op, ahora = Date.now()) {
         if (isNaN(inicio)) inicio = Date.parse(op.fechaCreacion);
         if (!isNaN(inicio) && ahora - inicio > GRACIA_MS) {
             return {
-                motivoBD: 'Cancelada automáticamente - 6 horas en curso sin finalizar',
-                aviso: `La oposición **${op.code}** ha sido cancelada automáticamente tras superar las 6 horas de duración.`,
+                motivoBD: 'Finalizada automáticamente - 6 horas en curso sin finalizar',
+                aviso: `La oposición **${op.code}** ha finalizado automáticamente tras superar las 6 horas de duración.`,
             };
         }
         return null;
@@ -40,8 +41,8 @@ function vencimiento(op, ahora = Date.now()) {
         if (programada) {
             if (ahora - programada.getTime() > GRACIA_MS) {
                 return {
-                    motivoBD: 'Cancelada automáticamente - convocatoria no iniciada (fecha/hora pasados)',
-                    aviso: `La convocatoria **${op.code}** (prevista para el ${op.fecha} a las ${op.hora}) no se inició y ha sido cancelada automáticamente.`,
+                    motivoBD: 'Finalizada automáticamente - convocatoria no iniciada (fecha/hora pasados)',
+                    aviso: `La convocatoria **${op.code}** (prevista para el ${op.fecha} a las ${op.hora}) no se inició y ha finalizado automáticamente.`,
                 };
             }
             return null;
@@ -49,8 +50,8 @@ function vencimiento(op, ahora = Date.now()) {
         const creada = Date.parse(op.fechaCreacion);
         if (!isNaN(creada) && ahora - creada > SIN_FECHA_MS) {
             return {
-                motivoBD: 'Cancelada automáticamente - convocatoria caducada (7 días sin fecha)',
-                aviso: `La convocatoria **${op.code}** ha sido cancelada automáticamente (7 días sin fecha confirmada).`,
+                motivoBD: 'Finalizada automáticamente - convocatoria caducada (7 días sin fecha)',
+                aviso: `La convocatoria **${op.code}** ha finalizado automáticamente (7 días sin fecha confirmada).`,
             };
         }
         return null;
@@ -58,9 +59,9 @@ function vencimiento(op, ahora = Date.now()) {
     return null;
 }
 
-async function avisar(client, titulo, texto, acento) {
+async function avisar(client, guildId, titulo, texto, acento) {
     try {
-        const canal = await client.channels.fetch(process.env.canaloposicion_pendiente);
+        const canal = await client.channels.fetch(envGuild({ guildId }, 'canaloposicion_pendiente'));
         const container = new ContainerBuilder()
             .setAccentColor(acento)
             .addTextDisplayComponents(
@@ -77,9 +78,9 @@ async function avisar(client, titulo, texto, acento) {
     }
 }
 
-async function limpiarCanal(client) {
+async function limpiarCanal(client, guildId) {
     try {
-        const canal = await client.channels.fetch(process.env.canaloposicion_pendiente);
+        const canal = await client.channels.fetch(envGuild({ guildId }, 'canaloposicion_pendiente'));
         let lastId;
         while (true) {
             const options = { limit: 100 };
@@ -107,19 +108,37 @@ async function cerrarVencidas(client) {
         for (const op of Object.values(db)) {
             const v = vencimiento(op);
             if (!v) continue;
+            const guildId = guildDeOposicion(op);
             updateOposicion(op.code, {
-                estado: 'cancelada',
+                estado: 'finalizada',
                 fechaFin: new Date().toISOString(),
-                motivoCancelacion: v.motivoBD,
+                motivoFinalizacion: v.motivoBD,
             });
-            const enviado = await avisar(client, 'OPOSICIÓN CANCELADA', v.aviso, 0xed4245);
+            const enviado = await avisar(client, guildId, 'CONVOCATORIA FINALIZADA', v.aviso, 0x2b2d31);
             cerradas.push(op.code);
-            console.log(`[Oposiciones] 🔒 ${op.code} cerrada automáticamente (${v.motivoBD})${enviado ? '' : ' · aviso al canal no enviado'}.`);
+            console.log(`[Oposiciones] 🔒 ${op.code} finalizada automáticamente (${v.motivoBD})${enviado ? '' : ' · aviso al canal no enviado'}.`);
         }
     } finally {
         barriendo = false;
     }
     return { cerradas, ocupado: false };
+}
+
+// Borra del historial las oposiciones finalizadas o canceladas con más de 7 días.
+function limpiarHistorial() {
+    const db = loadDB();
+    const ahora = Date.now();
+    let borradas = 0;
+    for (const op of Object.values(db)) {
+        if (op.estado !== 'finalizada' && op.estado !== 'cancelada') continue;
+        const fin = Date.parse(op.fechaFin || op.fechaCreacion || 0);
+        if (isNaN(fin) || ahora - fin > SIN_FECHA_MS) {
+            deleteOposicion(op.code);
+            borradas++;
+        }
+    }
+    if (borradas > 0) console.log(`[Oposiciones] 🧹 ${borradas} oposición(es) antigua(s) borrada(s) del historial.`);
+    return borradas;
 }
 
 async function cerrarOposicionManual(client, code) {
@@ -133,6 +152,7 @@ async function cerrarOposicionManual(client, code) {
     const ahora = new Date();
     const fecha = `${String(ahora.getDate()).padStart(2, '0')}/${String(ahora.getMonth() + 1).padStart(2, '0')}/${ahora.getFullYear()}`;
     const hora = ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const guildId = guildDeOposicion(op);
 
     if (op.estado === 'en_curso') {
         updateOposicion(code, {
@@ -141,9 +161,10 @@ async function cerrarOposicionManual(client, code) {
             hora,
             fechaFin: ahora.toISOString(),
         });
-        await limpiarCanal(client);
+        await limpiarCanal(client, guildId);
         await avisar(
             client,
+            guildId,
             'CONVOCATORIA FINALIZADA',
             `La convocatoria del **${fecha}** ha finalizado a las **${hora}**. (Cerrada desde la consola.)`,
             0x2b2d31
@@ -156,19 +177,22 @@ async function cerrarOposicionManual(client, code) {
         fechaFin: ahora.toISOString(),
         motivoCancelacion: 'Cerrada manualmente desde consola (convocatoria no iniciada)',
     });
-    await limpiarCanal(client);
-    await avisar(client, 'OPOSICIÓN CANCELADA', `La convocatoria **${code}** ha sido cerrada desde la consola (convocatoria no iniciada).`, 0xed4245);
+    await limpiarCanal(client, guildId);
+    await avisar(client, guildId, 'OPOSICIÓN CANCELADA', `La convocatoria **${code}** ha sido cerrada desde la consola (convocatoria no iniciada).`, 0xed4245);
     return { ok: true, estado: 'cancelada' };
 }
 
 function iniciarSweepOposiciones(client) {
     if (intervalo) clearInterval(intervalo);
     console.log('[Oposiciones] Cierre automático activo: primera revisión a los 60 s y después cada 30 min (o escribe "cerraroposiciones").');
-    const revisar = () => cerrarVencidas(client).catch(e => console.log(`[Oposiciones] ⚠ Error al cerrar vencidas: ${e.message}`));
+    const revisar = () => {
+        try { limpiarHistorial(); } catch (e) { console.log(`[Oposiciones] ⚠ Error al limpiar historial: ${e.message}`); }
+        return cerrarVencidas(client).catch(e => console.log(`[Oposiciones] ⚠ Error al cerrar vencidas: ${e.message}`));
+    };
     const primero = setTimeout(revisar, PRIMERA_REVISION_MS);
     if (primero.unref) primero.unref();
     intervalo = setInterval(revisar, INTERVALO_MS);
     if (intervalo.unref) intervalo.unref();
 }
 
-module.exports = { cerrarVencidas, cerrarOposicionManual, iniciarSweepOposiciones };
+module.exports = { cerrarVencidas, cerrarOposicionManual, limpiarHistorial, iniciarSweepOposiciones };

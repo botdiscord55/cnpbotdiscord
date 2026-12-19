@@ -24,6 +24,8 @@ const { getMiembro, setMiembro, deleteMiembro } = require('./database/miembros')
 const { getVetoByUser, getTodosVetos } = require('./database/vetos');
 const { evaluarRama, rolesRestaurables, restaurarMiembro, enviarTarjetaEvasion } = require('./utils/evasion');
 const { barredVetos } = require('./utils/vetoSweep');
+const { enviarLogsTest, CANAL_LOGS_TEST } = require('./utils/logsEnviar');
+const { enviarMensajesTest } = require('./utils/mensajesEnviar');
 
 function initConsole(client) {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
@@ -59,6 +61,8 @@ function initConsole(client) {
     console.log('[Consola] ─── TEST ──────────────────────────────────────────');
     console.log('[Consola]   vetotest [id_usuario] [días]          -> veto de prueba en el canal de vetos');
     console.log('[Consola]   testtramiteck <id_usuario>            -> envía tarjeta CK al canal de registro sin tocar nada');
+    console.log('[Consola]   logsenviar [id_canal]                 -> envía un log de ejemplo de cada tipo (por defecto al canal de logs)');
+    console.log('[Consola]   mensajesenviar [id_canal] [filtro]    -> envía todos los mensajes y embeds del bot al canal de test');
     console.log('');
     console.log('[Consola] ─── EVASIÓN ─────────────────────────────────────');
     console.log('[Consola]   evasiontest [id_usuario]              -> tarjeta 🧪 de evasión en #vetos (sin pings) + dry-run del árbol');
@@ -277,6 +281,30 @@ function initConsole(client) {
                 const dias = diasRaw ? parseInt(diasRaw, 10) : 1;
                 const vetoId = await crearVetoTest(client, userId, dias);
                 console.log(`[Consola] OK: veto de prueba ${vetoId} enviado (usuario ${userId}, ${dias} día(s)).`);
+            } else if (command === 'logsenviar') {
+                const canalId = arg || CANAL_LOGS_TEST;
+                if (!/^\d{15,21}$/.test(canalId)) {
+                    console.log('[Consola] Uso: logsenviar [id_canal]');
+                } else {
+                    try {
+                        const total = await enviarLogsTest(client, canalId);
+                        console.log(`[Consola] OK: ${total} log(s) de prueba enviados al canal ${canalId}.`);
+                    } catch (e) {
+                        console.log(`[Consola] Error: ${e.message}`);
+                    }
+                }
+            } else if (command === 'mensajesenviar') {
+                const primero = (args[0] || '').trim();
+                const canalId = /^\d{15,21}$/.test(primero) ? primero : '';
+                const filtro = (canalId ? args.slice(1) : args).join(' ').trim();
+                console.log('[Consola] Enviando mensajes al canal de test (puede tardar unos minutos)...');
+                try {
+                    const r = await enviarMensajesTest(client, { canalId: canalId || undefined, filtro: filtro || undefined });
+                    console.log(`[Consola] OK: ${r.enviados}/${r.total} mensaje(s) enviados al canal ${r.canal}.`);
+                    for (const f of r.fallidos) console.log(`  - ${f.id}: ${f.error}`);
+                } catch (e) {
+                    console.log(`[Consola] Error: ${e.message}`);
+                }
             } else if (command === 'testtramiteck') {
                 const id = arg;
                 if (!/^\d{15,21}$/.test(id)) {
@@ -302,35 +330,22 @@ function initConsole(client) {
 
                         const canalCK = await client.channels.fetch(process.env.canalregistro_ck);
 
-                        const container = new ContainerBuilder()
-                            .setAccentColor(0x2b2d31)
-                            .addTextDisplayComponents(
-                                new TextDisplayBuilder().setContent('### TRAMITACIÓN DE CHARACTER KILL')
-                            )
-                            .addTextDisplayComponents(
-                                new TextDisplayBuilder().setContent(
-                                    `**Usuario:** <@${id}> (\`${id}\`) · **Tramitado por:** Consola\n` +
-                                    `**Nombre anterior:** ${nombreAnterior} → **Nombre nuevo:** Nuevo Nombre`
-                                )
-                            )
-                            .addSeparatorComponents(
-                                new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-                            )
-                            .addTextDisplayComponents(
-                                new TextDisplayBuilder().setContent(
-                                    `> **Roles revocados**\n` +
-                                    (rolesQuitados.length > 0
-                                        ? rolesQuitados.map(r => `<:${process.env.emoji_redtick}> ${r}`).join('\n')
-                                        : `<:${process.env.emoji_greytick}> Ninguno`)
-                                )
-                            )
-                            .addTextDisplayComponents(
-                                new TextDisplayBuilder().setContent(
-                                    `-# ${date} a las ${time}`
-                                )
-                            );
+                        const rolesTexto = rolesQuitados.length > 0
+                            ? rolesQuitados.map(r => `<:${process.env.emoji_redtick}> ${r}`).join('\n')
+                            : `<:${process.env.emoji_greytick}> Ninguno`;
 
-                        await canalCK.send({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.SuppressNotifications });
+                        const embed = new EmbedBuilder()
+                            .setColor(0x2b2d31)
+                            .setTitle('TRAMITACIÓN DE CHARACTER KILL')
+                            .setDescription(`**Usuario:** <@${id}> (\`${id}\`) · **Tramitado por:** Consola`)
+                            .addFields(
+                                { name: 'Antiguo', value: (nombreAnterior || '—').slice(0, 1024), inline: true },
+                                { name: 'Nuevo', value: 'Nuevo Nombre', inline: true },
+                                { name: 'Roles revocados', value: rolesTexto.slice(0, 1024), inline: false }
+                            )
+                            .setFooter({ text: `${date} a las ${time}` });
+
+                        await canalCK.send({ embeds: [embed], allowedMentions: { parse: [] } });
                         console.log(`[Consola] OK: CK enviado al canal de registro para ${member.user.tag}.`);
                     } catch (e) {
                         console.log(`[Consola] Error: ${e.message}`);
@@ -379,7 +394,7 @@ function initConsole(client) {
                         console.log('  (no se envía la tarjeta: el usuario no está en el servidor)');
                     } else {
                         const roles = rolesRestaurables(member);
-                        await enviarTarjetaEvasion(client, { userId, nick: member.nickname, rolesRestaurados: roles.map(r => r.name), esTest: true });
+                        await enviarTarjetaEvasion(client, { userId, nick: member.nickname, rolesRestaurados: roles.map(r => r.name), rolesTotales: roles.length, esTest: true });
                         console.log(`[Consola] OK: tarjeta 🧪 de evasión enviada a #vetos con ${roles.length} rol(es) — sin pings y registrada para limpiartest.`);
                     }
                 }
@@ -492,6 +507,8 @@ function initConsole(client) {
                 console.log('[Consola] ─── TEST ──────────────────────────────────────────');
                 console.log('[Consola]   vetotest [id_usuario] [días]');
                 console.log('[Consola]   testtramiteck <id_usuario>');
+                console.log('[Consola]   logsenviar [id_canal]');
+                console.log('[Consola]   mensajesenviar [id_canal] [filtro]');
                 console.log('');
                 console.log('[Consola] ─── EVASIÓN ─────────────────────────────────────');
                 console.log('[Consola]   evasiontest [id_usuario]');

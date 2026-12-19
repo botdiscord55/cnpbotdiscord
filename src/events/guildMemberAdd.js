@@ -1,6 +1,8 @@
 const { getMiembro } = require('../database/miembros');
 const { getVetoByUser } = require('../database/vetos');
 const { evaluarRama, restaurarMiembro, imponerVetoVigente, avisarVetoVigente, enviarTarjetaEvasion } = require('../utils/evasion');
+const { envGuild } = require('../utils/servidores');
+const { logAction } = require('../utils/actionLog');
 
 module.exports = {
     name: 'guildMemberAdd',
@@ -9,13 +11,13 @@ module.exports = {
             if (member.user.bot) return;
         } catch {}
 
-        const rolSinPlantilla = process.env.rol_sinplantilla;
+        const rolSinPlantilla = envGuild(member, 'rol_sinplantilla');
 
         try {
             const snapshot = getMiembro(member.id);
-            const { rama } = evaluarRama(snapshot, {
-                rolAceptada: process.env.rolplantilla_aceptada,
-                rolDenegada2: process.env.rolplantilla_denegada2,
+            const { rama, rolEvadido } = evaluarRama(snapshot, {
+                rolAceptada: envGuild(member, 'rolplantilla_aceptada'),
+                rolDenegada2: envGuild(member, 'rolplantilla_denegada2'),
             });
 
             if (rama === 'evasion') {
@@ -27,11 +29,27 @@ module.exports = {
                         userId: member.id,
                         nick: snapshot.nick,
                         rolesRestaurados: restaurados,
+                        rolesTotales: (snapshot.roles || []).length,
                         esTest: false,
+                        guildId: member.guild.id,
+                        rolEvadido,
                     });
                 } catch (e) {
                     console.error('[Evasión] No se pudo enviar la tarjeta de evasión:', e.message || e);
                 }
+
+                const lineasLog = [
+                    `<@${member.id}> (ID: \`${member.id}\`) ha abandonado y entrado nuevamente al servidor.`,
+                    `Se restauraron ${restaurados.length}/${(snapshot.roles || []).length} rol(es).`,
+                ];
+                if (nickRestaurado && snapshot.nick) lineasLog.push(`Se recuperó el apodo: ${snapshot.nick}`);
+                await logAction(member, {
+                    tipo: 'accion',
+                    estado: 'warning',
+                    nombre: 'Evasión detectada',
+                    objetivoId: member.id,
+                    nota: lineasLog.join('\n'),
+                });
             } else if (rama === 'aceptada') {
                 // Plantilla aceptada: es como abandonar, no hay castigo → solo rol sin plantilla
                 if (rolSinPlantilla) {

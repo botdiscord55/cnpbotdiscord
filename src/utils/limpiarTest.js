@@ -1,11 +1,12 @@
-const fs = require('fs');
 const path = require('path');
+const { createStore } = require('../database/jsonStore');
 const { getPlantilla, deletePlantilla } = require('../database/plantillas');
 const { deleteReclamacion } = require('../database/reclamaciones');
 const { getVeto, getVetosTest, deleteVeto } = require('../database/vetos');
 const { listarTestMsgs, olvidarTestMsg } = require('../database/testmsgs');
 
 const PLANTILLAS_DB = path.join(__dirname, '..', 'database', 'plantillas.json');
+const plantillasStore = createStore(PLANTILLAS_DB);
 
 function esTestPlantilla(p) {
     if (!p) return false;
@@ -131,7 +132,7 @@ async function borrarMensajesRegistrados(client) {
 }
 
 async function limpiarTest(client) {
-    const db = JSON.parse(fs.readFileSync(PLANTILLAS_DB, 'utf8'));
+    const db = plantillasStore.leer();
     const testIds = Object.entries(db).filter(([, p]) => esTestPlantilla(p)).map(([id]) => id);
     const vetosTest = getVetosTest();
 

@@ -1,8 +1,7 @@
 const {
     ContainerBuilder,
     TextDisplayBuilder,
-    SeparatorBuilder,
-    SeparatorSpacingSize,
+    EmbedBuilder,
     MessageFlagsBitField,
 } = require('discord.js');
 const { getVetoByUser, updateVeto } = require('../database/vetos');
@@ -88,7 +87,7 @@ module.exports = [
             logAction(interaction, { tipo: 'accion', estado: 'ok', nombre: 'quitar el veto', extra: `sobre <@${veto.userId}> — motivo: ${veto.motivo}` });
 
             const ok = new ContainerBuilder()
-                .setAccentColor(0x57f287)
+                .setAccentColor(0x81c784)
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Código correcto. Veto \`${vetoId}\` de <@${veto.userId}> retirado.`)
                 );
@@ -116,23 +115,16 @@ async function editarMensajeOriginal(interaction, channelId, messageId, veto, es
         const channel = await interaction.client.channels.fetch(channelId);
         const message = await channel.messages.fetch(messageId);
 
-        const container = new ContainerBuilder()
-            .setAccentColor(sinCodigo ? 0xfee75c : 0x57f287)
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`### <:${process.env.emoji_greentick}> VETO FINALIZADO`)
-            )
-            .addSeparatorComponents(
-                new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-            )
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(
-                    `> **Usuario:** <@${veto.userId}>\n` +
-                    `${textoDuracion(veto.duracion)}\n` +
-                    `> **Fecha:** <t:${Math.floor(Date.now() / 1000)}:F>` +
-                    (sinCodigo ? `\n> -# Retirado sin código (veto anterior).` : '')
-                )
+        const embed = new EmbedBuilder()
+            .setColor(sinCodigo ? 0xfee75c : 0x81c784)
+            .setTitle('VETO FINALIZADO')
+            .setDescription(
+                `> **Usuario:** <@${veto.userId}>\n` +
+                `${textoDuracion(veto.duracion)}\n` +
+                `> **Fecha:** <t:${Math.floor(Date.now() / 1000)}:F>` +
+                (sinCodigo ? `\n> -# Retirado sin código (veto anterior).` : '')
             );
 
-        await message.edit({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+        await message.edit({ embeds: [embed], components: [] });
     } catch {}
 }

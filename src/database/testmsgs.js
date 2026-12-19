@@ -1,17 +1,15 @@
-const fs = require('fs');
 const path = require('path');
+const { createStore } = require('./jsonStore');
 
 const FILE = path.join(__dirname, 'testmsgs.json');
+const store = createStore(FILE);
 
 function load() {
-    try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return {}; }
+    return store.leer();
 }
 
 function save(db) {
-    const contenido = JSON.stringify(db, null, 2);
-    const tmp = `${FILE}.tmp`;
-    fs.writeFileSync(tmp, contenido);
-    try { fs.renameSync(tmp, FILE); } catch { fs.writeFileSync(FILE, contenido); }
+    store.escribir(db);
 }
 
 function registrarTestMsg(messageId, channelId, tipo) {

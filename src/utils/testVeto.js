@@ -1,12 +1,8 @@
 const {
-    ContainerBuilder,
-    TextDisplayBuilder,
-    SeparatorBuilder,
-    SeparatorSpacingSize,
+    EmbedBuilder,
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle,
-    MessageFlagsBitField,
 } = require('discord.js');
 const { createVeto, updateVeto, getVetoByUser, deleteVeto } = require('../database/vetos');
 const { registrarTestMsg } = require('../database/testmsgs');
@@ -39,21 +35,14 @@ async function crearVetoTest(client, targetUserId, dias = 1) {
         updateVeto(vetoId, { expiresAt: new Date(Date.now() + dur.ms).toISOString() });
     }
 
-    const container = new ContainerBuilder()
-        .setAccentColor(0xfee75c)
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} VETO ACADÉMICO — \`${vetoId}\``)
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `> **Usuario:** <@${targetUserId}>\n` +
-                `> **Duración:** ${dur.label}\n` +
-                `> **Motivo:** ${motivoTest}\n` +
-                `> **Aplicado por:** <@${process.env.duenio_delbot}>`
-            )
+    const embed = new EmbedBuilder()
+        .setColor(0xfee75c)
+        .setTitle(`VETO ACADÉMICO — ${vetoId}`)
+        .setDescription(
+            `> **Usuario:** <@${targetUserId}>\n` +
+            `> **Duración:** ${dur.label}\n` +
+            `> **Motivo:** ${motivoTest}\n` +
+            `> **Aplicado por:** <@${process.env.duenio_delbot}>`
         );
 
     const row = new ActionRowBuilder().addComponents(
@@ -70,7 +59,7 @@ async function crearVetoTest(client, targetUserId, dias = 1) {
     );
 
     const canalVetos = await client.channels.fetch(process.env.canalregistros_vetos);
-    const enviado = await canalVetos.send({ components: [container, row], flags: MessageFlagsBitField.Flags.IsComponentsV2, allowed_mentions: { parse: [] } });
+    const enviado = await canalVetos.send({ embeds: [embed], components: [row], allowed_mentions: { parse: [] } });
     registrarTestMsg(enviado && enviado.id, canalVetos.id, 'veto');
 
     return vetoId;

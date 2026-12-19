@@ -1,8 +1,7 @@
 const {
     ContainerBuilder,
     TextDisplayBuilder,
-    SeparatorBuilder,
-    SeparatorSpacingSize,
+    EmbedBuilder,
     MessageFlagsBitField,
     ModalBuilder,
     TextInputBuilder,
@@ -12,90 +11,11 @@ const {
     ButtonStyle,
 } = require('discord.js');
 const { getPlantilla, updatePlantilla } = require('../database/plantillas');
-const { getVeto, updateVeto, createVeto, getVetoByUser } = require('../database/vetos');
+const { getVeto, updateVeto, getVetoByUser } = require('../database/vetos');
 const { logAction } = require('../utils/actionLog');
 const { registrarTestMsg } = require('../database/testmsgs');
 
-const EMOJI_MAP = {
-    bien: `<:${process.env.emoji_greentick}>`,
-    dudoso: `<:${process.env.emoji_greytick}>`,
-    mal: `<:${process.env.emoji_redtick}>`,
-};
-
-function buildPlantillaContainer(plantilla, footerText = null, motivo = null) {
-    const evaluacion = plantilla.evaluacion || {};
-    const razones = evaluacion.razones || {};
-
-    const container = new ContainerBuilder()
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent('### SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA')
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `**Información OOC del solicitante:** <@${plantilla.userId}>\n` +
-                `**ID Única:** \`${plantilla.userId}\`\n` +
-                `-# ID de la solicitud: \`${plantilla.id}\``
-            )
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                '**Ficha de Identificación General**\n' +
-                `> ***Nombre Completo:*** ${plantilla.nombre}\n` +
-                `> ***Número de DNI:*** ${plantilla.dni}\n` +
-                `> ***Edad OOC:*** ${plantilla.edad}`
-            )
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                '**Evaluación de Conocimientos Teóricos**\n' +
-                `> ${EMOJI_MAP[evaluacion.pg] || ''} ***Concepto de PG:*** ${plantilla.pg}${razones.pg ? `\n> -# ${razones.pg}` : ''}\n` +
-                `> ${EMOJI_MAP[evaluacion.mg] || ''} ***Concepto de MG:*** ${plantilla.mg}${razones.mg ? `\n> -# ${razones.mg}` : ''}\n` +
-                `> ${EMOJI_MAP[evaluacion.bd] || ''} ***Concepto de BD:*** ${plantilla.bd}${razones.bd ? `\n> -# ${razones.bd}` : ''}\n` +
-                `> ${EMOJI_MAP[evaluacion.vdm] || ''} ***Concepto de VDM:*** ${plantilla.vdm}${razones.vdm ? `\n> -# ${razones.vdm}` : ''}`
-            )
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                '**Estatus de Trámites y Permisos**\n' +
-                `> ${plantilla.licConducir === 'Sí' ? `<:${process.env.emoji_greentick}>` : `<:${process.env.emoji_redtick}>`} ***Licencia de Conducir:*** ${plantilla.licConducir}\n` +
-                `> ${plantilla.licArmas === 'Sí' ? `<:${process.env.emoji_greentick}>` : `<:${process.env.emoji_redtick}>`} ***Licencia de Armas:*** ${plantilla.licArmas}\n` +
-                `> ${plantilla.multas === 'Sí' ? `<:${process.env.emoji_yellowtick}>` : `<:${process.env.emoji_greentick}>`} ***Multas/Antecedentes:*** ${plantilla.multas}`
-            )
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        );
-
-    const razonGeneral = evaluacion.razon_general || '';
-    if (razonGeneral) {
-        container.addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`**Razón de la evaluación:**\n${razonGeneral}`)
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        );
-    }
-
-    if (motivo) {
-        container.addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`**Razón del instructor:**\n${motivo}`)
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        );
-    }
-
-    if (footerText) {
-        container.addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`*${footerText}*`)
-        );
-    }
-
-    return container;
-}
+const { buildPlantillaCard } = require('../utils/plantillaCard');
 
 async function checkRole(member) {
     if (member.id === process.env.userid_noafc) return true;
@@ -127,7 +47,7 @@ async function revokeVeto(interaction, targetUserId, nickname, motivoVeto, esTes
     if (enviarLog) {
         const canalVetos = await interaction.client.channels.fetch(process.env.canalregistros_vetos);
         const vetoLog = new ContainerBuilder()
-            .setAccentColor(0x57f287)
+            .setAccentColor(0x81c784)
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(`## <:${process.env.emoji_greentick}> VETO REVOCADO\nEl veto de <@${targetUserId}> ha sido revocado por **${nickname}**.\nEl motivo del veto era por: **${motivoVeto}**.`)
             );
@@ -141,7 +61,7 @@ async function revokeVeto(interaction, targetUserId, nickname, motivoVeto, esTes
         const solicitante = await interaction.guild.members.fetch(targetUserId);
         const dm = await solicitante.createDM();
         const dmContainer = new ContainerBuilder()
-            .setAccentColor(0x57f287)
+            .setAccentColor(0x81c784)
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} VETO RETIRADO\n> Tu veto ha sido retirado.`)
             );
@@ -166,7 +86,8 @@ async function maintainVeto(interaction, targetUserId, nickname, motivoVeto, vet
     const esTest = !!(veto && veto.test === true);
 
     if (!esTest) {
-        const vetoRoleId = process.env.vetoedadooc_insuficiente;
+        // Un solo rol de veto en todo el bot: el mismo que usan /veto y la evasión.
+        const vetoRoleId = process.env.rolveto_academico || process.env.vetoedadooc_insuficiente;
         if (vetoRoleId) {
             const solicitante = await interaction.guild.members.fetch(targetUserId);
             if (!solicitante.roles.cache.has(vetoRoleId)) {
@@ -202,28 +123,19 @@ async function maintainVeto(interaction, targetUserId, nickname, motivoVeto, vet
         duracionText = 'Indefinido';
     }
 
-    const container = new ContainerBuilder()
-        .setAccentColor(0x57f287)
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} VETO CONFIRMADO — \`${vetoId}\``)
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `> **Usuario:** <@${targetUserId}>\n` +
-                `> **Duración restante:** ${duracionText}\n` +
-                `> **Motivo:** ${motivoVeto}\n` +
-                `> **Confirmado por:** <@${interaction.user.id}>\n` +
-                `> **Fecha:** <t:${Math.floor(Date.now() / 1000)}:F>`
-            )
+    const embed = new EmbedBuilder()
+        .setColor(0x81c784)
+        .setTitle(`VETO CONFIRMADO — ${vetoId}`)
+        .setDescription(
+            `> **Usuario:** <@${targetUserId}>\n` +
+            `> **Duración restante:** ${duracionText}\n` +
+            `> **Motivo:** ${motivoVeto}\n` +
+            `> **Confirmado por:** <@${interaction.user.id}>\n` +
+            `> **Fecha:** <t:${Math.floor(Date.now() / 1000)}:F>`
         );
 
     if (codigoRetiro) {
-        container.addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`-# 🔑 Código de retirada: \`${codigoRetiro}\``)
-        );
+        embed.setFooter({ text: `🔑 Código de retirada: ${codigoRetiro}` });
     }
 
     const row = new ActionRowBuilder().addComponents(
@@ -235,9 +147,9 @@ async function maintainVeto(interaction, targetUserId, nickname, motivoVeto, vet
     );
 
     if (editFn) {
-        await editFn({ components: [container, row], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+        await editFn({ embeds: [embed], components: [row] });
     } else {
-        const enviado = await canalVetos.send({ components: [container, row], flags: MessageFlagsBitField.Flags.IsComponentsV2, ...(esTest ? { allowed_mentions: { parse: [] } } : {}) });
+        const enviado = await canalVetos.send({ embeds: [embed], components: [row], ...(esTest ? { allowed_mentions: { parse: [] } } : {}) });
         if (esTest) registrarTestMsg(enviado && enviado.id, canalVetos.id, 'veto');
     }
 }
@@ -304,7 +216,7 @@ module.exports = [
                 await maintainVeto(interaction, plantilla.userId, nickname, 'edad ooc insuficiente', null, (payload) => interaction.editReply(payload));
 
                 const confirmContainer = new ContainerBuilder()
-                    .setAccentColor(0x57f287)
+                    .setAccentColor(0x81c784)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> Has aceptado el veto de <@${plantilla.userId}>.`)
                     );
@@ -351,15 +263,13 @@ module.exports = [
 
                 await revokeVeto(interaction, veto.userId, nickname, veto.motivo, veto.test === true, false);
 
-                const container = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> El veto \`${id}\` de <@${veto.userId}> ha sido denegado por **${nickname}**.`)
-                    );
-                await interaction.editReply({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                const embed = new EmbedBuilder()
+                    .setColor(0xed4245)
+                    .setDescription(`> <:${process.env.emoji_redtick}> El veto \`${id}\` de <@${veto.userId}> ha sido denegado por **${nickname}**.`);
+                await interaction.editReply({ embeds: [embed] });
 
                 const confirmContainer = new ContainerBuilder()
-                    .setAccentColor(0x57f287)
+                    .setAccentColor(0x81c784)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> Has denegado el veto \`${id}\` de <@${veto.userId}>.`)
                     );
@@ -386,12 +296,14 @@ module.exports = [
                     fechaAceptacion: new Date().toISOString(),
                 });
 
-                const container = buildPlantillaContainer(plantilla, `<:${process.env.emoji_redtick}> El veto de <@${plantilla.userId}> ha sido denegado por **${nickname}**. El motivo del veto era por: **edad ooc insuficiente**.`);
-                container.setAccentColor(0xed4245);
-                await interaction.editReply({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                const card = buildPlantillaCard(plantilla, {
+                    footerText: `<:${process.env.emoji_redtick}> El veto de <@${plantilla.userId}> ha sido denegado por **${nickname}**. El motivo del veto era por: **edad ooc insuficiente**.`,
+                    color: 0xed4245,
+                });
+                await interaction.editReply({ components: [card], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
 
                 const confirmContainer = new ContainerBuilder()
-                    .setAccentColor(0x57f287)
+                    .setAccentColor(0x81c784)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> Has denegado el veto de <@${plantilla.userId}>.`)
                     );
@@ -402,10 +314,20 @@ module.exports = [
     {
         customId: 'toggle_veto_revoke_',
         execute: async (interaction) => {
-            const parts = interaction.customId.replace('toggle_veto_revoke_', '').split('_');
-            const existingVetoId = parts[0];
-            const targetUserId = parts[1];
-            const data = JSON.parse(Buffer.from(parts.slice(2).join('_'), 'base64').toString());
+            const token = interaction.customId.replace('toggle_veto_revoke_', '');
+            const claims = interaction.client._vetoToggleClaims;
+            const saved = claims && claims.get(token);
+            if (claims) claims.delete(token);
+
+            let existingVetoId, targetUserId, data;
+            if (saved) {
+                ({ existingVetoId, targetUserId, data } = saved);
+            } else {
+                const parts = token.split('_');
+                existingVetoId = parts[0];
+                targetUserId = parts[1];
+                data = JSON.parse(Buffer.from(parts.slice(2).join('_'), 'base64').toString());
+            }
 
             const claimKey = `${interaction.user.id}_${existingVetoId}`;
             interaction.client._activeClaims.set(claimKey, { existingVetoId, targetUserId, data });
@@ -430,12 +352,10 @@ module.exports = [
         customId: 'toggle_veto_cancel_',
         execute: async (interaction) => {
             await interaction.deferUpdate();
-            const cancelContainer = new ContainerBuilder()
-                .setAccentColor(0x2b2d31)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greytick}> Operación cancelada.`)
-                );
-            await interaction.editReply({ components: [cancelContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            const cancelEmbed = new EmbedBuilder()
+                .setColor(0x2b2d31)
+                .setDescription(`> <:${process.env.emoji_greytick}> Operación cancelada.`);
+            await interaction.editReply({ embeds: [cancelEmbed], components: [] });
         },
     },
     {

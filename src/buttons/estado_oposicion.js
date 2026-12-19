@@ -10,16 +10,29 @@ const {
     TextInputBuilder,
     TextInputStyle,
     MessageFlagsBitField,
-    MediaGalleryBuilder,
-    MediaGalleryItemBuilder,
-    AttachmentBuilder,
+    EmbedBuilder,
 } = require('discord.js');
-const path = require('path');
 const { getOposicion, updateOposicion, deleteOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
+const { envGuild } = require('../utils/servidores');
 const { esInstructor } = require('../utils/plantillasCard');
 
-function buildEstadoContainer(code, oposicion) {
+function tickEmoji(key) {
+    const raw = process.env[key];
+    if (!raw) return '\u26AA';
+    return raw.startsWith('<') ? raw : `<:${raw}>`;
+}
+
+function fmtFecha(valor) {
+    const d = new Date(valor);
+    if (Number.isNaN(d.getTime())) return String(valor || '—');
+    return d.toLocaleString('es-ES', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', hour12: false,
+    });
+}
+
+function buildEstadoCard(code, oposicion) {
     const ESTADO_LABELS = {
         pendiente: 'Pendiente',
         en_curso: 'En curso',
@@ -35,88 +48,61 @@ function buildEstadoContainer(code, oposicion) {
     };
 
     const estado = oposicion.estado;
-    const estadoEmoji = ESTADO_EMOJI[estado] || process.env.emoji_greytick;
+    const estadoEmoji = tickEmoji(ESTADO_EMOJI[estado] || 'emoji_greytick');
 
-    const imagePath = path.join(__dirname, '..', '..', 'convocatoriasimagen.png');
-    const attachment = new AttachmentBuilder(imagePath, { name: 'logo.png' });
-
-    const container = new ContainerBuilder()
-        .setAccentColor(0xfee75c)
-        .addMediaGalleryComponents(
-            new MediaGalleryBuilder().addItems(
-                new MediaGalleryItemBuilder().setURL('attachment://logo.png')
-            )
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} ${code}`)
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `> <:${estadoEmoji}> **Estado:** ${ESTADO_LABELS[estado]}\n` +
-                `> 🗓️ **Fecha:** ${oposicion.fecha}\n` +
-                `> 🕕 **Hora:** ${oposicion.hora}`
-            )
+    const embed = new EmbedBuilder()
+        .setColor(0xfee75c)
+        .setTitle(`${process.env.emoji_oposiciones} ${code}`)
+                    .setDescription(
+                `> ${estadoEmoji} **Estado:** ${ESTADO_LABELS[estado] || estado}\n` +
+            `> 🗓️ **Fecha:** ${oposicion.fecha}\n` +
+            `> 🕕 **Hora:** ${oposicion.hora}`
         );
+
+    let rows = [];
 
     if (oposicion.estado === 'en_curso') {
         const votos = oposicion.votos || { opositores: 0, instructores: 0, observadores: 0 };
-        container
-            .addSeparatorComponents(
-                new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
+        embed
+            .setDescription(
+                `> ${estadoEmoji} **Estado:** ${ESTADO_LABELS[estado] || estado}\n` +
+                `> 🗓️ **Fecha:** ${oposicion.fecha}\n` +
+                `> 🕕 **Hora:** ${oposicion.hora}\n` +
+                `> 🖐️ **Opositores:** ${votos.opositores}\n` +
+                `> 👮 **Instructores:** ${votos.instructores}\n` +
+                `> 🚓 **Observadores:** ${votos.observadores}`
             )
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(
-                    `> 🖐️ **Opositores:** ${votos.opositores}\n` +
-                    `> 👮 **Instructores:** ${votos.instructores}\n` +
-                    `> 🚓 **Observadores:** ${votos.observadores}`
-                )
-            )
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`-# Iniciada el ${new Date(oposicion.fechaInicio).toLocaleString('es-ES')}`)
-            )
-            .addActionRowComponents(
-                new ActionRowBuilder().addComponents(
-                    new ButtonBuilder()
-                        .setCustomId(`finalizar_oposicion_${code}`)
-                        .setLabel('Finalizar')
-                        .setStyle(ButtonStyle.Primary)
-                        .setEmoji(process.env.emoji_greentick),
-                    new ButtonBuilder()
-                        .setCustomId(`desactivar_unirse_${code}`)
-                        .setLabel('Desactivar unirse')
-                        .setStyle(ButtonStyle.Danger)
-                        .setEmoji('🚫'),
-                )
-            );
+            .setFooter({ text: `Iniciada el ${fmtFecha(oposicion.fechaInicio)}` });
+        rows = [
+            new ActionRowBuilder().addComponents(
+                new ButtonBuilder()
+                    .setCustomId(`finalizar_oposicion_${code}`)
+                    .setLabel('Finalizar')
+                    .setStyle(ButtonStyle.Primary)
+                    .setEmoji(process.env.emoji_greentick),
+                new ButtonBuilder()
+                    .setCustomId(`desactivar_unirse_${code}`)
+                    .setLabel('Desactivar unirse')
+                    .setStyle(ButtonStyle.Danger)
+                    .setEmoji('🚫'),
+            ),
+        ];
     } else if (oposicion.estado === 'finalizada') {
-        const fechaInicio = new Date(oposicion.fechaInicio).toLocaleString('es-ES');
-        const fechaFin = new Date(oposicion.fechaFin).toLocaleString('es-ES');
-        container.addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        ).addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`-# Iniciada: ${fechaInicio}\n-# Finalizada: ${fechaFin}`)
-        ).addActionRowComponents(
+        embed.setFooter({ text: `Iniciada el ${fmtFecha(oposicion.fechaInicio)} — Finalizada el ${fmtFecha(oposicion.fechaFin)}` });
+        rows = [
             new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId(`descargar_lista_${code}`)
                     .setLabel('Descargar lista')
                     .setStyle(ButtonStyle.Secondary)
                     .setEmoji('📄'),
-            )
-        );
+            ),
+        ];
     } else if (oposicion.estado === 'cancelada') {
-        const fechaCancelacion = new Date(oposicion.fechaFin).toLocaleString('es-ES');
-        container.addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        ).addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`-# Cancelada el ${fechaCancelacion}`)
-        );
+        embed.setFooter({ text: `Cancelada el ${fmtFecha(oposicion.fechaFin)}` });
     }
 
-    return { container, attachment };
+    return { embed, rows };
 }
 
 module.exports = [
@@ -160,7 +146,7 @@ module.exports = [
             updateOposicion(code, { estado: 'en_curso', fechaInicio: new Date().toISOString() });
             const updated = getOposicion(code);
 
-            const canalOposicion = await interaction.client.channels.fetch(process.env.canaloposicion_pendiente);
+            const canalOposicion = await interaction.client.channels.fetch(envGuild(interaction, 'canaloposicion_pendiente'));
 
             let votos = { opositores: 0, instructores: 0, observadores: 0 };
             let participantes = [];
@@ -233,31 +219,31 @@ module.exports = [
                 if (!current || current.estado !== 'en_curso') return;
 
                 updateOposicion(code, {
-                    estado: 'cancelada',
+                    estado: 'finalizada',
                     fechaFin: new Date().toISOString(),
-                    motivoCancelacion: 'Cancelada automáticamente - 6 horas sin finalizar',
+                    motivoFinalizacion: 'Finalizada automáticamente - 6 horas sin finalizar',
                 });
 
                 try {
-                    const cancelContainer = new ContainerBuilder()
-                        .setAccentColor(0xed4245)
+                    const finContainer = new ContainerBuilder()
+                        .setAccentColor(0x2b2d31)
                         .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} OPOSICIÓN CANCELADA`)
+                            new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} CONVOCATORIA FINALIZADA`)
                         )
                         .addSeparatorComponents(
                             new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
                         )
                         .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent('La oposición ha sido cancelada automáticamente por superar las 6 horas de duración.')
+                            new TextDisplayBuilder().setContent('La oposición ha finalizado automáticamente por superar las 6 horas de duración.')
                         );
-                    await canalOposicion.send({ components: [cancelContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                    await canalOposicion.send({ components: [finContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
                 } catch {}
 
-                try { await interaction.message.edit({ components: [], flags: MessageFlagsBitField.Flags.IsComponentsV2 }); } catch {}
+                try { await interaction.message.edit({ embeds: [], components: [] }); } catch {}
             }, 6 * 60 * 60 * 1000);
 
-            const { container, attachment } = buildEstadoContainer(code, updated);
-            await interaction.editReply({ components: [container], files: [attachment], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            const { embed, rows } = buildEstadoCard(code, updated);
+            await interaction.editReply({ embeds: [embed], components: rows });
         },
     },
     {
@@ -303,7 +289,7 @@ module.exports = [
             updateOposicion(code, { estado: 'finalizada', fecha: fechaFinal, hora: horaFinal, fechaFin: now.toISOString() });
             const updated = getOposicion(code);
 
-            const canalOposicion = await interaction.client.channels.fetch(process.env.canaloposicion_pendiente);
+            const canalOposicion = await interaction.client.channels.fetch(envGuild(interaction, 'canaloposicion_pendiente'));
 
             let lastMessageId;
             try {
@@ -326,8 +312,8 @@ module.exports = [
                 );
             await canalOposicion.send({ components: [finalContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
 
-            const { container, attachment } = buildEstadoContainer(code, updated);
-            await interaction.update({ components: [container], files: [attachment], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            const { embed, rows } = buildEstadoCard(code, updated);
+            await interaction.update({ embeds: [embed], components: rows });
 
             deleteOposicion(code);
         },
@@ -451,7 +437,7 @@ module.exports = [
             const file = new AttachmentBuilder(Buffer.from(txt, 'utf-8'), { name: `participantes_${code}.txt` });
 
             const successContainer = new ContainerBuilder()
-                .setAccentColor(0x57f287)
+                .setAccentColor(0x81c784)
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Lista de ${participantes.length} participantes descargada.`)
                 );
@@ -489,7 +475,7 @@ module.exports = [
 
             if (oposicion.msgUnirseId) {
                 try {
-                    const canal = await interaction.client.channels.fetch(process.env.canaloposicion_pendiente);
+                    const canal = await interaction.client.channels.fetch(envGuild(interaction, 'canaloposicion_pendiente'));
                     const msg = await canal.messages.fetch(oposicion.msgUnirseId);
                     const cerradoContainer = new ContainerBuilder()
                         .setAccentColor(0xed4245)
@@ -546,7 +532,7 @@ module.exports = [
             updateOposicion(code, { unirseDesactivado: false });
 
             const confirmContainer = new ContainerBuilder()
-                .setAccentColor(0x57f287)
+                .setAccentColor(0x81c784)
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Botón de unirse reactivado.`)
                 );

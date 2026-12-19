@@ -1,40 +1,49 @@
 const {
-    SlashCommandBuilder,
-    ContainerBuilder,
-    TextDisplayBuilder,
-    SeparatorBuilder,
-    SeparatorSpacingSize,
+    SlashCommandSubcommandBuilder,
+    EmbedBuilder,
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle,
+    ContainerBuilder,
+    TextDisplayBuilder,
     MessageFlagsBitField,
-    MediaGalleryBuilder,
-    MediaGalleryItemBuilder,
-    AttachmentBuilder,
 } = require('discord.js');
-const path = require('path');
 const { getOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
 const { esInstructor } = require('../utils/plantillasCard');
+const { guildDeOposicion } = require('../utils/servidores');
+
+function tickEmoji(key) {
+    const raw = process.env[key];
+    if (!raw) return '\u26AA';
+    return raw.startsWith('<') ? raw : `<:${raw}>`;
+}
+
+function fmtFecha(valor) {
+    const d = new Date(valor);
+    if (Number.isNaN(d.getTime())) return String(valor || '—');
+    return d.toLocaleString('es-ES', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', hour12: false,
+    });
+}
 
 module.exports = {
-    data: new SlashCommandBuilder()
+    subcommand: 'estado',
+    data: new SlashCommandSubcommandBuilder()
         .setName('estado')
-        .setDescription('Consultar estado de una oposición')
-        .addSubcommand(sub =>
-            sub.setName('oposicion')
-                .setDescription('Consultar estado de una oposición')
-                .addStringOption(opt =>
-                    opt.setName('codigo')
-                        .setDescription('Codigo de la oposición (OPS-XXXX)')
-                        .setRequired(true))),
+        .setDescription('Mira cómo va una oposición')
+        .addStringOption(opt =>
+            opt.setName('codigo')
+                .setDescription('Código de la oposición, tipo OPS-1234')
+                .setRequired(true)),
 
     async execute(interaction) {
         const code = interaction.options.getString('codigo').toUpperCase().trim();
         const oposicion = getOposicion(code);
 
-        if (!oposicion) {
-            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/estado oposicion', motivo: 'código de oposición no encontrado' });
+        if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
+            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion estado', motivo: 'código de oposición no encontrado' });
             const errorContainer = new ContainerBuilder()
                 .setAccentColor(0xed4245)
                 .addTextDisplayComponents(
@@ -44,7 +53,7 @@ module.exports = {
         }
 
         if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
-            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/estado oposicion', motivo: 'este código no te pertenece y no eres instructor' });
+            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion estado', motivo: 'este código no te pertenece y no eres instructor' });
             const errorContainer = new ContainerBuilder()
                 .setAccentColor(0xed4245)
                 .addTextDisplayComponents(
@@ -52,13 +61,6 @@ module.exports = {
                 );
             return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
         }
-
-        const ESTADO_COLORS = {
-            pendiente: 0xfee75c,
-            en_curso: 0x57f287,
-            finalizada: 0x2b2d31,
-            cancelada: 0xed4245,
-        };
 
         const ESTADO_LABELS = {
             pendiente: 'Pendiente',
@@ -76,89 +78,52 @@ module.exports = {
             cancelada: process.env.emoji_redtick,
         };
 
-        const estadoEmoji = ESTADO_EMOJI[estado] || process.env.emoji_greytick;
+        const estadoEmoji = tickEmoji(ESTADO_EMOJI[estado] || 'emoji_greytick');
 
-        const imagePath = path.join(__dirname, '..', '..', 'convocatoriasimagen.png');
-        const attachment = new AttachmentBuilder(imagePath, { name: 'logo.png' });
-
-        const container = new ContainerBuilder()
-            .setAccentColor(0xfee75c)
-            .addMediaGalleryComponents(
-                new MediaGalleryBuilder().addItems(
-                    new MediaGalleryItemBuilder().setURL('attachment://logo.png')
-                )
-            )
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} ${code}`)
-            )
-            .addSeparatorComponents(
-                new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-            )
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(
-                    `> <:${estadoEmoji}> **Estado:** ${ESTADO_LABELS[estado]}\n` +
-                    `> 🗓️ **Fecha:** ${oposicion.fecha}\n` +
-                    `> 🕕 **Hora:** ${oposicion.hora}`
-                )
+        const embed = new EmbedBuilder()
+            .setColor(0xfee75c)
+            .setTitle(`${process.env.emoji_oposiciones} ${code}`)
+            .setDescription(
+                `> ${estadoEmoji} **Estado:** ${ESTADO_LABELS[estado] || estado}\n` +
+                `> 🗓️ **Fecha:** ${oposicion.fecha}\n` +
+                `> 🕕 **Hora:** ${oposicion.hora}`
             );
+
+        let rows = [];
 
         if (estado === 'pendiente') {
-            container
-                .addSeparatorComponents(
-                    new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-                )
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`-# Aceptado por ${oposicion.aceptadoPorTag}`)
-                )
-                .addActionRowComponents(
-                    new ActionRowBuilder().addComponents(
-                        new ButtonBuilder()
-                            .setCustomId(`iniciar_oposicion_${code}`)
-                            .setLabel('Iniciar')
-                            .setStyle(ButtonStyle.Success)
-                            .setEmoji(process.env.emoji_greentick),
-                        new ButtonBuilder()
-                            .setCustomId(`cancelar_oposicion_${code}`)
-                            .setLabel('Cancelar')
-                            .setStyle(ButtonStyle.Danger)
-                            .setEmoji(process.env.emoji_redtick),
-                    )
-                );
+            embed.setFooter({ text: `Aceptado por ${oposicion.aceptadoPorTag}` });
+            rows = [
+                new ActionRowBuilder().addComponents(
+                    new ButtonBuilder()
+                        .setCustomId(`iniciar_oposicion_${code}`)
+                        .setLabel('Iniciar')
+                        .setStyle(ButtonStyle.Success)
+                        .setEmoji(process.env.emoji_greentick),
+                    new ButtonBuilder()
+                        .setCustomId(`cancelar_oposicion_${code}`)
+                        .setLabel('Cancelar')
+                        .setStyle(ButtonStyle.Danger)
+                        .setEmoji(process.env.emoji_redtick),
+                ),
+            ];
         } else if (estado === 'en_curso') {
-            const fechaInicio = new Date(oposicion.fechaInicio).toLocaleString('es-ES');
-            container
-                .addSeparatorComponents(
-                    new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-                )
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`-# Iniciada el ${fechaInicio}`)
-                )
-                .addActionRowComponents(
-                    new ActionRowBuilder().addComponents(
-                        new ButtonBuilder()
-                            .setCustomId(`finalizar_oposicion_${code}`)
-                            .setLabel('Finalizar')
-                            .setStyle(ButtonStyle.Primary)
-                            .setEmoji(process.env.emoji_greentick),
-                    )
-                );
+            embed.setFooter({ text: `Iniciada el ${fmtFecha(oposicion.fechaInicio)}` });
+            rows = [
+                new ActionRowBuilder().addComponents(
+                    new ButtonBuilder()
+                        .setCustomId(`finalizar_oposicion_${code}`)
+                        .setLabel('Finalizar')
+                        .setStyle(ButtonStyle.Primary)
+                        .setEmoji(process.env.emoji_greentick),
+                ),
+            ];
         } else if (estado === 'finalizada') {
-            const fechaInicio = new Date(oposicion.fechaInicio).toLocaleString('es-ES');
-            const fechaFin = new Date(oposicion.fechaFin).toLocaleString('es-ES');
-            container.addSeparatorComponents(
-                new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-            ).addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`-# Iniciada: ${fechaInicio}\n-# Finalizada: ${fechaFin}`)
-            );
+            embed.setFooter({ text: `Iniciada el ${fmtFecha(oposicion.fechaInicio)} — Finalizada el ${fmtFecha(oposicion.fechaFin)}` });
         } else if (estado === 'cancelada') {
-            const fechaCancelacion = new Date(oposicion.fechaFin).toLocaleString('es-ES');
-            container.addSeparatorComponents(
-                new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-            ).addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`-# Cancelada el ${fechaCancelacion}`)
-            );
+            embed.setFooter({ text: `Cancelada el ${fmtFecha(oposicion.fechaFin)}` });
         }
 
-        await interaction.reply({ components: [container], files: [attachment], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+        await interaction.reply({ embeds: [embed], components: rows, ephemeral: true });
     },
 };

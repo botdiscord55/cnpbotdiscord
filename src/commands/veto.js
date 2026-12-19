@@ -1,39 +1,57 @@
 const {
     SlashCommandBuilder,
-    ContainerBuilder,
-    TextDisplayBuilder,
-    SeparatorBuilder,
-    SeparatorSpacingSize,
+    EmbedBuilder,
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle,
+    ContainerBuilder,
+    TextDisplayBuilder,
     MessageFlagsBitField,
-    MediaGalleryBuilder,
-    MediaGalleryItemBuilder,
-    AttachmentBuilder,
 } = require('discord.js');
-const path = require('path');
 const { createVeto, getVetoByUser, updateVeto } = require('../database/vetos');
 const { logAction } = require('../utils/actionLog');
+
+const UNIDADES = { y: 'año', w: 'semana', d: 'día', h: 'hora', m: 'minuto' };
+
+function parseDuracion(duracion) {
+    const match = /^\s*(\d+)\s*([wydhm])\s*$/i.exec(duracion || '');
+    if (!match) return null;
+    const num = parseInt(match[1], 10);
+    if (!num) return null;
+    const unit = match[2].toLowerCase();
+    const ms = unit === 'y' ? num * 365 * 24 * 60 * 60 * 1000
+        : unit === 'w' ? num * 7 * 24 * 60 * 60 * 1000
+        : unit === 'd' ? num * 24 * 60 * 60 * 1000
+        : unit === 'h' ? num * 60 * 60 * 1000
+        : num * 60 * 1000;
+    const label = UNIDADES[unit];
+    return { num, unit, ms, texto: `${num} ${num === 1 ? label : label + 's'}` };
+}
+
+function textoDuracion(duracion) {
+    if (!duracion) return '> **Duración:** Indefinido\n';
+    const info = parseDuracion(duracion);
+    return info ? `> **Duración:** ${info.texto}\n` : '> **Duración:** Indefinido\n';
+}
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('veto')
-        .setDescription('Gestionar vetos académicos')
+        .setDescription('Pon o quita vetos académicos')
         .addSubcommand(sub =>
             sub.setName('academico')
-                .setDescription('Aplicar veto académico a un usuario')
+                .setDescription('Pone un veto académico a una persona')
                 .addUserOption(opt =>
                     opt.setName('usuario')
-                        .setDescription('Usuario al que se le aplica el veto')
+                        .setDescription('Persona a la que se le pone el veto')
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('motivo')
-                        .setDescription('Motivo del veto')
+                        .setDescription('Por qué se le pone el veto')
                         .setRequired(false))
                 .addStringOption(opt =>
                     opt.setName('duracion')
-                        .setDescription('Duración del veto (ej: 7d, 2h, 30m, 1w, 1y)')
+                        .setDescription('Cuánto dura (ej: 7d, 2h, 30m, 1w, 1y)')
                         .setRequired(false))),
     execute: async (interaction) => {
         await interaction.deferReply({ ephemeral: true });
@@ -41,33 +59,46 @@ module.exports = {
         const motivo = interaction.options.getString('motivo') || 'Sin motivo especificado';
         const duracion = interaction.options.getString('duracion');
 
+        if (duracion && !parseDuracion(duracion)) {
+            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/veto academico', motivo: 'duración inválida' });
+            const errorContainer = new ContainerBuilder()
+                .setAccentColor(0xed4245)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Duración inválida. Usa un número y una unidad: \`7d\`, \`2h\`, \`30m\`, \`1w\` o \`1y\`.`)
+                );
+            return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+        }
+
         const existing = getVetoByUser(targetUser.id);
         if (existing) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/veto academico', motivo: 'ya tiene un veto activo' });
             const existingVetoId = existing[0];
-            const toggleContainer = new ContainerBuilder()
-                .setAccentColor(0xfee75c)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> <@${targetUser.id}> ya tiene un veto activo (ID: \`${existingVetoId}\`).`)
-                )
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`-# ¿Deseas retirar el veto actual y aplicar uno nuevo?`)
-                )
-                .addActionRowComponents(
-                    new ActionRowBuilder().addComponents(
-                        new ButtonBuilder()
-                            .setCustomId(`toggle_veto_revoke_${existingVetoId}_${targetUser.id}_${Buffer.from(JSON.stringify({ motivo, duracion })).toString('base64')}`)
-                            .setLabel('Retirar veto')
-                            .setStyle(ButtonStyle.Primary)
-                            .setEmoji(process.env.emoji_greentick),
-                        new ButtonBuilder()
-                            .setCustomId(`toggle_veto_cancel_${existingVetoId}`)
-                            .setLabel('Cancelar')
-                            .setStyle(ButtonStyle.Secondary)
-                            .setEmoji(process.env.emoji_redtick),
-                    )
+            const toggleEmbed = new EmbedBuilder()
+                .setColor(0xfee75c)
+                .setDescription(
+                    `> <:${process.env.emoji_yellowtick}> <@${targetUser.id}> ya tiene un veto activo (ID: \`${existingVetoId}\`).\n` +
+                    `-# ¿Deseas retirar el veto actual y aplicar uno nuevo?`
                 );
-            return interaction.editReply({ components: [toggleContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+            if (!interaction.client._vetoToggleClaims) interaction.client._vetoToggleClaims = new Map();
+            const token = require('crypto').randomBytes(8).toString('hex');
+            interaction.client._vetoToggleClaims.set(token, {
+                existingVetoId,
+                targetUserId: targetUser.id,
+                data: { motivo, duracion },
+            });
+            const toggleRow = new ActionRowBuilder().addComponents(
+                new ButtonBuilder()
+                    .setCustomId(`toggle_veto_revoke_${token}`)
+                    .setLabel('Retirar veto')
+                    .setStyle(ButtonStyle.Primary)
+                    .setEmoji(process.env.emoji_greentick),
+                new ButtonBuilder()
+                    .setCustomId(`toggle_veto_cancel_${existingVetoId}`)
+                    .setLabel('Cancelar')
+                    .setStyle(ButtonStyle.Secondary)
+                    .setEmoji(process.env.emoji_redtick),
+            );
+            return interaction.editReply({ embeds: [toggleEmbed], components: [toggleRow] });
         }
 
         const member = await interaction.guild.members.fetch(interaction.user.id);
@@ -82,19 +113,9 @@ module.exports = {
             creadoPorNickname: nickname,
         });
 
-        if (duracion) {
-            const match = duracion.match(/(\d+)([wydhm])/i);
-            if (match) {
-                const num = parseInt(match[1]);
-                const unit = match[2].toLowerCase();
-                const ms = unit === 'y' ? num * 365 * 24 * 60 * 60 * 1000
-                    : unit === 'w' ? num * 7 * 24 * 60 * 60 * 1000
-                    : unit === 'd' ? num * 24 * 60 * 60 * 1000
-                    : unit === 'h' ? num * 60 * 60 * 1000
-                    : num * 60 * 1000;
-                const expiresAt = new Date(Date.now() + ms).toISOString();
-                updateVeto(vetoId, { expiresAt });
-            }
+        const duracionInfo = parseDuracion(duracion);
+        if (duracionInfo) {
+            updateVeto(vetoId, { expiresAt: new Date(Date.now() + duracionInfo.ms).toISOString() });
         }
 
         const targetMember = await interaction.guild.members.fetch(targetUser.id);
@@ -109,34 +130,16 @@ module.exports = {
 
         const canalVetos = await interaction.client.channels.fetch(process.env.canalregistros_vetos);
 
-        let duracionText = '';
-        if (duracion) {
-            const match = duracion.match(/(\d+)([wydhm])/i);
-            if (match) {
-                const num = parseInt(match[1]);
-                const unit = match[2].toLowerCase();
-                const unitLabel = unit === 'y' ? (num === 1 ? 'año' : 'años') : unit === 'w' ? (num === 1 ? 'semana' : 'semanas') : unit === 'd' ? (num === 1 ? 'día' : 'días') : unit === 'h' ? (num === 1 ? 'hora' : 'horas') : (num === 1 ? 'minuto' : 'minutos');
-                duracionText = `> **Duración:** ${num} ${unitLabel}\n`;
-            }
-        } else {
-            duracionText = '> **Duración:** Indefinido\n';
-        }
+        const duracionText = textoDuracion(duracion);
 
-        const container = new ContainerBuilder()
-            .setAccentColor(0xfee75c)
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} VETO ACADÉMICO — \`${vetoId}\``)
-            )
-            .addSeparatorComponents(
-                new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-            )
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(
-                    `> **Usuario:** <@${targetUser.id}>\n` +
-                    `${duracionText}` +
-                    `> **Motivo:** ${motivo}\n` +
-                    `> **Aplicado por:** <@${interaction.user.id}>`
-                )
+        const vetoEmbed = new EmbedBuilder()
+            .setColor(0xfee75c)
+            .setTitle(`VETO ACADÉMICO — ${vetoId}`)
+            .setDescription(
+                `> **Usuario:** <@${targetUser.id}>\n` +
+                `${duracionText}` +
+                `> **Motivo:** ${motivo}\n` +
+                `> **Aplicado por:** <@${interaction.user.id}>`
             );
 
         const row = new ActionRowBuilder().addComponents(
@@ -152,45 +155,27 @@ module.exports = {
                 .setEmoji(process.env.emoji_redtick),
         );
 
-        await canalVetos.send({ components: [container, row], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+        await canalVetos.send({ embeds: [vetoEmbed], components: [row] });
 
         try {
             const dm = await targetMember.createDM();
 
-            let duracionText = '';
-            if (duracion) {
-                const match = duracion.match(/(\d+)([wydhm])/i);
-                if (match) {
-                    const num = parseInt(match[1]);
-                    const unit = match[2].toLowerCase();
-                    const unitLabel = unit === 'y' ? (num === 1 ? 'año' : 'años') : unit === 'w' ? (num === 1 ? 'semana' : 'semanas') : unit === 'd' ? (num === 1 ? 'día' : 'días') : unit === 'h' ? (num === 1 ? 'hora' : 'horas') : (num === 1 ? 'minuto' : 'minutos');
-                    duracionText = `> **Duración:** ${num} ${unitLabel}\n`;
-                }
-            } else {
-                duracionText = '> **Duración:** Indefinido\n';
-            }
+            const duracionText = textoDuracion(duracion);
 
-            const dmContainer = new ContainerBuilder()
-                .setAccentColor(0xfee75c)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} VETO ACADEMICO`)
-                )
-                .addSeparatorComponents(
-                    new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-                )
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(
-                        `Has sido vetado de la academia del **Cuerpo Nacional de Policía de Andalucía:RP**\n` +
-                        `${duracionText}` +
-                        `> **Motivo:** ${motivo}\n` +
-                        `> **Fecha:** <t:${Math.floor(Date.now() / 1000)}:F>`
-                    )
+            const dmEmbed = new EmbedBuilder()
+                .setColor(0xfee75c)
+                .setTitle('VETO ACADÉMICO')
+                .setDescription(
+                    `Has sido vetado de la academia del **Cuerpo Nacional de Policía de Andalucía:RP**\n` +
+                    `${duracionText}` +
+                    `> **Motivo:** ${motivo}\n` +
+                    `> **Fecha:** <t:${Math.floor(Date.now() / 1000)}:F>`
                 );
-            await dm.send({ components: [dmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            await dm.send({ embeds: [dmEmbed] });
         } catch {}
 
         const confirmContainer = new ContainerBuilder()
-            .setAccentColor(0x57f287)
+            .setAccentColor(0x81c784)
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Veto \`${vetoId}\` aplicado a <@${targetUser.id}>.`)
             );

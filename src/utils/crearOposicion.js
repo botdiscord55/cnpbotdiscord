@@ -10,6 +10,7 @@ const {
 } = require('discord.js');
 const path = require('path');
 const { createOposicion, getOposicion } = require('../database/oposiciones');
+const { idsDeRol } = require('../utils/servidores');
 
 async function publicarConvocatoria(client, { code, userId, userTag, fecha, hora, aceptadoPor, aceptadoPorTag }) {
     if (getOposicion(code)) {
@@ -41,7 +42,8 @@ async function publicarConvocatoria(client, { code, userId, userTag, fecha, hora
     const imagePath = path.join(__dirname, '..', '..', 'convocatoriasimagen.png');
     const attachment = new AttachmentBuilder(imagePath, { name: 'convocatoria.png' });
 
-    const mentions = [`<@&${process.env.rolplantilla_aceptada}>`, `<@&${process.env.rolagente_cnp}>`];
+    const rolOpositor = idsDeRol(process.env.rolplantilla_aceptada)[0];
+    const mentions = [`<@&${rolOpositor}>`, `<@&${process.env.rolagente_cnp}>`];
     if (process.env.rolinstructores) mentions.push(`<@&${process.env.rolinstructores}>`);
 
     await canalOposicion.send({ content: mentions.join(' ') });
@@ -86,7 +88,7 @@ async function publicarConvocatoria(client, { code, userId, userTag, fecha, hora
         .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(
                 '**🧰 EQUIPAMIENTO NECESARIO PARA LA PRUEBA:**\n' +
-                'Todos los opositores deberán contar con el siguiente material reglamentario:\n\n' +
+                'Todos los opositores deberán contar con el siguiente material reglamentario:\n' +
                 '> • **Glock 17** con sus cargadores.\n' +
                 '> • **Táser** X26.\n' +
                 '> • Un par de **grilletes**.\n' +
@@ -100,7 +102,7 @@ async function publicarConvocatoria(client, { code, userId, userTag, fecha, hora
         .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(
                 '**CONFIRMACIÓN DE ASISTENCIA:**\n\n' +
-                `> • Los opositores <@&${process.env.rolplantilla_aceptada}> que asistan reaccionen a: 🖐️\n` +
+                `> • Los opositores <@&${rolOpositor}> que asistan reaccionen a: 🖐️\n` +
                 `> • Los instructores <@&${process.env.rolinstructores}> que asistan reaccionen a: 👮\n` +
                 `> • Los que no sean opositores <@&${process.env.rolagente_cnp}> que asistan reaccionen a: 🚓\n` +
                 '-# Quien reaccione como asistente y no asista, perderá su rol de Plantilla Aceptada.'

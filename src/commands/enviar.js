@@ -1,6 +1,7 @@
 const {
     SlashCommandBuilder,
     ContainerBuilder,
+    EmbedBuilder,
     TextDisplayBuilder,
     SeparatorBuilder,
     SeparatorSpacingSize,
@@ -11,8 +12,9 @@ const {
 } = require('discord.js');
 const { savePlantilla, hasPlantillaPendiente } = require('../database/plantillas');
 const { evaluarPlantilla } = require('../utils/evaluator');
-const { createVeto, updateVeto } = require('../database/vetos');
+const { createVeto } = require('../database/vetos');
 const { logAction } = require('../utils/actionLog');
+const { envGuild, tieneRol } = require('../utils/servidores');
 
 const EMOJI_MAP = {
     bien: `<:${process.env.emoji_greentick}>`,
@@ -23,41 +25,41 @@ const EMOJI_MAP = {
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('enviar')
-        .setDescription('Envía una plantilla de usuario')
+        .setDescription('Manda tu plantilla para entrar en la CNP')
         .addSubcommand(sub =>
             sub.setName('plantilla')
-                .setDescription('Envía la plantilla de usuario')
+                .setDescription('Rellena y manda tu plantilla')
                 .addStringOption(opt =>
                     opt.setName('nombre_completo')
-                        .setDescription('Nombre completo del personaje')
+                        .setDescription('Nombre y apellidos de tu personaje')
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('numero_dni')
-                        .setDescription('Número de DNI')
+                        .setDescription('DNI de tu personaje')
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('edad_ooc')
-                        .setDescription('Edad OOC')
+                        .setDescription('Tu edad real (OOC)')
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('pg')
-                        .setDescription('Coloca la sigla y definición de PG')
+                        .setDescription('Escribe PG y qué significa')
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('mg')
-                        .setDescription('Coloca la sigla y definición de MG')
+                        .setDescription('Escribe MG y qué significa')
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('bd')
-                        .setDescription('Coloca la sigla y definición de BD')
+                        .setDescription('Escribe BD y qué significa')
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('vdm')
-                        .setDescription('Coloca la sigla y definición de VDM')
+                        .setDescription('Escribe VDM y qué significa')
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('licencia_conducir')
-                        .setDescription('¿Posee licencia de conducir?')
+                        .setDescription('¿Tienes licencia de conducir?')
                         .addChoices(
                             { name: 'Sí', value: 'Sí' },
                             { name: 'No', value: 'No' },
@@ -65,7 +67,7 @@ module.exports = {
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('licencia_armas')
-                        .setDescription('¿Posee licencia de armas?')
+                        .setDescription('¿Tienes licencia de armas?')
                         .addChoices(
                             { name: 'Sí', value: 'Sí' },
                             { name: 'No', value: 'No' },
@@ -73,7 +75,7 @@ module.exports = {
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('multas_antecedentes')
-                        .setDescription('¿Tiene multas o antecedentes?')
+                        .setDescription('¿Tienes multas o antecedentes?')
                         .addChoices(
                             { name: 'Sí', value: 'Sí' },
                             { name: 'No', value: 'No' },
@@ -83,7 +85,7 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply({ ephemeral: true });
 
-        const canalPermitido = process.env.canalenviar_plantillaenviar;
+        const canalPermitido = envGuild(interaction, 'canalenviar_plantillaenviar');
         if (interaction.channelId !== canalPermitido) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/enviar plantilla', motivo: 'canal incorrecto' });
             const errorContainer = new ContainerBuilder()
@@ -95,10 +97,7 @@ module.exports = {
         }
 
         const member = await interaction.guild.members.fetch(interaction.user.id);
-        const rolDenegada2 = process.env.rolplantilla_denegada2;
-        const rolAceptada = process.env.rolplantilla_aceptada;
-
-        if (rolAceptada && member.roles.cache.has(rolAceptada)) {
+        if (tieneRol(interaction, member, 'rolplantilla_aceptada')) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/enviar plantilla', motivo: 'ya tienes el rol de plantilla aceptada' });
             const errorContainer = new ContainerBuilder()
                 .setAccentColor(0xed4245)
@@ -108,7 +107,7 @@ module.exports = {
             return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
         }
 
-        if (rolDenegada2 && member.roles.cache.has(rolDenegada2)) {
+        if (tieneRol(interaction, member, 'rolplantilla_denegada2')) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/enviar plantilla', motivo: 'has agotado tus 2 intentos de plantilla' });
             const errorContainer = new ContainerBuilder()
                 .setAccentColor(0xed4245)
@@ -118,7 +117,7 @@ module.exports = {
             return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
         }
 
-        const rolSuspendida2 = process.env.rol_suspendida2;
+        const rolSuspendida2 = envGuild(interaction, 'rol_suspendida2');
         if (rolSuspendida2 && member.roles.cache.has(rolSuspendida2)) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/enviar plantilla', motivo: 'has suspendido las oposiciones 2 veces' });
             const errorContainer = new ContainerBuilder()
@@ -130,7 +129,7 @@ module.exports = {
         }
 
         if (hasPlantillaPendiente(interaction.user.id)) {
-            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/enviar plantilla', motivo: 'ya tienes una plantilla pendiente' });
+            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/enviar plantilla', nota: 'Denegado por tener una plantilla pendiente.' });
             const errorContainer = new ContainerBuilder()
                 .setAccentColor(0xed4245)
                 .addTextDisplayComponents(
@@ -150,13 +149,24 @@ module.exports = {
         const licArmas = interaction.options.getString('licencia_armas');
         const multas = interaction.options.getString('multas_antecedentes');
 
+        const edadNum = parseInt(edad, 10);
+        if (isNaN(edadNum) || edadNum <= 0) {
+            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/enviar plantilla', motivo: 'edad OOC inválida' });
+            const errorContainer = new ContainerBuilder()
+                .setAccentColor(0xed4245)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> La **edad OOC** debe ser un número, por ejemplo \`18\`.`)
+                );
+            return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+        }
+
         const evaluacion = await evaluarPlantilla({ pg, mg, bd, vdm });
 
-        const canalRegistro = await interaction.client.channels.fetch(process.env.canalregistro_plantillaenviar);
+        const canalRegistro = await interaction.client.channels.fetch(envGuild(interaction, 'canalregistro_plantillaenviar'));
 
         const plantillaId = `${interaction.user.id}_${Date.now()}`;
 
-        if (parseInt(edad) < 14) {
+        if (edadNum < 14) {
             savePlantilla(plantillaId, {
                 userId: interaction.user.id,
                 userTag: interaction.user.tag,
@@ -188,7 +198,7 @@ module.exports = {
                 creadoPorNickname: nicknameVeto,
             });
 
-            const vetoRoleId = process.env.vetoedadooc_insuficiente;
+            const vetoRoleId = envGuild(interaction, 'vetoedadooc_insuficiente');
             if (vetoRoleId) {
                 try {
                     if (!memberVeto.roles.cache.has(vetoRoleId)) {
@@ -197,70 +207,56 @@ module.exports = {
                 } catch {}
             }
 
-            const container = new ContainerBuilder()
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`<@&${process.env.rolsuperioresacademia}>`)
+            const embed = new EmbedBuilder()
+                .setColor(0xed4245)
+                .setTitle('SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA')
+                .setDescription(
+                    '<:' + process.env.emoji_ciudadano + '> **Info. OOC de** <@' + interaction.user.id + '> (ID: `' + interaction.user.id + '`)'
                 )
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent('### SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA')
+                .addFields(
+                    {
+                        name: 'Ficha de Identificación General',
+                        value:
+                            `> ***Nombre Completo:*** ${nombre}\n` +
+                            `> ***Número de DNI:*** ${dni}\n` +
+                            `> ***Edad OOC:*** ${edad}`,
+                    },
+                    {
+                        name: 'Evaluación de Conocimientos Teóricos',
+                        value:
+                            `> ${EMOJI_MAP[evaluacion.pg]} ***Concepto de PG:*** ${pg}\n` +
+                            `> ${EMOJI_MAP[evaluacion.mg]} ***Concepto de MG:*** ${mg}\n` +
+                            `> ${EMOJI_MAP[evaluacion.bd]} ***Concepto de BD:*** ${bd}\n` +
+                            `> ${EMOJI_MAP[evaluacion.vdm]} ***Concepto de VDM:*** ${vdm}`,
+                    },
+                    {
+                        name: 'Estatus de Trámites y Permisos',
+                        value:
+                            `> ${licConducir === 'Sí' ? `<:${process.env.emoji_greentick}>` : `<:${process.env.emoji_redtick}>`} ***Licencia de Conducir:*** ${licConducir}\n` +
+                            `> ${licArmas === 'Sí' ? `<:${process.env.emoji_greentick}>` : `<:${process.env.emoji_redtick}>`} ***Licencia de Armas:*** ${licArmas}\n` +
+                            `> ${multas === 'Sí' ? `<:${process.env.emoji_yellowtick}>` : `<:${process.env.emoji_greentick}>`} ***Multas/Antecedentes:*** ${multas}`,
+                    },
+                    {
+                        name: '​',
+                        value: `*<:${process.env.emoji_redtick}> Solicitud Denegada automáticamente - Menor de 14 años. Se le ha establecido el veto académico por **edad ooc insuficiente** (ID: \`${vetoId}\`), revisen la situación.*`,
+                    }
                 )
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(
-                        `**Información OOC del solicitante:** <@${interaction.user.id}>\n` +
-                        `**ID Única:** \`${interaction.user.id}\`\n` +
-                        `-# ID de la solicitud: \`${plantillaId}\``
-                    )
-                )
-                .addSeparatorComponents(
-                    new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-                )
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(
-                        '**Ficha de Identificación General**\n' +
-                        `> ***Nombre Completo:*** ${nombre}\n` +
-                        `> ***Número de DNI:*** ${dni}\n` +
-                        `> ***Edad OOC:*** ${edad}`
-                    )
-                )
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(
-                        '**Evaluación de Conocimientos Teóricos**\n' +
-                        `> ${EMOJI_MAP[evaluacion.pg]} ***Concepto de PG:*** ${pg}\n` +
-                        `> ${EMOJI_MAP[evaluacion.mg]} ***Concepto de MG:*** ${mg}\n` +
-                        `> ${EMOJI_MAP[evaluacion.bd]} ***Concepto de BD:*** ${bd}\n` +
-                        `> ${EMOJI_MAP[evaluacion.vdm]} ***Concepto de VDM:*** ${vdm}`
-                    )
-                )
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(
-                        '**Estatus de Trámites y Permisos**\n' +
-                        `> ${licConducir === 'Sí' ? `<:${process.env.emoji_greentick}>` : `<:${process.env.emoji_redtick}>`} ***Licencia de Conducir:*** ${licConducir}\n` +
-                        `> ${licArmas === 'Sí' ? `<:${process.env.emoji_greentick}>` : `<:${process.env.emoji_redtick}>`} ***Licencia de Armas:*** ${licArmas}\n` +
-                        `> ${multas === 'Sí' ? `<:${process.env.emoji_yellowtick}>` : `<:${process.env.emoji_greentick}>`} ***Multas/Antecedentes:*** ${multas}`
-                    )
-                )
-                .addSeparatorComponents(
-                    new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-                )
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`*<:${process.env.emoji_redtick}> Solicitud Denegada automáticamente - Menor de 14 años. Se le ha establecido el veto académico por **edad ooc insuficiente** (ID: \`${vetoId}\`), revisen la situación.*`)
-                )
-                .addActionRowComponents(
-                    new ActionRowBuilder().addComponents(
-                        new ButtonBuilder()
-                            .setCustomId(`autorizar_${vetoId}`)
-                            .setLabel('Autorizar veto')
-                            .setStyle(ButtonStyle.Danger)
-                            .setEmoji(process.env.emoji_redtick),
-                        new ButtonBuilder()
-                            .setCustomId(`rechazar_plantilla_${vetoId}`)
-                            .setLabel('Denegar veto')
-                            .setStyle(ButtonStyle.Success)
-                            .setEmoji(process.env.emoji_greentick),
-                    )
-                );
+                .setFooter({ text: `ID de la solicitud: ${plantillaId}` });
 
-            await canalRegistro.send({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            const row = new ActionRowBuilder().addComponents(
+                new ButtonBuilder()
+                    .setCustomId(`autorizar_${vetoId}`)
+                    .setLabel('Autorizar veto')
+                    .setStyle(ButtonStyle.Danger)
+                    .setEmoji(process.env.emoji_redtick),
+                new ButtonBuilder()
+                    .setCustomId(`rechazar_plantilla_${vetoId}`)
+                    .setLabel('Denegar veto')
+                    .setStyle(ButtonStyle.Success)
+                    .setEmoji(process.env.emoji_greentick),
+            );
+
+            await canalRegistro.send({ content: `<@&${envGuild(interaction, 'rolsuperioresacademia')}>`, embeds: [embed], components: [row] });
 
             const ephemeralContainer = new ContainerBuilder()
                 .setAccentColor(0xed4245)
@@ -293,9 +289,7 @@ module.exports = {
             )
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `**Información OOC del solicitante:** <@${interaction.user.id}>\n` +
-                    `**ID Única:** \`${interaction.user.id}\`\n` +
-                    `-# ID de la solicitud: \`${plantillaId}\``
+                    '<:' + process.env.emoji_ciudadano + '> **Info. OOC de** <@' + interaction.user.id + '> (ID: `' + interaction.user.id + '`)'
                 )
             )
             .addSeparatorComponents(
@@ -329,13 +323,16 @@ module.exports = {
             .addSeparatorComponents(
                 new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
             )
+            .addTextDisplayComponents(
+                new TextDisplayBuilder().setContent('-# ID de la solicitud: `' + plantillaId + '`')
+            )
             .addActionRowComponents(
                 new ActionRowBuilder().addComponents(
                     new ButtonBuilder()
                         .setCustomId(`reclamar_${plantillaId}`)
                         .setLabel('Reclamar')
                         .setStyle(ButtonStyle.Primary)
-                        .setEmoji(process.env.emoji_greentick),
+                        .setEmoji(process.env.emoji_reclamar),
                     new ButtonBuilder()
                         .setCustomId(`retirar_${plantillaId}`)
                         .setLabel('Retirar')
@@ -346,18 +343,14 @@ module.exports = {
 
         await canalRegistro.send({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
 
-        const rolDenegada1 = process.env.rolplantilla_denegada1;
-        const intentoMsg = (rolDenegada1 && member.roles.cache.has(rolDenegada1))
-            ? 'Has enviado tu segunda y última solicitud. En caso de ser rechazada, no podrás volver a enviar.'
-            : 'En caso de ser rechazada, te quedará 1 intento más.';
+        const intentoMsg = tieneRol(interaction, member, 'rolplantilla_denegada1')
+            ? 'En caso de ser rechazada, no podrás volver a enviar.'
+            : 'En caso de ser rechazada, podrás intentarlo una (1) vez más';
 
         const confirmContainer = new ContainerBuilder()
-            .setAccentColor(0x57f287)
+            .setAccentColor(0x81c784)
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Felicidades, has enviado tu plantilla al **Cuerpo Nacional de Policía**.`)
-            )
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`**${intentoMsg}**`)
+                new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Felicidades, has enviado tu plantilla de acceso al **Cuerpo Nacional de Policía**. *${intentoMsg}*.`)
             );
         await interaction.editReply({ components: [confirmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
     },

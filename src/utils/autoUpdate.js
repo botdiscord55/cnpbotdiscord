@@ -122,7 +122,7 @@ function iniciarAutoUpdate() {
     if (intervalo) clearInterval(intervalo);
     localActivo = shaLocal();
     if (!localActivo) {
-        console.log('[AutoUpdate] ⚠ No se pudo leer la versión local (.git). Comprobaciones de versión desactivadas.');
+        console.log('[AutoUpdate] Sin carpeta .git (subida manual, p. ej. Wispbyte): comprobación de versión desactivada.');
         return;
     }
     console.log(`[AutoUpdate] Versión en marcha: ${localActivo.slice(0, 7)} · comprobando ${REPO_CODIGO} cada 2 min (escribe "version" para comprobar ya).`);

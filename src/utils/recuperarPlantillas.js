@@ -2,18 +2,16 @@ const fs = require('fs');
 const path = require('path');
 const { REST, Routes } = require('discord.js');
 
+const { createStore } = require('../database/jsonStore');
+
 const DB_PATH = path.join(__dirname, '..', 'database', 'plantillas.json');
 const BACKUP_DIR = path.join(__dirname, '..', 'database', 'backups');
+const plantillasStore = createStore(DB_PATH);
 const VENTANA_DUP = 600000;
 const MAX_MENSAJES = 30000;
 
 function leerDB() {
-    if (!fs.existsSync(DB_PATH)) return {};
-    try {
-        return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
-    } catch {
-        return {};
-    }
+    return plantillasStore.leer();
 }
 
 function respaldo(db) {
@@ -36,10 +34,7 @@ function escribirDB(nuevas) {
         anadidas++;
     }
     if (anadidas) {
-        const contenido = JSON.stringify(db, null, 2);
-        const tmp = `${DB_PATH}.tmp`;
-        fs.writeFileSync(tmp, contenido);
-        try { fs.renameSync(tmp, DB_PATH); } catch { fs.writeFileSync(DB_PATH, contenido); }
+        plantillasStore.escribir(db);
     }
     return anadidas;
 }
@@ -113,7 +108,9 @@ function campo(t, etiqueta) {
 
 function parseFicha(t) {
     const userId = (t.match(/ID Única:[^`]*`(\d{15,21})`/) || [])[1]
-        || (t.match(/Información OOC del solicitante:\s*<@(\d{15,21})>/) || [])[1];
+        || (t.match(/\(ID:\s*`(\d{15,21})`\)/) || [])[1]
+        || (t.match(/Información OOC del solicitante:\s*<@(\d{15,21})>/) || [])[1]
+        || (t.match(/Info\. OOC de\*{0,2}\s*<@(\d{15,21})>/) || [])[1];
     if (!userId) return null;
     return {
         userId,

@@ -1,0 +1,3618 @@
+{
+  "total": 146,
+  "mensajes": [
+    {
+      "id": "src/buttons/estado_oposicion.js:43",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 43,
+      "nombre": "⭐ OPS-4821",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "imagen",
+          "url": "img/convocatoria.jpg"
+        },
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ OPS-4821"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> ✅ **Estado:** \n> 🗓️ **Fecha:** 20/12/26\n> 🕕 **Hora:** 18:30"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:132",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 132,
+      "nombre": "❌ Oposición no encontrada.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Oposición no encontrada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:142",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 142,
+      "nombre": "❌ Este código no te pertenece.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Este código no te pertenece."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:152",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 152,
+      "nombre": "❌ Esta oposición ya no está pendiente.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Esta oposición ya no está pendiente."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:205",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 205,
+      "nombre": "⭐ CONVOCATORIA INICIADA",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ CONVOCATORIA INICIADA"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "Se informa a todos los opositores que la convocatoria ha iniciado. Entrad al canal de voz correspondiente junto al servidor de ERLC con el código **OPOSARP**. Preparaos con el uniforme Z sentados en la sala de reuniones."
+        }
+      ],
+      "botones": [
+        {
+          "label": "Unirse a la convocatoria",
+          "style": "exito",
+          "emoji": "✅",
+          "url": "",
+          "disabled": false
+        }
+      ],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:242",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 242,
+      "nombre": "⭐ OPOSICIÓN CANCELADA",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ OPOSICIÓN CANCELADA"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "La oposición ha sido cancelada automáticamente por superar las 6 horas de duración."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:271",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 271,
+      "nombre": "❌ Oposición no encontrada.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Oposición no encontrada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:281",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 281,
+      "nombre": "❌ Este código no te pertenece.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Este código no te pertenece."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:291",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 291,
+      "nombre": "❌ Esta oposición no está en curso.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Esta oposición no está en curso."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:317",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 317,
+      "nombre": "⭐ CONVOCATORIA FINALIZADA",
+      "tipo": "contenedor",
+      "color": "#2b2d31",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ CONVOCATORIA FINALIZADA"
+        },
+        {
+          "tipo": "texto",
+          "texto": "La convocatoria del **20/12/26** ha finalizado a las **18:30**. ¡Le invitamos a opositar en la siguiente!"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:343",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 343,
+      "nombre": "❌ Oposición no encontrada.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Oposición no encontrada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:353",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 353,
+      "nombre": "❌ Este código no te pertenece.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Este código no te pertenece."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:363",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 363,
+      "nombre": "❌ Esta oposición ya no está pendiente.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Esta oposición ya no está pendiente."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:397",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 397,
+      "nombre": "❌ Oposición no encontrada.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Oposición no encontrada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:408",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 408,
+      "nombre": "⚠️ No hay participantes registrados.",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ⚠️ No hay participantes registrados."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:453",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 453,
+      "nombre": "✅ Lista de 3 participantes descargada.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ✅ Lista de 3 participantes descargada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:470",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 470,
+      "nombre": "❌ Oposición no encontrada.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Oposición no encontrada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:480",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 480,
+      "nombre": "❌ Este código no te pertenece.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Este código no te pertenece."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:494",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 494,
+      "nombre": "⭐ CONVOCATORIA INICIADA",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ CONVOCATORIA INICIADA"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "A partir de ahora nadie se podrá unir a las convocatorias bajo ningún concepto."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:511",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 511,
+      "nombre": "❌ Botón de unirse desactivado.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Botón de unirse desactivado."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:528",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 528,
+      "nombre": "❌ Oposición no encontrada.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Oposición no encontrada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:538",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 538,
+      "nombre": "❌ Este código no te pertenece.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Este código no te pertenece."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/estado_oposicion.js:548",
+      "archivo": "src/buttons/estado_oposicion.js",
+      "linea": 548,
+      "nombre": "✅ Botón de unirse reactivado.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ✅ Botón de unirse reactivado."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/evasionNoVeto.js:20",
+      "archivo": "src/buttons/evasionNoVeto.js",
+      "linea": 20,
+      "nombre": "❌ No tienes permiso para realizar esta acción.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ No tienes permiso para realizar esta acción."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/evasionNoVeto.js:30",
+      "archivo": "src/buttons/evasionNoVeto.js",
+      "linea": 30,
+      "nombre": "…⬜ SIN VETO\n> <@123456789012345678> **no será vetado** por la evasión:",
+      "tipo": "contenedor",
+      "color": "#5865f2",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### …⬜ SIN VETO\n> <@123456789012345678> **no será vetado** por la evasión: revisado por **usuario**.\n> Si más adelante hay constante de evasión, puede vetarse con `/veto academico`."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/oposicion.js:37",
+      "archivo": "src/buttons/oposicion.js",
+      "linea": 37,
+      "nombre": "❌ No tienes permiso para realizar esta acción.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ No tienes permiso para realizar esta acción."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/oposicion.js:63",
+      "archivo": "src/buttons/oposicion.js",
+      "linea": 63,
+      "nombre": "✅ Solicitud de oposición aceptada por usuario (<@123456789012345678)",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ✅ **Solicitud de oposición aceptada por** usuario (<@123456789012345678>)"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# Solicitada por <@123456789012345678> • Aceptada el 20/12/26 a las 18:30"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/oposicion.js:101",
+      "archivo": "src/buttons/oposicion.js",
+      "linea": 101,
+      "nombre": "CONVOCATORIA OFICIAL DE OPOSICIONES A LA POLICÍA NACIONAL",
+      "tipo": "contenedor",
+      "color": "#2b2d31",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "**CONVOCATORIA OFICIAL DE OPOSICIONES A LA POLICÍA NACIONAL**\n*Cuerpo Nacional de Policía – Proceso Selectivo*"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "Se informa a todos los opositores que las **oposiciones** para el ingreso al **Cuerpo Nacional de Policía** se celebrará el siguiente día:"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> 🗓️ **Fecha:** 20/12/26\n> 🕕 **Hora:** 18:30"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "imagen",
+          "url": "img/convocatoria.jpg"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "- Para obtener una **calificación extraordinaria**, deberá estudiar todo el temario que se encuentra en <#123456789012345678>."
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**🧰 EQUIPAMIENTO NECESARIO PARA LA PRUEBA:**\nTodos los opositores deberán contar con el siguiente material reglamentario:\n\n> • **Glock 17** con sus cargadores.\n> • **Táser** X26.\n> • Un par de **grilletes**.\n> • **Porra** reglamentaria.\n> • **Spray de pimienta**."
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**CONFIRMACIÓN DE ASISTENCIA:**\n\n> • Los opositores <@&2> que asistan reaccionen a: 🖐️\n> • Los instructores <@&112233445566778899> que asistan reaccionen a: 👮\n> • Los que no sean opositores <@&112233445566778899> que asistan reaccionen a: 🚓\n-# Quien reaccione como asistente y no asista, perderá su rol de Plantilla Aceptada."
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "¡Mucha suerte a todos! ¡Demuestren su valía y compromiso con el **Cuerpo Nacional de Policía**!"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/oposicion.js:184",
+      "archivo": "src/buttons/oposicion.js",
+      "linea": 184,
+      "nombre": "⭐ OPOSICIÓN ACEPTADA",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ OPOSICIÓN ACEPTADA"
+        },
+        {
+          "tipo": "texto",
+          "texto": "Tu solicitud de oposición ha sido **aceptada**.\n> 🗓️ **Fecha:** 20/12/26\n> 🕕 **Hora:** 18:30\n> 🔑 **Codigo:** `OPS-4821`"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# Usa `/estado oposicion codigo: OPS-4821` para iniciar tu oposición."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/oposicion.js:223",
+      "archivo": "src/buttons/oposicion.js",
+      "linea": 223,
+      "nombre": "❌ No tienes permiso para realizar esta acción.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ No tienes permiso para realizar esta acción."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/oposicion.js:237",
+      "archivo": "src/buttons/oposicion.js",
+      "linea": 237,
+      "nombre": "❌ Solicitud de oposición denegada por <@123456789012345678.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Solicitud de oposición denegada por <@123456789012345678>."
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# Solicitada por <@123456789012345678> • 20/12/26 a las 18:30"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/plantillas_registros.js:8",
+      "archivo": "src/buttons/plantillas_registros.js",
+      "linea": 8,
+      "nombre": "❌ Solo los Agentes de la CNP pueden ver estos registros.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Solo los **Agentes de la CNP** pueden ver estos registros."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/plantillas.js:105",
+      "archivo": "src/buttons/plantillas.js",
+      "linea": 105,
+      "nombre": "⚠️ Esta plantilla ya no existe.",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ⚠️ Esta plantilla ya no existe."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/plantillas.js:113",
+      "archivo": "src/buttons/plantillas.js",
+      "linea": 113,
+      "nombre": "⚠️ Plantilla no encontrada en la base de datos. Intentando recuperar d",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ⚠️ Plantilla no encontrada en la base de datos. Intentando recuperar del mensaje..."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/plantillas.js:124",
+      "archivo": "src/buttons/plantillas.js",
+      "linea": 124,
+      "nombre": "❌ No se pudo recuperar la plantilla. El mensaje no contiene suficiente",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ No se pudo recuperar la plantilla. El mensaje no contiene suficiente información."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/plantillas.js:134",
+      "archivo": "src/buttons/plantillas.js",
+      "linea": 134,
+      "nombre": "Esta es una plantilla de prueba. No se puede reclamar.",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> Esta es una plantilla de prueba. No se puede reclamar."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/plantillas.js:142",
+      "archivo": "src/buttons/plantillas.js",
+      "linea": 142,
+      "nombre": "✅ Plantilla recuperada correctamente. Ya puedes reclamarla.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ✅ Plantilla recuperada correctamente. Ya puedes reclamarla."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/plantillas.js:153",
+      "archivo": "src/buttons/plantillas.js",
+      "linea": 153,
+      "nombre": "❌ Esta plantilla ya ha sido procesada.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Esta plantilla ya ha sido procesada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/plantillas.js:180",
+      "archivo": "src/buttons/plantillas.js",
+      "linea": 180,
+      "nombre": "⚠️ 2/2 agotados: <@123456789012345678 ya no tiene intentos de plantill",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ⚠️ **2/2 agotados**: <@123456789012345678> ya no tiene intentos de plantilla. Esta solicitud ha sido **retirada automáticamente**."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/plantillas.js:291",
+      "archivo": "src/buttons/plantillas.js",
+      "linea": 291,
+      "nombre": "⚠️ Esta plantilla ya no existe.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ⚠️ Esta plantilla ya no existe."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/plantillas.js:301",
+      "archivo": "src/buttons/plantillas.js",
+      "linea": 301,
+      "nombre": "⚠️ Esta plantilla ya ha sido procesada.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ⚠️ Esta plantilla ya ha sido procesada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/unirse_convocatoria.js:21",
+      "archivo": "src/buttons/unirse_convocatoria.js",
+      "linea": 21,
+      "nombre": "❌ Convocatoria no encontrada.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Convocatoria no encontrada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/unirse_convocatoria.js:31",
+      "archivo": "src/buttons/unirse_convocatoria.js",
+      "linea": 31,
+      "nombre": "❌ Esta convocatoria no está activa.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Esta convocatoria no está activa."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/unirse_convocatoria.js:41",
+      "archivo": "src/buttons/unirse_convocatoria.js",
+      "linea": 41,
+      "nombre": "❌ El botón de unirse ha sido desactivado por un superior.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ El botón de unirse ha sido desactivado por un superior."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/unirse_convocatoria.js:59",
+      "archivo": "src/buttons/unirse_convocatoria.js",
+      "linea": 59,
+      "nombre": "❌ Los Agentes CNP e instructores no pueden unirse a la convocatoria.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Los **Agentes CNP** e **instructores** no pueden unirse a la convocatoria."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/unirse_convocatoria.js:69",
+      "archivo": "src/buttons/unirse_convocatoria.js",
+      "linea": 69,
+      "nombre": "❌ Ya tienes el rol de oposiciones, no puedes unirte de nuevo.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Ya tienes el rol de oposiciones, no puedes unirte de nuevo."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/unirse_convocatoria.js:99",
+      "archivo": "src/buttons/unirse_convocatoria.js",
+      "linea": 99,
+      "nombre": "✅ Te has unido a la convocatoria. Tu rol ha sido actualizado.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ✅ Te has unido a la convocatoria. Tu rol ha sido actualizado."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:56",
+      "archivo": "src/buttons/veto.js",
+      "linea": 56,
+      "nombre": "✅ VETO REVOCADO",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "## ✅ VETO REVOCADO\nEl veto de <@123456789012345678> ha sido revocado por **usuario**.\nEl motivo del veto era por: **incumplimiento del reglamento académico**."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:70",
+      "archivo": "src/buttons/veto.js",
+      "linea": 70,
+      "nombre": "⭐ VETO RETIRADO\n> Tu veto ha sido retirado.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ VETO RETIRADO\n> Tu veto ha sido retirado."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:133",
+      "archivo": "src/buttons/veto.js",
+      "linea": 133,
+      "nombre": "⭐ VETO CONFIRMADO — `VETO-7K2M`",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ VETO CONFIRMADO — `VETO-7K2M`"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> **Usuario:** <@123456789012345678>\n> **Duración restante:** > **Duración:** Indefinido\n\n> **Motivo:** incumplimiento del reglamento académico\n> **Confirmado por:** <@123456789012345678>\n> **Fecha:** <t:1797000000:F>"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:183",
+      "archivo": "src/buttons/veto.js",
+      "linea": 183,
+      "nombre": "❌ No tienes permiso para realizar esta acción.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ No tienes permiso para realizar esta acción."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:197",
+      "archivo": "src/buttons/veto.js",
+      "linea": 197,
+      "nombre": "❌ Este veto ya no existe.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Este veto ya no existe."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:216",
+      "archivo": "src/buttons/veto.js",
+      "linea": 216,
+      "nombre": "❌ Esta plantilla ya no existe.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Esta plantilla ya no existe."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:234",
+      "archivo": "src/buttons/veto.js",
+      "linea": 234,
+      "nombre": "Has aceptado el veto de <@123456789012345678.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> Has aceptado el veto de <@123456789012345678>."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:252",
+      "archivo": "src/buttons/veto.js",
+      "linea": 252,
+      "nombre": "❌ No tienes permiso para realizar esta acción.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ No tienes permiso para realizar esta acción."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:266",
+      "archivo": "src/buttons/veto.js",
+      "linea": 266,
+      "nombre": "❌ Este veto ya no existe.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Este veto ya no existe."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:282",
+      "archivo": "src/buttons/veto.js",
+      "linea": 282,
+      "nombre": "❌ El veto  de <@123456789012345678 ha sido denegado por usuario.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ El veto `` de <@123456789012345678> ha sido denegado por **usuario**."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:289",
+      "archivo": "src/buttons/veto.js",
+      "linea": 289,
+      "nombre": "Has denegado el veto  de <@123456789012345678.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> Has denegado el veto `` de <@123456789012345678>."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:299",
+      "archivo": "src/buttons/veto.js",
+      "linea": 299,
+      "nombre": "❌ Esta plantilla ya no existe.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Esta plantilla ya no existe."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:323",
+      "archivo": "src/buttons/veto.js",
+      "linea": 323,
+      "nombre": "Has denegado el veto de <@123456789012345678.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> Has denegado el veto de <@123456789012345678>."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:363",
+      "archivo": "src/buttons/veto.js",
+      "linea": 363,
+      "nombre": "⬜ Operación cancelada.",
+      "tipo": "contenedor",
+      "color": "#2b2d31",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ⬜ Operación cancelada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/buttons/veto.js:379",
+      "archivo": "src/buttons/veto.js",
+      "linea": 379,
+      "nombre": "❌ No tienes permiso para realizar esta acción.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ No tienes permiso para realizar esta acción."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/enviar.js:89",
+      "archivo": "src/commands/enviar.js",
+      "linea": 89,
+      "nombre": "Canal incorrecto, debes usar el comando en <123456789012345678.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> Canal incorrecto, debes usar el comando en <#123456789012345678>."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/enviar.js:103",
+      "archivo": "src/commands/enviar.js",
+      "linea": 103,
+      "nombre": "❌ Ya tienes el rol de plantilla aceptada. No puedes enviar más solicit",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Ya tienes el rol de plantilla aceptada. No puedes enviar más solicitudes."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/enviar.js:113",
+      "archivo": "src/commands/enviar.js",
+      "linea": 113,
+      "nombre": "❌ Has agotado tus 2 intentos de plantilla. No puedes enviar más solici",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Has agotado tus 2 intentos de plantilla. No puedes enviar más solicitudes."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/enviar.js:124",
+      "archivo": "src/commands/enviar.js",
+      "linea": 124,
+      "nombre": "❌ Has suspendido las oposiciones 2 veces. No puedes enviar más plantil",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Has suspendido las oposiciones 2 veces. No puedes enviar más plantillas."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/enviar.js:134",
+      "archivo": "src/commands/enviar.js",
+      "linea": 134,
+      "nombre": "❌ Ya tienes una plantilla pendiente de revisión. Espera a que sea acep",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Ya tienes una plantilla pendiente de revisión. Espera a que sea aceptada o denegada antes de enviar otra."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/enviar.js:200",
+      "archivo": "src/commands/enviar.js",
+      "linea": 200,
+      "nombre": "SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA",
+      "tipo": "contenedor",
+      "color": "#5865f2",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "<@&112233445566778899>"
+        },
+        {
+          "tipo": "texto",
+          "texto": "### SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Info. OOC de** <@> (ID: ``)"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Ficha de Identificación General**\n> ***Nombre Completo:*** Alejandro Ruiz\n> ***Número de DNI:*** 12345678X\n> ***Edad OOC:*** 21"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Evaluación de Conocimientos Teóricos**\n> ⭐ ***Concepto de PG:*** \n> ⭐ ***Concepto de MG:*** \n> ⭐ ***Concepto de BD:*** \n> ⭐ ***Concepto de VDM:***"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Estatus de Trámites y Permisos**\n> ✅ ***Licencia de Conducir:*** \n> ✅ ***Licencia de Armas:*** \n> ⚠️ ***Multas/Antecedentes:***"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "*❌ Solicitud Denegada automáticamente - Menor de 14 años. Se le ha establecido el veto académico por **edad ooc insuficiente** (ID: `VETO-7K2M`), revisen la situación.*"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# ID de la solicitud: ``"
+        }
+      ],
+      "botones": [
+        {
+          "label": "Autorizar veto",
+          "style": "peligro",
+          "emoji": "❌",
+          "url": "",
+          "disabled": false
+        },
+        {
+          "label": "Denegar veto",
+          "style": "exito",
+          "emoji": "✅",
+          "url": "",
+          "disabled": false
+        }
+      ],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/enviar.js:266",
+      "archivo": "src/commands/enviar.js",
+      "linea": 266,
+      "nombre": "❌ Tiene menos de 14 años. Se le ha rechazado la plantilla y ha recibid",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Tiene menos de 14 años. Se le ha rechazado la plantilla y ha recibido un veto por **edad ooc insuficiente**. Esto será revisado por superiores y se podrá revocar si se trata de un error."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/enviar.js:291",
+      "archivo": "src/commands/enviar.js",
+      "linea": 291,
+      "nombre": "SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA",
+      "tipo": "contenedor",
+      "color": "#5865f2",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Info. OOC de** <@> (ID: ``)"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Ficha de Identificación General**\n> ***Nombre Completo:*** Alejandro Ruiz\n> ***Número de DNI:*** 12345678X\n> ***Edad OOC:*** 21"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Evaluación de Conocimientos Teóricos**\n> ⭐ ***Concepto de PG:*** \n> ⭐ ***Concepto de MG:*** \n> ⭐ ***Concepto de BD:*** \n> ⭐ ***Concepto de VDM:***"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Estatus de Trámites y Permisos**\n> ✅ ***Licencia de Conducir:*** \n> ✅ ***Licencia de Armas:*** \n> ⚠️ ***Multas/Antecedentes:***"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# ID de la solicitud: ``"
+        }
+      ],
+      "botones": [
+        {
+          "label": "Reclamar",
+          "style": "primario",
+          "emoji": "✅",
+          "url": "",
+          "disabled": false
+        },
+        {
+          "label": "Retirar",
+          "style": "secundario",
+          "emoji": "⚠️",
+          "url": "",
+          "disabled": false
+        }
+      ],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/enviar.js:356",
+      "archivo": "src/commands/enviar.js",
+      "linea": 356,
+      "nombre": "✅ Felicidades, has enviado tu plantilla de acceso al Cuerpo Nacional d",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ✅ Felicidades, has enviado tu plantilla de acceso al **Cuerpo Nacional de Policía**. *2*."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/estado.js:38",
+      "archivo": "src/commands/estado.js",
+      "linea": 38,
+      "nombre": "❌ No se encontró ninguna oposición con el código OPS-4821.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ No se encontró ninguna oposición con el código `OPS-4821`."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/estado.js:48",
+      "archivo": "src/commands/estado.js",
+      "linea": 48,
+      "nombre": "❌ Este código no te pertenece.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Este código no te pertenece."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/estado.js:84",
+      "archivo": "src/commands/estado.js",
+      "linea": 84,
+      "nombre": "⭐ OPS-4821",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "imagen",
+          "url": "img/convocatoria.jpg"
+        },
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ OPS-4821"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> ✅ **Estado:** \n> 🗓️ **Fecha:** 20/12/26\n> 🕕 **Hora:** 18:30"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/resultado.js:45",
+      "archivo": "src/commands/resultado.js",
+      "linea": 45,
+      "nombre": "❌ usuario ya es Agente CNP. No se puede aplicar ningún resultado.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ **usuario** ya es Agente CNP. No se puede aplicar ningún resultado."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/resultado.js:58",
+      "archivo": "src/commands/resultado.js",
+      "linea": 58,
+      "nombre": "❌ usuario tiene 2/2 de oposiciones. No se puede aprobar, necesita CK.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ **usuario** tiene 2/2 de oposiciones. No se puede aprobar, necesita CK."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/resultado.js:85",
+      "archivo": "src/commands/resultado.js",
+      "linea": 85,
+      "nombre": "⭐ AGENTE NUEVO",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ AGENTE NUEVO"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> <@123456789012345678> ha aprobado las oposiciones satisfactoriamente."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/resultado.js:99",
+      "archivo": "src/commands/resultado.js",
+      "linea": 99,
+      "nombre": "✅ usuario ha aprobado. Se le ha asignado Agente CNP.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ✅ **usuario** ha aprobado. Se le ha asignado Agente CNP."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/resultado.js:109",
+      "archivo": "src/commands/resultado.js",
+      "linea": 109,
+      "nombre": "❌ usuario ya tiene 2/2 de oposiciones. No se puede aplicar otro suspen",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ **usuario** ya tiene 2/2 de oposiciones. No se puede aplicar otro suspendido."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/resultado.js:143",
+      "archivo": "src/commands/resultado.js",
+      "linea": 143,
+      "nombre": "⭐ OPOSITOR SUSPENDIDO 1/2",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ OPOSITOR SUSPENDIDO 1/2"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> <@123456789012345678> ha suspendido las oposiciones, le queda un intento."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/resultado.js:157",
+      "archivo": "src/commands/resultado.js",
+      "linea": 157,
+      "nombre": "⚠️ usuario suspendido (1/2). Se le mantiene Plantilla Aceptada.",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ⚠️ **usuario** suspendido (1/2). Se le mantiene Plantilla Aceptada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/resultado.js:177",
+      "archivo": "src/commands/resultado.js",
+      "linea": 177,
+      "nombre": "⭐ OPOSITOR SUSPENDIDO 2/2",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ OPOSITOR SUSPENDIDO 2/2"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> <@123456789012345678> ha suspendido las oposiciones, ya no puede opositar más."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/resultado.js:191",
+      "archivo": "src/commands/resultado.js",
+      "linea": 191,
+      "nombre": "❌ usuario suspendido (2/2). No podrá opositar más hasta que no se haga",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ **usuario** suspendido (2/2). No podrá opositar más hasta que no se haga un CK. Se le mantiene Plantilla Aceptada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/solicitar.js:43",
+      "archivo": "src/commands/solicitar.js",
+      "linea": 43,
+      "nombre": "❌ Ya hay una oposición activa. Espera a que termine para solicitar otr",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Ya hay una oposición activa. Espera a que termine para solicitar otra."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/solicitar.js:56",
+      "archivo": "src/commands/solicitar.js",
+      "linea": 56,
+      "nombre": "⭐ SOLICITUD DE OPOSICIÓN",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ SOLICITUD DE OPOSICIÓN"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Solicitante:** <@123456789012345678> (`123456789012345678`)\n> 🗓️ **Fecha:** 20/12/26 — 🕕 **Hora:** 18:30"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# Esperando aprobación de un superior..."
+        }
+      ],
+      "botones": [
+        {
+          "label": "Aceptar y publicar",
+          "style": "exito",
+          "emoji": "✅",
+          "url": "",
+          "disabled": false
+        },
+        {
+          "label": "Denegar",
+          "style": "peligro",
+          "emoji": "❌",
+          "url": "",
+          "disabled": false
+        }
+      ],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/solicitar.js:92",
+      "archivo": "src/commands/solicitar.js",
+      "linea": 92,
+      "nombre": "✅ Solicitud enviada a <123456789012345678.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ✅ Solicitud enviada a <#123456789012345678>."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/tramitar.js:39",
+      "archivo": "src/commands/tramitar.js",
+      "linea": 39,
+      "nombre": "❌ No tienes permiso para tramitar CK.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ No tienes permiso para tramitar CK."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/tramitar.js:86",
+      "archivo": "src/commands/tramitar.js",
+      "linea": 86,
+      "nombre": "TRAMITACIÓN DE CHARACTER KILL",
+      "tipo": "contenedor",
+      "color": "#2b2d31",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### TRAMITACIÓN DE CHARACTER KILL"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Usuario:** <@123456789012345678> (`123456789012345678`) · **Tramitado por:** <@123456789012345678>\n**Nombre anterior:** Carlos Gil → **Nombre nuevo:** Alejandro Ruiz"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> **Roles revocados**\n❌ \n⬜ Ninguno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# 20/12/26 a las 18:30"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/tramitar.js:116",
+      "archivo": "src/commands/tramitar.js",
+      "linea": 116,
+      "nombre": "✅ CK tramitado correctamente para <@123456789012345678.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ✅ CK tramitado correctamente para <@123456789012345678>."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/veto.js:48",
+      "archivo": "src/commands/veto.js",
+      "linea": 48,
+      "nombre": "⚠️ <@123456789012345678 ya tiene un veto activo (ID: VETO-7K2M).",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ⚠️ <@123456789012345678> ya tiene un veto activo (ID: `VETO-7K2M`)."
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# ¿Deseas retirar el veto actual y aplicar uno nuevo?"
+        }
+      ],
+      "botones": [
+        {
+          "label": "Retirar veto",
+          "style": "primario",
+          "emoji": "✅",
+          "url": "",
+          "disabled": false
+        },
+        {
+          "label": "Cancelar",
+          "style": "secundario",
+          "emoji": "❌",
+          "url": "",
+          "disabled": false
+        }
+      ],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/veto.js:125",
+      "archivo": "src/commands/veto.js",
+      "linea": 125,
+      "nombre": "⭐ VETO ACADÉMICO — `VETO-7K2M`",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ VETO ACADÉMICO — `VETO-7K2M`"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> **Usuario:** <@123456789012345678>\n> **Duración:** Indefinido\n> **Motivo:** incumplimiento del reglamento académico\n> **Aplicado por:** <@123456789012345678>"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/veto.js:173",
+      "archivo": "src/commands/veto.js",
+      "linea": 173,
+      "nombre": "⭐ VETO ACADEMICO",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ VETO ACADEMICO"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "Has sido vetado de la academia del **Cuerpo Nacional de Policía de Andalucía:RP**\n> **Duración:** Indefinido\n> **Motivo:** incumplimiento del reglamento académico\n> **Fecha:** <t:1797000000:F>"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/commands/veto.js:192",
+      "archivo": "src/commands/veto.js",
+      "linea": 192,
+      "nombre": "✅ Veto VETO-7K2M aplicado a <@123456789012345678.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ✅ Veto `VETO-7K2M` aplicado a <@123456789012345678>."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/console.js:252",
+      "archivo": "src/console.js",
+      "linea": 252,
+      "nombre": "Mensaje de ejemplo enviado por la consola.",
+      "tipo": "clasico",
+      "embed": {
+        "color": "#5865f2",
+        "title": "",
+        "description": "Mensaje de ejemplo enviado por la consola.",
+        "authorName": "COMUNICADO⭐ COMUNICADO",
+        "authorIcon": "",
+        "image": "",
+        "thumbnail": "",
+        "footer": "",
+        "footerIcon": "",
+        "timestamp": false
+      },
+      "botones": []
+    },
+    {
+      "id": "src/console.js:305",
+      "archivo": "src/console.js",
+      "linea": 305,
+      "nombre": "TRAMITACIÓN DE CHARACTER KILL",
+      "tipo": "contenedor",
+      "color": "#2b2d31",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### TRAMITACIÓN DE CHARACTER KILL"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Usuario:** <@> (``) · **Tramitado por:** Consola\n**Nombre anterior:** Carlos Gil → **Nombre nuevo:** Nuevo Nombre"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> **Roles revocados**\n❌ \n⬜ Ninguno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# 20/12/26 a las 18:30"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/events/messageCreate.js:212",
+      "archivo": "src/events/messageCreate.js",
+      "linea": 212,
+      "nombre": "Comandos Disponibles",
+      "tipo": "clasico",
+      "embed": {
+        "color": "#fee75c",
+        "title": "Comandos Disponibles",
+        "description": "",
+        "authorName": "",
+        "authorIcon": "",
+        "image": "",
+        "thumbnail": "",
+        "footer": "",
+        "footerIcon": "",
+        "timestamp": false
+      },
+      "botones": []
+    },
+    {
+      "id": "src/events/messageCreate.js:235",
+      "archivo": "src/events/messageCreate.js",
+      "linea": 235,
+      "nombre": "Comandos de la Consola (CMD)",
+      "tipo": "clasico",
+      "embed": {
+        "color": "#81c784",
+        "title": "Comandos de la Consola (CMD)",
+        "description": "Se escriben en la ventana **Bot CNP - Consola**, no en Discord:",
+        "authorName": "",
+        "authorIcon": "",
+        "image": "",
+        "thumbnail": "",
+        "footer": "",
+        "footerIcon": "",
+        "timestamp": false
+      },
+      "botones": []
+    },
+    {
+      "id": "src/modals/cancelar_oposicion.js:31",
+      "archivo": "src/modals/cancelar_oposicion.js",
+      "linea": 31,
+      "nombre": "❌ Oposición no encontrada.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Oposición no encontrada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/cancelar_oposicion.js:41",
+      "archivo": "src/modals/cancelar_oposicion.js",
+      "linea": 41,
+      "nombre": "❌ Este código no te pertenece.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Este código no te pertenece."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/cancelar_oposicion.js:51",
+      "archivo": "src/modals/cancelar_oposicion.js",
+      "linea": 51,
+      "nombre": "❌ Esta oposición ya no está pendiente.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Esta oposición ya no está pendiente."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/cancelar_oposicion.js:63",
+      "archivo": "src/modals/cancelar_oposicion.js",
+      "linea": 63,
+      "nombre": "CONVOCATORIA CANCELADA",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### CONVOCATORIA CANCELADA"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "Se informa a todos los opositores que la convocatoria ha sido cancelada por **incumplimiento del reglamento académico**. Sentimos las molestias."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/cancelar_oposicion.js:83",
+      "archivo": "src/modals/cancelar_oposicion.js",
+      "linea": 83,
+      "nombre": "⭐ OPS-4821",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "imagen",
+          "url": "img/convocatoria.jpg"
+        },
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ OPS-4821"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> ❌ **Estado:** Cancelada\n> 🗓️ **Fecha:** 20/12/26\n> 🕕 **Hora:** 18:30"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# Cancelada el 20/12/26"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/cancelar_oposicion.js:112",
+      "archivo": "src/modals/cancelar_oposicion.js",
+      "linea": 112,
+      "nombre": "❌ Convocatoria cancelada.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Convocatoria cancelada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/denegar.js:29",
+      "archivo": "src/modals/denegar.js",
+      "linea": 29,
+      "nombre": "❌ Esta plantilla ya no existe.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Esta plantilla ya no existe."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/denegar.js:39",
+      "archivo": "src/modals/denegar.js",
+      "linea": 39,
+      "nombre": "❌ Esta plantilla ya ha sido procesada.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Esta plantilla ya ha sido procesada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/denegar.js:115",
+      "archivo": "src/modals/denegar.js",
+      "linea": 115,
+      "nombre": "❌ PLANTILLA DENEGADA",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "## ❌ PLANTILLA DENEGADA\n<@123456789012345678>, su plantilla para el acceso a la **Escala Básica** del **Cuerpo Nacional de Policía** ha sido denegada. Tras la revisión de la plantilla aplicada a la CNP, hemos observado que el candidato no ha superado satisfactoriamente todos los criterios de evaluación establecidos. Para poder continuar con el proceso, el instructor encargado de revisar la plantilla dejará una anotación detallando los principales errores detectados. Recomendamos encarecidamente revisar dichas observaciones y aplicar los consejos indicados para futuras evaluaciones. …"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Motivo**\nincumplimiento del reglamento académico"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/denegar.js:132",
+      "archivo": "src/modals/denegar.js",
+      "linea": 132,
+      "nombre": "Has denegado la plantilla de <@123456789012345678.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> Has denegado la plantilla de <@123456789012345678>."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/quitar_veto.js:13",
+      "archivo": "src/modals/quitar_veto.js",
+      "linea": 13,
+      "nombre": "❌",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/quitar_veto.js:65",
+      "archivo": "src/modals/quitar_veto.js",
+      "linea": 65,
+      "nombre": "⚠️ Veto VETO-7K2M retirado sin código (veto anterior al sistema de cód",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ⚠️ Veto `VETO-7K2M` retirado **sin código** (veto anterior al sistema de códigos). Queda registrado en #logs."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/quitar_veto.js:90",
+      "archivo": "src/modals/quitar_veto.js",
+      "linea": 90,
+      "nombre": "✅ Código correcto. Veto VETO-7K2M de <@123456789012345678 retirado.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ✅ Código correcto. Veto `VETO-7K2M` de <@123456789012345678> retirado."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/quitar_veto.js:119",
+      "archivo": "src/modals/quitar_veto.js",
+      "linea": 119,
+      "nombre": "✅ VETO FINALIZADO",
+      "tipo": "contenedor",
+      "color": "#5865f2",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ✅ VETO FINALIZADO"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> **Usuario:** <@123456789012345678>\nIndefinido\n> **Fecha:** <t:1797000000:F>\n> -# Retirado sin código (veto anterior)."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/retirar.js:20",
+      "archivo": "src/modals/retirar.js",
+      "linea": 20,
+      "nombre": "❌ Esta plantilla ya no existe.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Esta plantilla ya no existe."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/retirar.js:30",
+      "archivo": "src/modals/retirar.js",
+      "linea": 30,
+      "nombre": "❌ Debes escribir CONFIRMAR para retirar la plantilla.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Debes escribir **CONFIRMAR** para retirar la plantilla."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/retirar.js:53",
+      "archivo": "src/modals/retirar.js",
+      "linea": 53,
+      "nombre": "⚠️ Has retirado la plantilla de <@123456789012345678 correctamente.",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ⚠️ Has retirado la plantilla de <@123456789012345678> correctamente."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/sugerencia_oposicion.js:18",
+      "archivo": "src/modals/sugerencia_oposicion.js",
+      "linea": 18,
+      "nombre": "💡 NUEVA SUGERENCIA",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### 💡 NUEVA SUGERENCIA"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**De:** usuario (<@123456789012345678>)\n\n>"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/sugerencia_oposicion.js:33",
+      "archivo": "src/modals/sugerencia_oposicion.js",
+      "linea": 33,
+      "nombre": "✅ Tu sugerencia ha sido enviada al propietario del bot.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ✅ Tu sugerencia ha sido enviada al propietario del bot."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/toggle_veto_revoke.js:24",
+      "archivo": "src/modals/toggle_veto_revoke.js",
+      "linea": 24,
+      "nombre": "✅ VETO REVOCADO",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "## ✅ VETO REVOCADO\nEl veto de <@123456789012345678> ha sido revocado por **usuario**.\n> **Motivo del retiro:** incumplimiento del reglamento académico"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/toggle_veto_revoke.js:34",
+      "archivo": "src/modals/toggle_veto_revoke.js",
+      "linea": 34,
+      "nombre": "⭐ VETO RETIRADO\n> Tu veto ha sido retirado.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ VETO RETIRADO\n> Tu veto ha sido retirado."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/toggle_veto_revoke.js:121",
+      "archivo": "src/modals/toggle_veto_revoke.js",
+      "linea": 121,
+      "nombre": "⭐ VETO ACADÉMICO — `VETO-7K2M`",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ VETO ACADÉMICO — `VETO-7K2M`"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> **Usuario:** <@123456789012345678>\n> **Duración:** Indefinido\n> **Motivo:** incumplimiento del reglamento académico\n> **Aplicado por:** <@123456789012345678>"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/toggle_veto_revoke.js:167",
+      "archivo": "src/modals/toggle_veto_revoke.js",
+      "linea": 167,
+      "nombre": "⭐ VETO ACADEMICO",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ VETO ACADEMICO"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "Has sido vetado de la academia del **Cuerpo Nacional de Policía de Andalucía:RP**\n> **Duración:** Indefinido\n> **Motivo:** incumplimiento del reglamento académico"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/modals/toggle_veto_revoke.js:185",
+      "archivo": "src/modals/toggle_veto_revoke.js",
+      "linea": 185,
+      "nombre": "✅ Veto VETO-7K2M retirado (motivo: incumplimiento del reglamento acadé",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ✅ Veto `VETO-7K2M` retirado (motivo: incumplimiento del reglamento académico) y nuevo veto `VETO-7K2M` aplicado a <@123456789012345678>."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/selects/decision.js:36",
+      "archivo": "src/selects/decision.js",
+      "linea": 36,
+      "nombre": "❌ Esta plantilla ya no existe.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Esta plantilla ya no existe."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/selects/decision.js:46",
+      "archivo": "src/selects/decision.js",
+      "linea": 46,
+      "nombre": "❌ Esta plantilla ya ha sido procesada.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Esta plantilla ya ha sido procesada."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/selects/decision.js:61",
+      "archivo": "src/selects/decision.js",
+      "linea": 61,
+      "nombre": "❌ No tienes permiso para realizar esta acción.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ No tienes permiso para realizar esta acción."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/selects/decision.js:126",
+      "archivo": "src/selects/decision.js",
+      "linea": 126,
+      "nombre": "✅ PLANTILLA ACEPTADA",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "## ✅ PLANTILLA ACEPTADA\n<@123456789012345678>, su plantilla para el acceso a la **Escala Básica** del **Cuerpo Nacional de Policía** ha sido aceptada.\n-# Le recomendamos revisar el <#123456789012345678> y <#123456789012345678>. ¡Mucha suerte!"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/selects/decision.js:137",
+      "archivo": "src/selects/decision.js",
+      "linea": 137,
+      "nombre": "Has aceptado la plantilla de <@123456789012345678.",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> Has aceptado la plantilla de <@123456789012345678>."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/selects/decision.js:204",
+      "archivo": "src/selects/decision.js",
+      "linea": 204,
+      "nombre": "⬜ Has cancelado la reclamación de la plantilla de <@123456789012345678",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ⬜ Has cancelado la reclamación de la plantilla de <@123456789012345678>."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/selects/enviar.js:13",
+      "archivo": "src/selects/enviar.js",
+      "linea": 13,
+      "nombre": "📋 Plantilla de Usuario",
+      "tipo": "clasico",
+      "embed": {
+        "color": "#5865f2",
+        "title": "📋 Plantilla de Usuario",
+        "description": "**Nombre Completo:** Alejandro Ruiz\n**Número de DNI:** 12345678X\n**Edad OOC:** 21\n**PG:**—**MG:**—**BD:**—**VDM:**—**Licencia de Conducir:** 0\n**Licencia de Armas:** 0\n**Multas/Antecedentes:** 0",
+        "authorName": "",
+        "authorIcon": "",
+        "image": "",
+        "thumbnail": "",
+        "footer": "",
+        "footerIcon": "",
+        "timestamp": false
+      },
+      "botones": []
+    },
+    {
+      "id": "src/selects/enviar.js:55",
+      "archivo": "src/selects/enviar.js",
+      "linea": 55,
+      "nombre": "SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA",
+      "tipo": "clasico",
+      "embed": {
+        "color": "#fee75c",
+        "title": "SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA",
+        "description": "**Información OOC del solicitante:** <@123456789012345678>\n**ID Única:** `123456789012345678`\n\n**Ficha de Identificación General**\n> ***Nombre Completo:*** Alejandro Ruiz\n> ***Número de DNI:*** 12345678X\n\n**Evaluación de Conocimientos Teóricos**\n> ***Concepto de PG:*** \n> ***Concepto de MG:*** \n> ***Concepto de BD:*** \n> ***Concepto de VDM:***—**Estatus de Trámites y Permisos**\n> ***Licencia de Conducir:*** \n> ***Licencia de Armas:*** \n> ***Multas/Antecedentes:***",
+        "authorName": "",
+        "authorIcon": "",
+        "image": "",
+        "thumbnail": "",
+        "footer": "",
+        "footerIcon": "",
+        "timestamp": false
+      },
+      "botones": []
+    },
+    {
+      "id": "src/selects/plantillas.js:16",
+      "archivo": "src/selects/plantillas.js",
+      "linea": 16,
+      "nombre": "❌ Solo los Agentes de la CNP pueden ver estos registros.",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌ Solo los **Agentes de la CNP** pueden ver estos registros."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/crearOposicion.js:49",
+      "archivo": "src/utils/crearOposicion.js",
+      "linea": 49,
+      "nombre": "CONVOCATORIA OFICIAL DE OPOSICIONES A LA POLICÍA NACIONAL",
+      "tipo": "contenedor",
+      "color": "#2b2d31",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "**CONVOCATORIA OFICIAL DE OPOSICIONES A LA POLICÍA NACIONAL**\n*Cuerpo Nacional de Policía – Proceso Selectivo*"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "Se informa a todos los opositores que las **oposiciones** para el ingreso al **Cuerpo Nacional de Policía** se celebrará el siguiente día:"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> 🗓️ **Fecha:** 20/12/26\n> 🕕 **Hora:** 18:30"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "imagen",
+          "url": "img/convocatoria.jpg"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "- Para obtener una **calificación extraordinaria**, deberá estudiar todo el temario que se encuentra en <#123456789012345678>."
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**🧰 EQUIPAMIENTO NECESARIO PARA LA PRUEBA:**\nTodos los opositores deberán contar con el siguiente material reglamentario:\n\n> • **Glock 17** con sus cargadores.\n> • **Táser** X26.\n> • Un par de **grilletes**.\n> • **Porra** reglamentaria.\n> • **Spray de pimienta**."
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**CONFIRMACIÓN DE ASISTENCIA:**\n\n> • Los opositores <@&2> que asistan reaccionen a: 🖐️\n> • Los instructores <@&112233445566778899> que asistan reaccionen a: 👮\n> • Los que no sean opositores <@&112233445566778899> que asistan reaccionen a: 🚓\n-# Quien reaccione como asistente y no asista, perderá su rol de Plantilla Aceptada."
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "¡Mucha suerte a todos! ¡Demuestren su valía y compromiso con el **Cuerpo Nacional de Policía**!"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/evasion.js:177",
+      "archivo": "src/utils/evasion.js",
+      "linea": 177,
+      "nombre": "⭐ VETO VIGENTE REIMPUESO — `123456789012345678`\n> **Usuario:** <@12345",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ VETO VIGENTE REIMPUESO — `123456789012345678`\n> **Usuario:** <@123456789012345678>\n> **Motivo:** incumplimiento del reglamento académico\n> **Reimpuesto al reentrar:** …"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/evasion.js:211",
+      "archivo": "src/utils/evasion.js",
+      "linea": 211,
+      "nombre": "⚠️ Evasión detectada",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⚠️ Evasión detectada"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "Se restauraron 3/2 role(s): …."
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# **Elige la duración del veto:** mute real de Discord (máximo 27 días) + rol de veto por el tiempo total. El veto se retira solo al cumplirse el plazo. «Personalizado...» admite `27d`, `1mes`, `2meses`, `1w`, `48h`..."
+        }
+      ],
+      "botones": [
+        {
+          "label": "No vetar",
+          "style": "secundario",
+          "emoji": "⚠️",
+          "url": "",
+          "disabled": false
+        }
+      ],
+      "menu": {
+        "activo": true,
+        "placeholder": "Elige la duración del veto (3, 7, 14, 21 o 27 días)",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/evasion.js:271",
+      "archivo": "src/utils/evasion.js",
+      "linea": 271,
+      "nombre": "❌",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "> ❌"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/evasion.js:351",
+      "archivo": "src/utils/evasion.js",
+      "linea": 351,
+      "nombre": "⭐ VETO ACADÉMICO POR EVASIÓN",
+      "tipo": "contenedor",
+      "color": "#ed4245",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ VETO ACADÉMICO POR EVASIÓN"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "Has sido vetado de la academia del **Cuerpo Nacional de Policía de Andalucía:RP**\n> **Duración:** \n> **Motivo:** incumplimiento del reglamento académico\n> **Fecha:** <t:1797000000:F>\n-# Estás bloqueado para escribir (mute) y con el rol de veto hasta cumplir el plazo."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/evasion.js:374",
+      "archivo": "src/utils/evasion.js",
+      "linea": 374,
+      "nombre": "…⭐ VETO CONFIRMADO — `VETO-7K2M`",
+      "tipo": "contenedor",
+      "color": "#5865f2",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### …⭐ VETO CONFIRMADO — `VETO-7K2M`"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> **Usuario:** <@123456789012345678>\n> **Duración:** Indefinido\n> **Termina:** <t:1797000000:R>\n> **Motivo:** incumplimiento del reglamento académico\n> **Confirmado por:** <@123456789012345678>\n> **Aplicado:** …"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# 🔑 Código de retirada: ``"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/oposicionesSweep.js:64",
+      "archivo": "src/utils/oposicionesSweep.js",
+      "linea": 64,
+      "nombre": "⭐",
+      "tipo": "contenedor",
+      "color": "#5865f2",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/plantillaCard.js:21",
+      "archivo": "src/utils/plantillaCard.js",
+      "linea": 21,
+      "nombre": "SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA",
+      "tipo": "contenedor",
+      "color": "#5865f2",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA"
+        },
+        {
+          "tipo": "texto",
+          "texto": "⭐ **Info. OOC de** <@123456789012345678> (ID: `123456789012345678`)"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Ficha de Identificación General**\n> ***Nombre Completo:*** Alejandro Ruiz\n> ***Número de DNI:*** 12345678X\n> ***Edad OOC:*** 21"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Evaluación de Conocimientos Teóricos**\n> ⭐ ***Concepto de PG:*** …\n> ⭐ ***Concepto de MG:*** …\n> ⭐ ***Concepto de BD:*** …\n> ⭐ ***Concepto de VDM:*** …"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Estatus de Trámites y Permisos**\n> ✅ ***Licencia de Conducir:*** \n> ✅ ***Licencia de Armas:*** \n> ⚠️ ***Multas/Antecedentes:***"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/plantillasCard.js:125",
+      "archivo": "src/utils/plantillasCard.js",
+      "linea": 125,
+      "nombre": "⭐ REGISTRO DE <@123456789012345678>",
+      "tipo": "contenedor",
+      "color": "#5865f2",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ REGISTRO DE <@123456789012345678>"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# Plantillas gestionadas por <@123456789012345678> (reclamadas, aceptadas o denegadas)"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Resumen:** 2\n-# Total gestionadas: **3**"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# Las 3 gestiones más recientes…:\n…"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# ⏱ Se eliminará automáticamente a los 3 minutos tras la última interacción con los botones."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/plantillasCard.js:214",
+      "archivo": "src/utils/plantillasCard.js",
+      "linea": 214,
+      "nombre": "⭐ PLANTILLAS DE <@123456789012345678>",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ PLANTILLAS DE <@123456789012345678>"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> ⚠️ <@123456789012345678> (`123456789012345678`) no tiene ninguna plantilla registrada."
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# ⏱ Se eliminará automáticamente a los 3 minutos tras la última interacción con los botones."
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/plantillasCard.js:248",
+      "archivo": "src/utils/plantillasCard.js",
+      "linea": 248,
+      "nombre": "⭐ PLANTILLAS DE <@123456789012345678>",
+      "tipo": "contenedor",
+      "color": "#5865f2",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ PLANTILLAS DE <@123456789012345678>"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Usuario:** <@123456789012345678> (`123456789012345678`)\n2\n-# Total de plantillas aceptadas: **2**"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**REGISTRO**\n-# Los 3 registros más recientes…:"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/plantillasCard.js:340",
+      "archivo": "src/utils/plantillasCard.js",
+      "linea": 340,
+      "nombre": "⭐ PLANTILLAS DE <@123456789012345678>",
+      "tipo": "contenedor",
+      "color": "#5865f2",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ PLANTILLAS DE <@123456789012345678>"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# Historial completo de plantillas enviadas por <@123456789012345678>"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> ⬜ Sin registros en: **—**."
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# Página **1/3** · 3 registros —"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# ⏱ Se eliminará automáticamente a los 3 minutos tras la última interacción con los botones."
+        }
+      ],
+      "botones": [
+        {
+          "label": "◀",
+          "style": "secundario",
+          "emoji": "",
+          "url": "",
+          "disabled": false
+        },
+        {
+          "label": "▶",
+          "style": "secundario",
+          "emoji": "",
+          "url": "",
+          "disabled": false
+        },
+        {
+          "label": "Volver",
+          "style": "secundario",
+          "emoji": "",
+          "url": "",
+          "disabled": false
+        }
+      ],
+      "menu": {
+        "activo": true,
+        "placeholder": "Filtrar por periodo",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/plantillasCard.js:441",
+      "archivo": "src/utils/plantillasCard.js",
+      "linea": 441,
+      "nombre": "⭐ PLANTILLAS — ESTADÍSTICAS TOTALES",
+      "tipo": "contenedor",
+      "color": "#5865f2",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ PLANTILLAS — ESTADÍSTICAS TOTALES"
+        },
+        {
+          "tipo": "texto",
+          "texto": "-# Datos globales de instructores · pruebas excluidas (0 de test ignoradas)"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Resumen general**\n> Total enviadas: **2**\n>"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Instructores (los que aceptan)**"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "**Actividad**\n> Última semana: **2** · Último mes: **7** · Pendientes sin reclamar: **0**\n-# Actualizado <t:1797000000:F>"
+        }
+      ],
+      "botones": [
+        {
+          "label": "Guardar CSV",
+          "style": "primario",
+          "emoji": "",
+          "url": "",
+          "disabled": false
+        },
+        {
+          "label": "Guardar JSON",
+          "style": "secundario",
+          "emoji": "",
+          "url": "",
+          "disabled": false
+        }
+      ],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/testVeto.js:42",
+      "archivo": "src/utils/testVeto.js",
+      "linea": 42,
+      "nombre": "⭐ VETO ACADÉMICO — `VETO-7K2M`",
+      "tipo": "contenedor",
+      "color": "#fee75c",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ VETO ACADÉMICO — `VETO-7K2M`"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> **Usuario:** <@123456789012345678>\n> **Duración:** \n> **Motivo:** incumplimiento del reglamento académico\n> **Aplicado por:** <@>"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/vetoSweep.js:68",
+      "archivo": "src/utils/vetoSweep.js",
+      "linea": 68,
+      "nombre": "⭐ VETO RETIRADO\n> Tu veto `VETO-7K2M` ha terminado: **tiempo cumplido*",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "### ⭐ VETO RETIRADO\n> Tu veto `VETO-7K2M` ha terminado: **tiempo cumplido**.\n-# …"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    },
+    {
+      "id": "src/utils/vetoSweep.js:82",
+      "archivo": "src/utils/vetoSweep.js",
+      "linea": 82,
+      "nombre": "✅ VETO CADUCADO — VETO-7K2M",
+      "tipo": "contenedor",
+      "color": "#81c784",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "texto": "## ✅ VETO CADUCADO — `VETO-7K2M`"
+        },
+        {
+          "tipo": "separador",
+          "tamano": "pequeno"
+        },
+        {
+          "tipo": "texto",
+          "texto": "> **Usuario:** <@123456789012345678>\n> **Motivo:** incumplimiento del reglamento académico\n> **Retirado automáticamente:** tiempo cumplido…\n> **Fin:** <t:1797000000:F>"
+        }
+      ],
+      "botones": [],
+      "menu": {
+        "activo": false,
+        "placeholder": "Selecciona una opción",
+        "opciones": ""
+      }
+    }
+  ]
+}

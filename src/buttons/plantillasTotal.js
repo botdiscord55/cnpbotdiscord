@@ -25,7 +25,7 @@ module.exports = [
                 files: [{ attachment: Buffer.from(exportarVertotalCSV(), 'utf8'), name: nombre }],
                 ephemeral: true,
             });
-            programarBorrado(interaction.message);
+            programarBorrado(await interaction.fetchReply());
         },
     },
     {
@@ -38,7 +38,7 @@ module.exports = [
                 files: [{ attachment: Buffer.from(exportarVertotalJSON(), 'utf8'), name: nombre }],
                 ephemeral: true,
             });
-            programarBorrado(interaction.message);
+            programarBorrado(await interaction.fetchReply());
         },
     },
 ];

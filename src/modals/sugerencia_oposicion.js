@@ -31,7 +31,7 @@ module.exports = [
             } catch {}
 
             const confirmContainer = new ContainerBuilder()
-                .setAccentColor(0x57f287)
+                .setAccentColor(0x81c784)
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Tu sugerencia ha sido enviada al propietario del bot.`)
                 );

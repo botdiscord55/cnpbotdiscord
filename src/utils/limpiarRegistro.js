@@ -7,6 +7,7 @@ function coincideMensaje(texto, userId, pIds, vIds, tipo) {
     if (tipo === 'plantilla') {
         if (pIds.some(id => texto.includes(id))) return true;
         if (texto.includes(`**ID Única:** \`${userId}\``)) return true;
+        if (texto.includes(`**Info. OOC de** <@${userId}>`)) return true;
         return false;
     }
     if (vIds.some(id => texto.includes(id))) return true;

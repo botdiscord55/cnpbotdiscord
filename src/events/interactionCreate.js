@@ -61,27 +61,38 @@ module.exports = {
         if (!registry) return;
 
         const customId = interaction.customId;
-        for (const [key, handler] of registry) {
-            if (!customId.startsWith(key)) continue;
 
-            if (customId.startsWith('plantillas_') && (interaction.isButton() || interaction.isStringSelectMenu()) && interaction.message) {
-                try { programarBorrado(interaction.message); } catch {}
+        // Se queda con el prefijo MÁS LARGO que coincida. Antes valía el primero
+        // del registro, así que un id podía caer en el handler equivocado.
+        let key = null;
+        let handler = null;
+        for (const [k, h] of registry) {
+            if (!customId.startsWith(k)) continue;
+            if (!key || k.length > key.length) {
+                key = k;
+                handler = h;
             }
+        }
+        if (!handler) return;
 
-            const nombre = resolveActionNombre(interaction, key);
-            try {
-                await handler.execute(interaction);
-                if (!interaction.__logged && !skipSuccess(key, interaction)) {
-                    const rawId = customId.startsWith(key) ? customId.slice(key.length) : '';
-                    const extra = actionExtra(interaction, key, rawId);
-                    await logAction(interaction, { tipo: 'accion', estado: 'ok', nombre, extra });
-                }
-            } catch (error) {
-                console.error(error);
-                await errorReply(interaction, 'Error al procesar.');
-                await logAction(interaction, { tipo: 'accion', estado: 'error', nombre });
+        if (customId.startsWith('plantillas_') && (interaction.isButton() || interaction.isStringSelectMenu()) && interaction.message) {
+            try { programarBorrado(interaction.message); } catch {}
+        }
+
+        const nombre = resolveActionNombre(interaction, key);
+        try {
+            await handler.execute(interaction);
+            if (!interaction.__logged && !skipSuccess(key, interaction)) {
+                const rawId = customId.slice(key.length);
+                const extra = actionExtra(interaction, key, rawId);
+                await logAction(interaction, { tipo: 'accion', estado: 'ok', nombre, extra });
             }
-            break;
+        } catch (error) {
+            console.error(error);
+            await errorReply(interaction, 'Error al procesar.');
+            let extra = '';
+            try { extra = actionExtra(interaction, key, customId.slice(key.length)); } catch {}
+            await logAction(interaction, { tipo: 'accion', estado: 'error', nombre, extra });
         }
     },
 };

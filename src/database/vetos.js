@@ -1,22 +1,15 @@
-const fs = require('fs');
 const path = require('path');
+const { createStore } = require('./jsonStore');
 
 const DB_PATH = path.join(__dirname, 'vetos.json');
+const store = createStore(DB_PATH);
 
 function loadDB() {
-    try {
-        if (fs.existsSync(DB_PATH)) {
-            return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
-        }
-    } catch {}
-    return {};
+    return store.leer();
 }
 
 function saveDB(data) {
-    const contenido = JSON.stringify(data, null, 2);
-    const tmp = `${DB_PATH}.tmp`;
-    fs.writeFileSync(tmp, contenido);
-    try { fs.renameSync(tmp, DB_PATH); } catch { fs.writeFileSync(DB_PATH, contenido); }
+    store.escribir(data);
 }
 
 function getVeto(vetoId) {
@@ -24,15 +17,26 @@ function getVeto(vetoId) {
     return db[vetoId] || null;
 }
 
+function fechaDe(veto) {
+    const t = Date.parse(veto && veto.fechaCreacion);
+    return Number.isNaN(t) ? 0 : t;
+}
+
+// Devuelve el veto vigente más reciente. Antes devolvía el primero que
+// apareciera en el archivo, que podía ser cualquiera.
 function getVetoByUser(userId, { includeTest = false } = {}) {
     const db = loadDB();
     const ahora = Date.now();
-    return Object.entries(db).find(([, v]) =>
-        v.userId === userId &&
+    const id = String(userId);
+    const candidatos = Object.entries(db).filter(([, v]) =>
+        v && String(v.userId) === id &&
         (v.estado === 'activo' || v.estado === 'confirmado') &&
         (includeTest || v.test !== true) &&
         !(v.expiresAt && Date.parse(v.expiresAt) <= ahora)
-    ) || null;
+    );
+    if (!candidatos.length) return null;
+    candidatos.sort((a, b) => fechaDe(b[1]) - fechaDe(a[1]));
+    return candidatos[0];
 }
 
 function getVetosExpirados() {
@@ -45,9 +49,21 @@ function getVetosExpirados() {
     );
 }
 
+// ID único aunque se creen dos vetos en el mismo milisegundo.
+function nuevoId(db) {
+    const base = () => `VETO-${Date.now().toString(36).toUpperCase()}`;
+    let id = base();
+    let intentos = 0;
+    while (db[id] && intentos < 20) {
+        id = `${base()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+        intentos++;
+    }
+    return id;
+}
+
 function createVeto(data) {
     const db = loadDB();
-    const id = `VETO-${Date.now().toString(36).toUpperCase()}`;
+    const id = nuevoId(db);
     db[id] = {
         id,
         userId: data.userId,
@@ -104,13 +120,16 @@ function getVetosActivos() {
     return Object.values(db).filter(v => v.estado === 'activo');
 }
 
+// Los vetos revocados se borran 24 h después de la revisión.
+const RETENCION_REVOCADOS_MS = 24 * 60 * 60 * 1000;
+
 function cleanRevoked() {
     const db = loadDB();
-    const oneHourAgo = Date.now() - 24 * 60 * 60 * 1000;
+    const limite = Date.now() - RETENCION_REVOCADOS_MS;
     let changed = false;
     for (const [id, veto] of Object.entries(db)) {
         if (veto.estado === 'revocado' && veto.fechaRevision) {
-            if (new Date(veto.fechaRevision).getTime() < oneHourAgo) {
+            if (new Date(veto.fechaRevision).getTime() < limite) {
                 delete db[id];
                 changed = true;
             }
@@ -119,6 +138,7 @@ function cleanRevoked() {
     if (changed) saveDB(db);
 }
 
-setInterval(cleanRevoked, 30 * 60 * 1000).unref();
+const limpieza = setInterval(cleanRevoked, 30 * 60 * 1000);
+if (limpieza.unref) limpieza.unref();
 
 module.exports = { getVeto, getVetoByUser, createVeto, updateVeto, getVetosActivos, deleteVeto, getVetosTest, getVetosByUser, getVetosExpirados, getTodosVetos };

@@ -1,22 +1,15 @@
-const fs = require('fs');
 const path = require('path');
+const { createStore } = require('./jsonStore');
 
 const DB_PATH = path.join(__dirname, 'reclamaciones.json');
+const store = createStore(DB_PATH, { crearSiFalta: true });
 
 function loadDB() {
-    if (!fs.existsSync(DB_PATH)) {
-        fs.writeFileSync(DB_PATH, JSON.stringify({}, null, 2));
-        return {};
-    }
-    const data = fs.readFileSync(DB_PATH, 'utf8');
-    return JSON.parse(data);
+    return store.leer();
 }
 
 function saveDB(data) {
-    const contenido = JSON.stringify(data, null, 2);
-    const tmp = `${DB_PATH}.tmp`;
-    fs.writeFileSync(tmp, contenido);
-    try { fs.renameSync(tmp, DB_PATH); } catch { fs.writeFileSync(DB_PATH, contenido); }
+    store.escribir(data);
 }
 
 function registrarReclamacion({ plantillaId, userId, userTag, reclamadaPor, reclamadaTag, reclamadaNickname }) {

@@ -1,12 +1,11 @@
 const {
     ContainerBuilder,
     TextDisplayBuilder,
-    SeparatorBuilder,
-    SeparatorSpacingSize,
     MessageFlagsBitField,
 } = require('discord.js');
 const { getOposicion, updateOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
+const { envGuild } = require('../utils/servidores');
 
 module.exports = [
     {
@@ -47,12 +46,12 @@ module.exports = [
             }
 
             const member = await interaction.guild.members.fetch(interaction.user.id);
-            const rolOposiciones = process.env.rolen_oposiciones;
+            const rolOposiciones = envGuild(interaction, 'rolen_oposiciones');
 
             const rolesBloqueados = [
-                process.env.rolagente_cnp,
-                process.env.rolinstructores,
-                process.env.rolaceptar_plantillas,
+                envGuild(interaction, 'rolagente_cnp'),
+                envGuild(interaction, 'rolinstructores'),
+                envGuild(interaction, 'rolaceptar_plantillas'),
             ].filter(Boolean);
             if (rolesBloqueados.some(r => member.roles.cache.has(r))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'unirse a la convocatoria', motivo: 'es Agente CNP o instructor' });
@@ -97,7 +96,7 @@ module.exports = [
             }
 
             const container = new ContainerBuilder()
-                .setAccentColor(0x57f287)
+                .setAccentColor(0x81c784)
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Te has unido a la convocatoria. Tu rol ha sido actualizado.`)
                 );

@@ -1,22 +1,15 @@
-const fs = require('fs');
 const path = require('path');
+const { createStore } = require('./jsonStore');
 
 const DB_PATH = path.join(__dirname, 'oposiciones.json');
+const store = createStore(DB_PATH);
 
 function loadDB() {
-    try {
-        if (fs.existsSync(DB_PATH)) {
-            return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
-        }
-    } catch {}
-    return {};
+    return store.leer();
 }
 
 function saveDB(data) {
-    const contenido = JSON.stringify(data, null, 2);
-    const tmp = `${DB_PATH}.tmp`;
-    fs.writeFileSync(tmp, contenido);
-    try { fs.renameSync(tmp, DB_PATH); } catch { fs.writeFileSync(DB_PATH, contenido); }
+    store.escribir(data);
 }
 
 function generateCode() {
@@ -34,6 +27,7 @@ function createOposicion(data) {
     if (db[code]) return null;
     db[code] = {
         code,
+        guildId: data.guildId || null,
         userId: data.userId,
         userTag: data.userTag,
         fecha: data.fecha,

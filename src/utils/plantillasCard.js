@@ -10,6 +10,7 @@ const {
 } = require('discord.js');
 const { getPlantillasByUser, getPlantillasProcesadasPor, getAllPlantillas } = require('../database/plantillas');
 const { getAllReclamaciones } = require('../database/reclamaciones');
+const { envGuild } = require('./servidores');
 
 const POR_PAGINA = 5;
 
@@ -111,39 +112,29 @@ function resumenActividad(counts) {
 }
 
 function lineasActividad(proc, max) {
-    return proc.slice(0, max).map((p, i) => {
+    return proc.slice(0, max).map(p => {
         const meta = ESTADO_META[p.estado] || { plural: p.estado, emoji: () => process.env.emoji_greytick };
         const test = p.test === true ? ' · 🧪' : '';
-        return `${i + 1}. <:${meta.emoji()}> **${meta.plural}** — ${formatFecha(fechaDe(p))} · solicitante <@${p.userId}>${test}`;
+        return `> <:${meta.emoji()}> **${meta.plural}** — ${formatFecha(fechaDe(p))} · solicitante <@${p.userId}>${test}`;
     });
 }
 
 function buildActividadCard(targetUserId, proc) {
     const counts = contarActividad(proc);
-    const color = counts.denegada > counts.aceptada ? 0xed4245 : counts.aceptada > 0 ? 0x57f287 : 0xfee75c;
+    const color = counts.denegada > counts.aceptada ? 0xed4245 : counts.aceptada > 0 ? 0x81c784 : 0xfee75c;
 
     const container = new ContainerBuilder()
         .setAccentColor(color)
         .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} REGISTRO DE <@${targetUserId}>`)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`-# Plantillas gestionadas por <@${targetUserId}> (reclamadas, aceptadas o denegadas)`)
+            new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} PLANTILLAS DE <@${targetUserId}>`)
         )
         .addSeparatorComponents(
             new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
         )
         .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(
-                `**Resumen:** ${resumenActividad(counts)}\n-# Total gestionadas: **${proc.length}**`
-            )
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `-# Las ${Math.min(3, proc.length)} gestiones más recientes${proc.length > 3 ? ` de ${proc.length} en total` : ''}:\n${lineasActividad(proc, 3).join('\n')}`
+                `**Gestiones** — ${resumenActividad(counts)} (total **${proc.length}**)\n` +
+                lineasActividad(proc, 3).join('\n')
             )
         )
         .addTextDisplayComponents(
@@ -158,7 +149,7 @@ async function esAgenteCnp(ctx) {
     if (!id) return false;
     if (id === process.env.duenio_delbot) return true;
 
-    const rolAgente = process.env.rolagente_cnp;
+    const rolAgente = envGuild(ctx, 'rolagente_cnp');
     if (!rolAgente) return false;
 
     try {
@@ -174,7 +165,7 @@ async function esInstructor(ctx) {
     if (!id) return false;
     if (id === process.env.duenio_delbot) return true;
 
-    const roles = `${process.env.rolaceptar_plantillas || ''},${process.env.rolinstructores || ''}`
+    const roles = `${envGuild(ctx, 'rolaceptar_plantillas') || ''},${envGuild(ctx, 'rolinstructores') || ''}`
         .split(',')
         .map(r => r.trim())
         .filter(Boolean);
@@ -216,14 +207,11 @@ function buildPlantillasCard(targetUserId, opts = {}) {
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} PLANTILLAS DE <@${targetUserId}>`)
             )
-            .addSeparatorComponents(
-                new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-            )
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> <@${targetUserId}> (\`${targetUserId}\`) no tiene ninguna plantilla registrada.`)
-            )
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(hint)
+                new TextDisplayBuilder().setContent(
+                    `> <:${process.env.emoji_yellowtick}> <@${targetUserId}> (\`${targetUserId}\`) no tiene ninguna plantilla registrada.\n` +
+                    hint
+                )
             )
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(NOTA_BORRADO)
@@ -237,13 +225,7 @@ function buildPlantillasCard(targetUserId, opts = {}) {
         counts[p.estado]++;
     }
 
-    const color = counts.denegada > counts.aceptada ? 0xed4245 : counts.aceptada > 0 ? 0x57f287 : 0xfee75c;
-
-    const ultimos = plantillas.slice(0, 3);
-    const registroLines = ultimos.map((p, i) => {
-        const meta = ESTADO_META[p.estado] || { plural: p.estado, emoji: () => process.env.emoji_greytick };
-        return `${i + 1}. <:${meta.emoji()}> **${meta.plural}** — ${formatFecha(fechaDe(p))}${quienPor(p)}`;
-    });
+    const color = counts.denegada > counts.aceptada ? 0xed4245 : counts.aceptada > 0 ? 0x81c784 : 0xfee75c;
 
     const container = new ContainerBuilder()
         .setAccentColor(color)
@@ -255,34 +237,11 @@ function buildPlantillasCard(targetUserId, opts = {}) {
         )
         .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(
-                `**Usuario:** <@${targetUserId}> (\`${targetUserId}\`)\n` +
-                `${resumenCounts(counts)}\n` +
-                `-# Total de plantillas aceptadas: **${counts.aceptada || 0}**`
+                `<:${process.env.emoji_greentick}> Aceptadas: **${counts.aceptada}**\n` +
+                `<:${process.env.emoji_redtick}> Denegadas: **${counts.denegada}**\n` +
+                `<:${process.env.emoji_greytick}> Retiradas: **${counts.retirada}**`
             )
         )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `**REGISTRO**\n` +
-                `-# Los ${ultimos.length} registros más recientes${plantillas.length > ultimos.length ? ` de ${plantillas.length} en total` : ''}:\n` +
-                registroLines.join('\n')
-            )
-        );
-
-    if (proc.length) {
-        container.addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        );
-        container.addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `**REGISTRO DE GESTIONES**\n> ${resumenActividad(contarActividad(proc))} — Total **${proc.length}**\n${lineasActividad(proc, 3).join('\n')}\n-# Usá \`!plantillas vertotal\` para las estadísticas globales.`
-            )
-        );
-    }
-
-    container
         .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(NOTA_BORRADO)
         )
@@ -290,7 +249,7 @@ function buildPlantillasCard(targetUserId, opts = {}) {
             new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId(`plantillas_reg_${targetUserId}`)
-                    .setLabel('Ver registros')
+                    .setLabel('Últimas plantillas')
                     .setStyle(ButtonStyle.Primary)
             )
         );
@@ -409,15 +368,27 @@ function statsVertotal() {
         if (recCounts[r.estado] === undefined) recCounts[r.estado] = 0;
         recCounts[r.estado]++;
         const k = String(r.reclamadaPor);
-        porInstr.set(k, (porInstr.get(k) || 0) + 1);
+        const cur = porInstr.get(k) || { total: 0, aceptada: 0, denegada: 0 };
+        cur.total++;
+        if (r.estado === 'aceptada') cur.aceptada++;
+        if (r.estado === 'denegada') cur.denegada++;
+        porInstr.set(k, cur);
     }
-    const topInstr = [...porInstr.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const topInstr = [...porInstr.entries()].sort((a, b) => b[1].total - a[1].total);
+
+    const resueltas = counts.aceptada + counts.denegada;
+    const tasa = resueltas ? Math.round((counts.aceptada / resueltas) * 100) : null;
 
     const ahora = Date.now();
     const semana = reales.filter(p => new Date(p.fechaCreacion || 0).getTime() >= ahora - 7 * 86400000).length;
     const mes = reales.filter(p => new Date(p.fechaCreacion || 0).getTime() >= ahora - 30 * 86400000).length;
+    const semanaResueltas = reales.filter(p => {
+        if (p.estado !== 'aceptada' && p.estado !== 'denegada') return false;
+        const fecha = p.fechaAceptacion || p.fechaDenegacion || 0;
+        return new Date(fecha).getTime() >= ahora - 7 * 86400000;
+    }).length;
 
-    return { total: reales.length, tests, counts, recsTotal: recs.length, recCounts, topInstr, semana, mes };
+    return { total: reales.length, tests, counts, resueltas, tasa, recsTotal: recs.length, recCounts, topInstr, semana, mes, semanaResueltas };
 }
 
 function buildVertotalCard() {
@@ -427,53 +398,46 @@ function buildVertotalCard() {
     const Y = `<:${process.env.emoji_yellowtick}>`;
     const GY = `<:${process.env.emoji_greytick}>`;
 
-    const resumen = `${G} Aceptadas **${s.counts.aceptada}** · ${R} Denegadas **${s.counts.denegada}** · ${Y} Pendientes **${s.counts.pendiente}** · Reclamadas **${s.counts.reclamada}** · ${GY} Retiradas **${s.counts.retirada}**`;
+    const bloques = [];
+    bloques.push(
+        `Total enviadas: **${s.total}**${s.tests ? ` · ${s.tests} de prueba ignoradas` : ''}\n` +
+        `${G} Aceptadas: **${s.counts.aceptada}**\n` +
+        `${R} Denegadas: **${s.counts.denegada}**\n` +
+        `${Y} Pendientes: **${s.counts.pendiente}**\n` +
+        `Reclamadas: **${s.counts.reclamada}**\n` +
+        `${GY} Retiradas: **${s.counts.retirada}**`
+    );
 
-    const instrTopLines = s.topInstr.length
-        ? s.topInstr.map(([id, n], i) => `> ${i + 1}. <@${id}> — **${n}**`)
-        : [];
-
-    const instrLine = s.recsTotal
-        ? `> Reclamaciones: **${s.recsTotal}** — ✅ ${s.recCounts.aceptada} · ❌ ${s.recCounts.denegada} · En curso ${s.recCounts.reclamada}${s.recCounts.retirada ? ` · ↩️ ${s.recCounts.retirada}` : ''}${s.recCounts.cancelada ? ` · 🚫 ${s.recCounts.cancelada}` : ''}` +
-          (instrTopLines.length ? `\n> **Por instructor:**\n${instrTopLines.join('\n')}` : '')
-        : '> Sin reclamaciones de instructores registradas.';
+    bloques.push(
+        `**Actividad**\n` +
+        `> La última semana se aceptaron/denegaron **${s.semanaResueltas}** plantillas.\n` +
+        `> Actualizado <t:${Math.floor(Date.now() / 1000)}:F>`
+    );
 
     const container = new ContainerBuilder()
         .setAccentColor(0x5865f2)
         .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} PLANTILLAS — ESTADÍSTICAS TOTALES`)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`-# Datos globales de instructores · pruebas excluidas (${s.tests} de test ignoradas)`)
+            new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} PLANTILLAS EN TOTAL`)
         )
         .addSeparatorComponents(
             new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
         )
         .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `**Resumen general**\n> Total enviadas: **${s.total}**\n> ${resumen}`
-            )
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
+            new TextDisplayBuilder().setContent(bloques.join('\n\n'))
         )
         .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`**Instructores (los que aceptan)**\n${instrLine}`)
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `**Actividad**\n> Última semana: **${s.semana}** · Último mes: **${s.mes}** · Pendientes sin reclamar: **${s.counts.pendiente}**\n-# Actualizado <t:${Math.floor(Date.now() / 1000)}:F>\n${NOTA_BORRADO}`
-            )
+            new TextDisplayBuilder().setContent(NOTA_BORRADO)
         )
         .addActionRowComponents(
             new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
+                    .setCustomId('plantillas_instr_')
+                    .setLabel('Instructores')
+                    .setStyle(ButtonStyle.Primary),
+                new ButtonBuilder()
                     .setCustomId('plantillas_totalcsv_')
                     .setLabel('Guardar CSV')
-                    .setStyle(ButtonStyle.Primary),
+                    .setStyle(ButtonStyle.Secondary),
                 new ButtonBuilder()
                     .setCustomId('plantillas_totaljson_')
                     .setLabel('Guardar JSON')
@@ -482,6 +446,62 @@ function buildVertotalCard() {
         );
 
     return { container, stats: s };
+}
+
+function buildInstructoresCard(pageRaw) {
+    const s = statsVertotal();
+    const G = `<:${process.env.emoji_greentick}>`;
+    const R = `<:${process.env.emoji_redtick}>`;
+    const lista = s.topInstr;
+    const pages = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
+    const page = Math.min(Math.max(0, Number(pageRaw) || 0), pages - 1);
+    const slice = lista.slice(page * POR_PAGINA, (page + 1) * POR_PAGINA);
+
+    const lines = slice.map(([id, n]) =>
+        `> <@${id}> (ID: \`${id}\`) — **${n.total}** · ${G} ${n.aceptada} · ${R} ${n.denegada}`
+    );
+
+    const container = new ContainerBuilder()
+        .setAccentColor(0x5865f2)
+        .addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} INSTRUCTORES`)
+        )
+        .addSeparatorComponents(
+            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
+        )
+        .addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(
+                lines.length ? lines.join('\n') : `> <:${process.env.emoji_greytick}> Sin instructores con reclamaciones.`
+            )
+        )
+        .addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(
+                `-# En curso ${s.recCounts.reclamada} · Página **${page + 1}/${pages}** · ${lista.length} instructores`
+            )
+        )
+        .addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(NOTA_BORRADO)
+        )
+        .addActionRowComponents(
+            new ActionRowBuilder().addComponents(
+                new ButtonBuilder()
+                    .setCustomId(`plantillas_instrnav_${page - 1}`)
+                    .setLabel('◀')
+                    .setStyle(ButtonStyle.Secondary)
+                    .setDisabled(page <= 0),
+                new ButtonBuilder()
+                    .setCustomId(`plantillas_instrnav_${page + 1}`)
+                    .setLabel('▶')
+                    .setStyle(ButtonStyle.Secondary)
+                    .setDisabled(page >= pages - 1),
+                new ButtonBuilder()
+                    .setCustomId('plantillas_vertotal_')
+                    .setLabel('Volver')
+                    .setStyle(ButtonStyle.Secondary)
+            )
+        );
+
+    return { container, page, pages, total: lista.length };
 }
 
 function csvCampo(v) {
@@ -513,6 +533,7 @@ module.exports = {
     buildPlantillasCard,
     buildRegistrosCard,
     buildVertotalCard,
+    buildInstructoresCard,
     statsVertotal,
     exportarVertotalCSV,
     exportarVertotalJSON,

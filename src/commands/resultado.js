@@ -1,33 +1,32 @@
 const {
-    SlashCommandBuilder,
+    SlashCommandSubcommandBuilder,
     ContainerBuilder,
     TextDisplayBuilder,
     SeparatorBuilder,
     SeparatorSpacingSize,
     MessageFlagsBitField,
 } = require('discord.js');
-const { getSuspendidas, addSuspendida, resetSuspendidas } = require('../database/suspendidas');
+const { addSuspendida, resetSuspendidas } = require('../database/suspendidas');
 const { logAction } = require('../utils/actionLog');
+const { envGuild, rolesDe } = require('../utils/servidores');
 
 module.exports = {
-    data: new SlashCommandBuilder()
+    subcommand: 'resultado',
+    data: new SlashCommandSubcommandBuilder()
         .setName('resultado')
-        .setDescription('Resultado de oposiciones')
-        .addSubcommand(sub =>
-            sub.setName('oposicion')
-                .setDescription('Registrar resultado de oposición')
-                .addUserOption(opt =>
-                    opt.setName('usuario')
-                        .setDescription('Usuario evaluado')
-                        .setRequired(true))
-                .addStringOption(opt =>
-                    opt.setName('resultado')
-                        .setDescription('Resultado: aprobado o suspendido')
-                        .setRequired(true)
-                        .addChoices(
-                            { name: 'Aprobado', value: 'aprobado' },
-                            { name: 'Suspendido', value: 'suspendido' },
-                        ))),
+        .setDescription('Apunta si alguien aprobó o suspendió')
+        .addUserOption(opt =>
+            opt.setName('usuario')
+                .setDescription('Persona evaluada')
+                .setRequired(true))
+        .addStringOption(opt =>
+            opt.setName('resultado')
+                .setDescription('Aprobado o suspendido')
+                .setRequired(true)
+                .addChoices(
+                    { name: 'Aprobado', value: 'aprobado' },
+                    { name: 'Suspendido', value: 'suspendido' },
+                )),
 
     execute: async (interaction) => {
         await interaction.deferReply({ flags: MessageFlagsBitField.Flags.Ephemeral });
@@ -36,12 +35,12 @@ module.exports = {
         const resultado = interaction.options.getString('resultado');
 
         const member = await interaction.guild.members.fetch(targetUser.id);
-        const rolAgente = process.env.rolagente_cnp;
-        const rolSuspendida1 = process.env.rol_suspendida1;
-        const rolSuspendida2 = process.env.rol_suspendida2;
+        const rolAgente = envGuild(interaction, 'rolagente_cnp');
+        const rolSuspendida1 = envGuild(interaction, 'rol_suspendida1');
+        const rolSuspendida2 = envGuild(interaction, 'rol_suspendida2');
 
         if (rolAgente && member.roles.cache.has(rolAgente)) {
-            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/resultado oposicion', motivo: 'ya es Agente CNP' });
+            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion resultado', motivo: 'ya es Agente CNP' });
             const errorContainer = new ContainerBuilder()
                 .setAccentColor(0xed4245)
                 .addTextDisplayComponents(
@@ -50,11 +49,11 @@ module.exports = {
             return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
         }
 
-        const canal = await interaction.client.channels.fetch(process.env.canalresultado_oposiciones);
+        const canal = await interaction.client.channels.fetch(envGuild(interaction, 'canalresultado_oposiciones'));
 
         if (resultado === 'aprobado') {
             if (rolSuspendida2 && member.roles.cache.has(rolSuspendida2)) {
-                logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/resultado oposicion', motivo: 'ya tiene 2/2 de oposiciones - necesita CK' });
+                logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion resultado', motivo: 'ya tiene 2/2 de oposiciones - necesita CK' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
                     .addTextDisplayComponents(
@@ -63,7 +62,7 @@ module.exports = {
                 return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
             }
 
-            const rolEnOposiciones = process.env.rolen_oposiciones;
+            const rolEnOposiciones = envGuild(interaction, 'rolen_oposiciones');
             const rolesQuitar = [rolSuspendida1, rolSuspendida2, rolEnOposiciones].filter(Boolean);
             for (const roleId of rolesQuitar) {
                 if (member.roles.cache.has(roleId)) {
@@ -85,7 +84,7 @@ module.exports = {
             const container = new ContainerBuilder()
                 .setAccentColor(0xfee75c)
                 .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} AGENTE NUEVO`)
+                    new TextDisplayBuilder().setContent('### <:cuerponacionaldepolicia:1546957778193748018> AGENTE NUEVO')
                 )
                 .addSeparatorComponents(
                     new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
@@ -97,7 +96,7 @@ module.exports = {
             await canal.send({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
 
             const replyContainer = new ContainerBuilder()
-                .setAccentColor(0x57f287)
+                .setAccentColor(0x81c784)
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> **${targetUser.username}** ha aprobado. Se le ha asignado Agente CNP.`)
                 );
@@ -105,7 +104,7 @@ module.exports = {
 
         } else if (resultado === 'suspendido') {
             if (rolSuspendida2 && member.roles.cache.has(rolSuspendida2)) {
-                logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/resultado oposicion', motivo: 'ya tiene 2/2 de oposiciones' });
+                logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion resultado', motivo: 'ya tiene 2/2 de oposiciones' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
                     .addTextDisplayComponents(
@@ -117,7 +116,7 @@ module.exports = {
             const info = addSuspendida(targetUser.id);
             const count = info.count;
 
-            const rolEnOposiciones = process.env.rolen_oposiciones;
+            const rolEnOposiciones = envGuild(interaction, 'rolen_oposiciones');
             const rolesQuitarSusp = [rolEnOposiciones].filter(Boolean);
             for (const roleId of rolesQuitarSusp) {
                 if (member.roles.cache.has(roleId)) {
@@ -125,9 +124,9 @@ module.exports = {
                 }
             }
 
-            const rolPlantillaAceptada = process.env.rolplantilla_aceptada;
-            if (rolPlantillaAceptada && !member.roles.cache.has(rolPlantillaAceptada)) {
-                try { await member.roles.add(rolPlantillaAceptada); } catch {}
+            const idsAceptada = rolesDe(interaction, 'rolplantilla_aceptada');
+            if (idsAceptada.length && !idsAceptada.some(id => member.roles.cache.has(id))) {
+                try { await member.roles.add(idsAceptada[0]); } catch {}
             }
 
             if (count === 1) {

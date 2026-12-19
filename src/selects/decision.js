@@ -1,8 +1,6 @@
 const {
     ContainerBuilder,
     TextDisplayBuilder,
-    SeparatorBuilder,
-    SeparatorSpacingSize,
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle,
@@ -14,87 +12,9 @@ const {
 const { getPlantilla, updatePlantilla } = require('../database/plantillas');
 const { resolverReclamacion } = require('../database/reclamaciones');
 const { logAction, resolveActionNombre } = require('../utils/actionLog');
+const { envGuild, rolesDe } = require('../utils/servidores');
 
-const EMOJI_MAP = {
-    bien: `<:${process.env.emoji_greentick}>`,
-    dudoso: `<:${process.env.emoji_greytick}>`,
-    mal: `<:${process.env.emoji_redtick}>`,
-};
-
-function buildPlantillaContainer(plantilla, footerText, motivo) {
-    const evaluacion = plantilla.evaluacion || {};
-    const razones = evaluacion.razones || {};
-
-    const container = new ContainerBuilder()
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent('### SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA')
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `**Información OOC del solicitante:** <@${plantilla.userId}>\n` +
-                `**ID Única:** \`${plantilla.userId}\`\n` +
-                `-# ID de la solicitud: \`${plantilla.id}\``
-            )
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                '**Ficha de Identificación General**\n' +
-                `> ***Nombre Completo:*** ${plantilla.nombre}\n` +
-                `> ***Número de DNI:*** ${plantilla.dni}\n` +
-                `> ***Edad OOC:*** ${plantilla.edad}`
-            )
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                '**Evaluación de Conocimientos Teóricos**\n' +
-                `> ${EMOJI_MAP[evaluacion.pg] || ''} ***Concepto de PG:*** ${plantilla.pg}${razones.pg ? `\n> -# ${razones.pg}` : ''}\n` +
-                `> ${EMOJI_MAP[evaluacion.mg] || ''} ***Concepto de MG:*** ${plantilla.mg}${razones.mg ? `\n> -# ${razones.mg}` : ''}\n` +
-                `> ${EMOJI_MAP[evaluacion.bd] || ''} ***Concepto de BD:*** ${plantilla.bd}${razones.bd ? `\n> -# ${razones.bd}` : ''}\n` +
-                `> ${EMOJI_MAP[evaluacion.vdm] || ''} ***Concepto de VDM:*** ${plantilla.vdm}${razones.vdm ? `\n> -# ${razones.vdm}` : ''}`
-            )
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                '**Estatus de Trámites y Permisos**\n' +
-                `> ${plantilla.licConducir === 'Sí' ? `<:${process.env.emoji_greentick}>` : `<:${process.env.emoji_redtick}>`} ***Licencia de Conducir:*** ${plantilla.licConducir}\n` +
-                `> ${plantilla.licArmas === 'Sí' ? `<:${process.env.emoji_greentick}>` : `<:${process.env.emoji_redtick}>`} ***Licencia de Armas:*** ${plantilla.licArmas}\n` +
-                `> ${plantilla.multas === 'Sí' ? `<:${process.env.emoji_yellowtick}>` : `<:${process.env.emoji_greentick}>`} ***Multas/Antecedentes:*** ${plantilla.multas}`
-            )
-        );
-
-    const razonGeneral = evaluacion.razon_general || '';
-    if (razonGeneral) {
-        container.addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`**Razón de la evaluación:**\n${razonGeneral}`)
-        );
-    }
-
-    if (motivo) {
-        container.addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`**Razón del instructor:**\n${motivo}`)
-        );
-    }
-
-    if (footerText) {
-        container.addSeparatorComponents(
-                new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-            )
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`*${footerText}*`)
-            );
-    }
-
-    return container;
-}
+const { buildPlantillaCard } = require('../utils/plantillaCard');
 
 module.exports = [
     {
@@ -127,7 +47,7 @@ module.exports = [
             const member = await interaction.guild.members.fetch(interaction.user.id);
             const nickname = member.nickname || interaction.user.username;
 
-            const rolesPermitidos = (process.env.rolaceptar_plantillas || '').split(',').filter(Boolean);
+            const rolesPermitidos = (envGuild(interaction, 'rolaceptar_plantillas') || '').split(',').filter(Boolean);
             const isNoAfc = interaction.user.id === process.env.userid_noafc;
             if (!isNoAfc && rolesPermitidos.length > 0 && !rolesPermitidos.some(r => member.roles.cache.has(r))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: resolveActionNombre(interaction, 'decision_'), motivo: 'no tienes permiso' });
@@ -154,15 +74,17 @@ module.exports = [
                 if (!esTest) {
                     try {
                         const solicitante = await interaction.guild.members.fetch(plantilla.userId);
-                        const rolAceptada = process.env.rolplantilla_aceptada;
-                        const rolDenegada1 = process.env.rolplantilla_denegada1;
-                        const rolDenegada2 = process.env.rolplantilla_denegada2;
+                        const idsAceptada = rolesDe(interaction, 'rolplantilla_aceptada');
+                        const idsDenegada1 = rolesDe(interaction, 'rolplantilla_denegada1');
+                        const idsDenegada2 = rolesDe(interaction, 'rolplantilla_denegada2');
 
-                        if (rolAceptada) await solicitante.roles.add(rolAceptada);
-                        if (rolDenegada1 && solicitante.roles.cache.has(rolDenegada1)) await solicitante.roles.remove(rolDenegada1);
-                        if (rolDenegada2 && solicitante.roles.cache.has(rolDenegada2)) await solicitante.roles.remove(rolDenegada2);
+                        // Al aceptar plantilla siempre se da la Escala Básica (EB).
+                        if (idsAceptada[0]) await solicitante.roles.add(idsAceptada[0]);
+                        for (const id of new Set([...idsDenegada1, ...idsDenegada2])) {
+                            if (solicitante.roles.cache.has(id)) await solicitante.roles.remove(id);
+                        }
 
-                        const rolSinPlantilla = process.env.rol_sinplantilla;
+                        const rolSinPlantilla = envGuild(interaction, 'rol_sinplantilla');
                         if (rolSinPlantilla && solicitante.roles.cache.has(rolSinPlantilla)) await solicitante.roles.remove(rolSinPlantilla);
 
                         const newName = `PA | ${plantilla.nombre}`;
@@ -187,17 +109,19 @@ module.exports = [
                     resueltaNickname: nickname,
                 });
 
-                const container = buildPlantillaContainer(plantilla, `<:${process.env.emoji_greentick}> Solicitud Aceptada por ${nickname}`);
-                container.setAccentColor(0x57f287);
-                await interaction.editReply({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                const card = buildPlantillaCard(plantilla, {
+                    footerText: `<:${process.env.emoji_greentick}> Solicitud Aceptada por ${nickname}`,
+                    color: 0x81c784,
+                });
+                await interaction.editReply({ components: [card], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
 
                 if (!esTest) {
                     try {
-                        const canalResultados = await interaction.client.channels.fetch(process.env.canalresultados_plantillasenviadas);
+                        const canalResultados = await interaction.client.channels.fetch(envGuild(interaction, 'canalresultados_plantillasenviadas'));
                         const acceptContainer = new ContainerBuilder()
-                            .setAccentColor(0x57f287)
+                            .setAccentColor(0x81c784)
                             .addTextDisplayComponents(
-                                new TextDisplayBuilder().setContent(`## <:${process.env.emoji_greentick}> PLANTILLA ACEPTADA\n<@${plantilla.userId}>, su plantilla para el acceso a la **Escala Básica** del **Cuerpo Nacional de Policía** ha sido aceptada.\n-# Le recomendamos revisar el <#${process.env.canalmaterial_estudio}> y <#${process.env.canaloposiciones}>. ¡Mucha suerte!`)
+                                new TextDisplayBuilder().setContent(`## <:${process.env.emoji_greentick}> PLANTILLA ACEPTADA\n<@${plantilla.userId}>, su plantilla para el acceso a la **Escala Básica** del **Cuerpo Nacional de Policía** ha sido aceptada.\n-# Le recomendamos revisar el <#${envGuild(interaction, 'canalmaterial_estudio')}> y <#${envGuild(interaction, 'canaloposiciones')}>. ¡Mucha suerte!`)
                             );
                         await canalResultados.send({ components: [acceptContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
                     } catch (e) {
@@ -206,7 +130,7 @@ module.exports = [
                 }
 
                 const confirmContainer = new ContainerBuilder()
-                    .setAccentColor(0x57f287)
+                    .setAccentColor(0x81c784)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> Has aceptado la plantilla de <@${plantilla.userId}>.`)
                     );
@@ -253,23 +177,24 @@ module.exports = [
                     resueltaNickname: nickname,
                 });
 
-                const pendienteContainer = buildPlantillaContainer(plantilla, null);
-                pendienteContainer.addActionRowComponents(
-                    new ActionRowBuilder().addComponents(
-                        new ButtonBuilder()
-                            .setCustomId(`reclamar_${plantillaId}`)
-                            .setLabel('Reclamar')
-                            .setStyle(ButtonStyle.Primary)
-                            .setEmoji(process.env.emoji_greentick),
-                        new ButtonBuilder()
-                            .setCustomId(`retirar_${plantillaId}`)
-                            .setLabel('Retirar')
-                            .setStyle(ButtonStyle.Secondary)
-                            .setEmoji(process.env.emoji_yellowtick),
-                    )
+                const cardPendiente = buildPlantillaCard(plantilla);
+                const filaPendiente = new ActionRowBuilder().addComponents(
+                    new ButtonBuilder()
+                        .setCustomId(`reclamar_${plantillaId}`)
+                        .setLabel('Reclamar')
+                        .setStyle(ButtonStyle.Primary)
+                        .setEmoji(process.env.emoji_reclamar),
+                    new ButtonBuilder()
+                        .setCustomId(`retirar_${plantillaId}`)
+                        .setLabel('Retirar')
+                        .setStyle(ButtonStyle.Secondary)
+                        .setEmoji(process.env.emoji_yellowtick),
                 );
 
-                await interaction.editReply({ components: [pendienteContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                await interaction.editReply({
+                    components: [cardPendiente, filaPendiente],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                });
 
                 const cancelContainer = new ContainerBuilder()
                     .setAccentColor(0xfee75c)

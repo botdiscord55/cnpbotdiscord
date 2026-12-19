@@ -3,13 +3,8 @@ const {
     TextDisplayBuilder,
     SeparatorBuilder,
     SeparatorSpacingSize,
+    EmbedBuilder,
     MessageFlagsBitField,
-    ModalBuilder,
-    TextInputBuilder,
-    TextInputStyle,
-    ActionRowBuilder,
-    ButtonBuilder,
-    ButtonStyle,
     MediaGalleryBuilder,
     MediaGalleryItemBuilder,
     AttachmentBuilder,
@@ -17,10 +12,11 @@ const {
 const path = require('path');
 const { createOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
+const { envGuild, varianteDeRol } = require('../utils/servidores');
 
-function hasPermission(member) {
+function hasPermission(member, guildId) {
     if (member.id === process.env.userid_noafc) return true;
-    const rolesPermitidos = (process.env.rolaceptar_oposiciones || '').split(',').filter(Boolean);
+    const rolesPermitidos = (envGuild({ guildId }, 'rolaceptar_oposiciones') || '').split(',').filter(Boolean);
     if (rolesPermitidos.length === 0) return true;
     return rolesPermitidos.some(r => member.roles.cache.has(r));
 }
@@ -32,7 +28,7 @@ module.exports = [
             await interaction.deferUpdate();
 
             const member = await interaction.guild.members.fetch(interaction.user.id);
-            if (!hasPermission(member)) {
+            if (!hasPermission(member, interaction.guildId)) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'aceptar la solicitud de oposición', motivo: 'no tienes permiso' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
@@ -52,6 +48,7 @@ module.exports = [
             const date = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
 
             const code = createOposicion({
+                guildId: interaction.guildId,
                 userId,
                 userTag: `<@${userId}>`,
                 fecha,
@@ -60,20 +57,17 @@ module.exports = [
                 aceptadoPorTag: `${interaction.member.nickname || interaction.user.username} (<@${interaction.user.id}>)`,
             });
 
-                const container = new ContainerBuilder()
-                    .setAccentColor(0x57f287)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> **Solicitud de oposición aceptada por** ${interaction.member.nickname || interaction.user.username} (<@${interaction.user.id}>)`)
-                    )
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(
-                            `-# Solicitada por <@${userId}> • Aceptada el ${date} a las ${time}`
-                        )
-                    );
-            await interaction.editReply({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            const acceptedEmbed = new EmbedBuilder()
+                .setColor(0x81c784)
+                .setDescription(`> <:verificado:1581106239675306115> Solicitud de oposición aceptada por **${interaction.member.nickname || interaction.user.username}** (<@${interaction.user.id}>)`)
+                .addFields(
+                    { name: 'Solicitante', value: `<@${userId}>`, inline: true },
+                    { name: 'Aceptada', value: `${date} a las ${time}`, inline: true }
+                );
+            await interaction.editReply({ embeds: [acceptedEmbed], components: [] });
 
             try {
-                const canalOposicion = await interaction.client.channels.fetch(process.env.canaloposicion_pendiente);
+                const canalOposicion = await interaction.client.channels.fetch(envGuild(interaction, 'canaloposicion_pendiente'));
 
                 try {
                     let lastId;
@@ -93,8 +87,9 @@ module.exports = [
                 const imagePath = path.join(__dirname, '..', '..', 'convocatoriasimagen.png');
                 const attachment = new AttachmentBuilder(imagePath, { name: 'convocatoria.png' });
 
-                const mentions = [`<@&${process.env.rolplantilla_aceptada}>`, `<@&${process.env.rolagente_cnp}>`];
-                if (process.env.rolinstructores) mentions.push(`<@&${process.env.rolinstructores}>`);
+                const rolOpositor = varianteDeRol(interaction, 'rolplantilla_aceptada', 0);
+                const mentions = [`<@&${rolOpositor}>`, `<@&${envGuild(interaction, 'rolagente_cnp')}>`];
+                if (envGuild(interaction, 'rolinstructores')) mentions.push(`<@&${envGuild(interaction, 'rolinstructores')}>`);
 
                 await canalOposicion.send({ content: mentions.join(' ') });
 
@@ -129,7 +124,7 @@ module.exports = [
                     )
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
-                            `- Para obtener una **calificación extraordinaria**, deberá estudiar todo el temario que se encuentra en <#${process.env.canalmaterial_estudio}>.`
+                            `- Para obtener una **calificación extraordinaria**, deberá estudiar todo el temario que se encuentra en <#${envGuild(interaction, 'canalmaterial_estudio')}>.`
                         )
                     )
                     .addSeparatorComponents(
@@ -138,7 +133,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
                             '**🧰 EQUIPAMIENTO NECESARIO PARA LA PRUEBA:**\n' +
-                            'Todos los opositores deberán contar con el siguiente material reglamentario:\n\n' +
+                            'Todos los opositores deberán contar con el siguiente material reglamentario:\n' +
                             '> • **Glock 17** con sus cargadores.\n' +
                             '> • **Táser** X26.\n' +
                             '> • Un par de **grilletes**.\n' +
@@ -151,10 +146,10 @@ module.exports = [
                     )
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
-                            '**CONFIRMACIÓN DE ASISTENCIA:**\n\n' +
-                            `> • Los opositores <@&${process.env.rolplantilla_aceptada}> que asistan reaccionen a: 🖐️\n` +
-                            `> • Los instructores <@&${process.env.rolinstructores}> que asistan reaccionen a: 👮\n` +
-                            `> • Los que no sean opositores <@&${process.env.rolagente_cnp}> que asistan reaccionen a: 🚓\n` +
+                            '**CONFIRMACIÓN DE ASISTENCIA:**\n' +
+                            `> • Los opositores <@&${rolOpositor}> que asistan reaccionen a: 🖐️\n` +
+                            `> • Los instructores <@&${envGuild(interaction, 'rolinstructores')}> que asistan reaccionen a: 👮\n` +
+                            `> • Los que no sean opositores <@&${envGuild(interaction, 'rolagente_cnp')}> que asistan reaccionen a: 🚓\n` +
                             '-# Quien reaccione como asistente y no asista, perderá su rol de Plantilla Aceptada.'
                         )
                     )
@@ -199,7 +194,7 @@ module.exports = [
                     )
                     .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
-                                `-# Usa \`/estado oposicion codigo: ${code}\` para iniciar tu oposición.`
+                                `-# Usa \`/oposicion estado codigo: ${code}\` para iniciar tu oposición.`
                             )
                         );
                     await user.send({ components: [dmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
@@ -218,7 +213,7 @@ module.exports = [
             await interaction.deferUpdate();
 
             const member = await interaction.guild.members.fetch(interaction.user.id);
-            if (!hasPermission(member)) {
+            if (!hasPermission(member, interaction.guildId)) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'denegar la solicitud de oposición', motivo: 'no tienes permiso' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
@@ -234,17 +229,14 @@ module.exports = [
             const time = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false });
             const date = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
 
-            const container = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Solicitud de oposición denegada por <@${interaction.user.id}>.`)
-                )
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(
-                        `-# Solicitada por <@${userId}> • ${date} a las ${time}`
-                    )
+            const deniedEmbed = new EmbedBuilder()
+                .setColor(0xed4245)
+                .setDescription(`> <:${process.env.emoji_redtick}> Solicitud de oposición denegada por **${interaction.member.nickname || interaction.user.username}** (<@${interaction.user.id}>).`)
+                .addFields(
+                    { name: 'Solicitante', value: `<@${userId}>`, inline: true },
+                    { name: 'Denegada', value: `${date} a las ${time}`, inline: true }
                 );
-            await interaction.editReply({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            await interaction.editReply({ embeds: [deniedEmbed], components: [] });
         },
     },
 ];

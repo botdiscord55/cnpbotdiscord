@@ -1,8 +1,6 @@
 const {
     ContainerBuilder,
     TextDisplayBuilder,
-    SeparatorBuilder,
-    SeparatorSpacingSize,
     ActionRowBuilder,
     StringSelectMenuBuilder,
     ButtonBuilder,
@@ -16,144 +14,47 @@ const { getPlantilla, updatePlantilla, savePlantilla } = require('../database/pl
 const { registrarReclamacion } = require('../database/reclamaciones');
 const { logAction } = require('../utils/actionLog');
 const { esTestMsg } = require('../database/testmsgs');
+const { envGuild, rolesDe } = require('../utils/servidores');
 
-const EMOJI_MAP = {
-    bien: `<:${process.env.emoji_greentick}>`,
-    dudoso: `<:${process.env.emoji_greytick}>`,
-    mal: `<:${process.env.emoji_redtick}>`,
-};
-
-function buildPlantillaContainer(plantilla, footerText = null, motivo = null) {
-    const evaluacion = plantilla.evaluacion || {};
-    const razones = evaluacion.razones || {};
-
-    const container = new ContainerBuilder()
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent('### SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA')
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `**Información OOC del solicitante:** <@${plantilla.userId}>\n` +
-                `**ID Única:** \`${plantilla.userId}\`\n` +
-                `-# ID de la solicitud: \`${plantilla.id}\``
-            )
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                '**Ficha de Identificación General**\n' +
-                `> ***Nombre Completo:*** ${plantilla.nombre}\n` +
-                `> ***Número de DNI:*** ${plantilla.dni}\n` +
-                `> ***Edad OOC:*** ${plantilla.edad}`
-            )
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                '**Evaluación de Conocimientos Teóricos**\n' +
-                `> ${EMOJI_MAP[evaluacion.pg] || ''} ***Concepto de PG:*** ${plantilla.pg}${razones.pg ? `\n> -# ${razones.pg}` : ''}\n` +
-                `> ${EMOJI_MAP[evaluacion.mg] || ''} ***Concepto de MG:*** ${plantilla.mg}${razones.mg ? `\n> -# ${razones.mg}` : ''}\n` +
-                `> ${EMOJI_MAP[evaluacion.bd] || ''} ***Concepto de BD:*** ${plantilla.bd}${razones.bd ? `\n> -# ${razones.bd}` : ''}\n` +
-                `> ${EMOJI_MAP[evaluacion.vdm] || ''} ***Concepto de VDM:*** ${plantilla.vdm}${razones.vdm ? `\n> -# ${razones.vdm}` : ''}`
-            )
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                '**Estatus de Trámites y Permisos**\n' +
-                `> ${plantilla.licConducir === 'Sí' ? `<:${process.env.emoji_greentick}>` : `<:${process.env.emoji_redtick}>`} ***Licencia de Conducir:*** ${plantilla.licConducir}\n` +
-                `> ${plantilla.licArmas === 'Sí' ? `<:${process.env.emoji_greentick}>` : `<:${process.env.emoji_redtick}>`} ***Licencia de Armas:*** ${plantilla.licArmas}\n` +
-                `> ${plantilla.multas === 'Sí' ? `<:${process.env.emoji_yellowtick}>` : `<:${process.env.emoji_greentick}>`} ***Multas/Antecedentes:*** ${plantilla.multas}`
-            )
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        );
-
-    const razonGeneral = evaluacion.razon_general || '';
-    if (razonGeneral) {
-        container.addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`**Razón de la evaluación:**\n${razonGeneral}`)
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        );
-    }
-
-    if (motivo) {
-        container.addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`**Razón del instructor:**\n${motivo}`)
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        );
-    }
-
-    if (footerText) {
-        container.addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`*${footerText}*`)
-        );
-    }
-
-    return container;
-}
+const { buildPlantillaCard } = require('../utils/plantillaCard');
 
 async function tryRecoverPlantilla(interaction, plantillaId) {
     try {
         const message = interaction.message;
-        if (!message || !message.components || !message.components[0]) return null;
+        if (!message) return null;
 
         if (esTestMsg(message.id)) return { test: true };
 
-        const container = message.components[0];
-        if (!container.components) return null;
-
-        let userId = null;
-        let nombre = null;
-        let dni = null;
-        let edad = null;
-        let pg = null, mg = null, bd = null, vdm = null;
-        let licConducir = null, licArmas = null, multas = null;
+        // La tarjeta es un container V2: recoge el texto de todos sus componentes (y de embeds antiguos).
         let todoTexto = '';
-
-        for (const comp of container.components) {
-            if (comp.type === 10) {
-                const text = comp.content || '';
-                todoTexto += ' ' + text;
-                const userIdMatch = text.match(/`(\d+)`/);
-                if (userIdMatch) userId = userIdMatch[1];
-
-                const nombreMatch = text.match(/Nombre Completo:\*\*\* (.+)/);
-                if (nombreMatch) nombre = nombreMatch[1];
-
-                const dniMatch = text.match(/Número de DNI:\*\*\* (.+)/);
-                if (dniMatch) dni = dniMatch[1];
-
-                const edadMatch = text.match(/Edad OOC:\*\*\* (.+)/);
-                if (edadMatch) edad = edadMatch[1];
-
-                const pgMatch = text.match(/Concepto de PG:\*\*\* (.+)/);
-                if (pgMatch) pg = pgMatch[1];
-
-                const mgMatch = text.match(/Concepto de MG:\*\*\* (.+)/);
-                if (mgMatch) mg = mgMatch[1];
-
-                const bdMatch = text.match(/Concepto de BD:\*\*\* (.+)/);
-                if (bdMatch) bd = bdMatch[1];
-
-                const vdmMatch = text.match(/Concepto de VDM:\*\*\* (.+)/);
-                if (vdmMatch) vdm = vdmMatch[1];
-
-                const licCondMatch = text.match(/Licencia de Conducir:\*\*\* (.+)/);
-                if (licCondMatch) licConducir = licCondMatch[1];
-
-                const licArmasMatch = text.match(/Licencia de Armas:\*\*\* (.+)/);
-                if (licArmasMatch) licArmas = licArmasMatch[1];
-
-                const multasMatch = text.match(/Multas\/Antecedentes:\*\*\* (.+)/);
-                if (multasMatch) multas = multasMatch[1];
+        const emb = (message.embeds || [])[0];
+        if (emb) todoTexto += ' ' + (emb.title || '') + ' ' + (emb.description || '');
+        const recoger = (comps) => {
+            for (const comp of comps || []) {
+                if (comp && typeof comp.content === 'string') todoTexto += ' ' + comp.content;
+                if (comp && comp.components) recoger(comp.components);
+                if (comp && comp.accessory) recoger([comp.accessory]);
             }
-        }
+        };
+        recoger(message.components);
+        if (!todoTexto.trim()) return null;
+
+        const buscar = (re) => {
+            const m = todoTexto.match(re);
+            return m ? m[1].trim() : null;
+        };
+
+        const userId = buscar(/\(ID: `(\d{15,21})`\)/) || buscar(/`(\d{15,21})`/);
+        const nombre = buscar(/Nombre Completo:\*\*\* (.+)/);
+        const dni = buscar(/Número de DNI:\*\*\* (.+)/);
+        const edad = buscar(/Edad OOC:\*\*\* (.+)/);
+        const pg = buscar(/Concepto de PG:\*\*\* (.+)/);
+        const mg = buscar(/Concepto de MG:\*\*\* (.+)/);
+        const bd = buscar(/Concepto de BD:\*\*\* (.+)/);
+        const vdm = buscar(/Concepto de VDM:\*\*\* (.+)/);
+        const licConducir = buscar(/Licencia de Conducir:\*\*\* (.+)/);
+        const licArmas = buscar(/Licencia de Armas:\*\*\* (.+)/);
+        const multas = buscar(/Multas\/Antecedentes:\*\*\* (.+)/);
 
         const esTestMensaje = todoTexto.includes('🧪') || todoTexto.includes('(TEST)')
             || (String(nombre || '').trim().length <= 3 && String(dni || '').trim().length <= 3);
@@ -238,7 +139,7 @@ module.exports = [
                 }
 
                 const successContainer = new ContainerBuilder()
-                    .setAccentColor(0x57f287)
+                    .setAccentColor(0x81c784)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Plantilla recuperada correctamente. Ya puedes reclamarla.`)
                     );
@@ -256,12 +157,12 @@ module.exports = [
                 return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
             }
 
-            const rolDenegada2 = process.env.rolplantilla_denegada2;
-            if (rolDenegada2) {
+            const idsDenegada2 = rolesDe(interaction, 'rolplantilla_denegada2');
+            if (idsDenegada2.length) {
                 let es2de2 = false;
                 try {
                     const solicitante = await interaction.guild.members.fetch(plantilla.userId);
-                    es2de2 = !!solicitante && solicitante.roles.cache.has(rolDenegada2);
+                    es2de2 = !!solicitante && idsDenegada2.some(id => solicitante.roles.cache.has(id));
                 } catch {}
 
                 if (es2de2) {
@@ -306,10 +207,11 @@ module.exports = [
                 reclamadaNickname: nickname,
             });
 
-            const container = buildPlantillaContainer(plantilla, `Reclamada por ${nickname}`);
+            const card = buildPlantillaCard(plantilla, {
+                footerText: 'Reclamada por ' + nickname + ' (ID: `' + interaction.user.id + '`)',
+            });
 
-            container.addActionRowComponents(
-                new ActionRowBuilder().addComponents(
+            const fila = new ActionRowBuilder().addComponents(
                     new StringSelectMenuBuilder()
                         .setCustomId(`decision_${plantillaId}`)
                         .setPlaceholder('Seleccionar una acción...')
@@ -333,10 +235,12 @@ module.exports = [
                                 emoji: { id: process.env.emoji_greytick.split(':')[1] },
                             },
                         )
-                )
-            );
+                );
 
-            await interaction.update({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            await interaction.update({
+                components: [card, fila],
+                flags: MessageFlagsBitField.Flags.IsComponentsV2,
+            });
 
             const claimTimeout = setTimeout(async () => {
                 const current = getPlantilla(plantillaId);
@@ -350,24 +254,25 @@ module.exports = [
                     fechaReclamacion: null,
                 });
 
-                const pendienteContainer = buildPlantillaContainer(current, null);
-                pendienteContainer.addActionRowComponents(
-                    new ActionRowBuilder().addComponents(
+                const cardPendiente = buildPlantillaCard(current);
+                const filaPendiente = new ActionRowBuilder().addComponents(
                         new ButtonBuilder()
                             .setCustomId(`reclamar_${plantillaId}`)
                             .setLabel('Reclamar')
                             .setStyle(ButtonStyle.Primary)
-                            .setEmoji(process.env.emoji_greentick),
+                            .setEmoji(process.env.emoji_reclamar),
                         new ButtonBuilder()
                             .setCustomId(`retirar_${plantillaId}`)
                             .setLabel('Retirar')
                             .setStyle(ButtonStyle.Secondary)
                             .setEmoji(process.env.emoji_yellowtick),
-                    )
                 );
 
                 try {
-                    await interaction.message.edit({ components: [pendienteContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                    await interaction.message.edit({
+                        components: [cardPendiente, filaPendiente],
+                        flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                    });
                 } catch {}
             }, 5 * 60 * 1000);
 

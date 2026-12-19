@@ -8,87 +8,9 @@ const {
 const { getPlantilla, updatePlantilla } = require('../database/plantillas');
 const { resolverReclamacion } = require('../database/reclamaciones');
 const { logAction } = require('../utils/actionLog');
+const { envGuild, rolesDe } = require('../utils/servidores');
 
-const EMOJI_MAP = {
-    bien: `<:${process.env.emoji_greentick}>`,
-    dudoso: `<:${process.env.emoji_greytick}>`,
-    mal: `<:${process.env.emoji_redtick}>`,
-};
-
-function buildPlantillaContainer(plantilla, footerText, motivo) {
-    const evaluacion = plantilla.evaluacion || {};
-    const razones = evaluacion.razones || {};
-
-    const container = new ContainerBuilder()
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent('### SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA')
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                `**Información OOC del solicitante:** <@${plantilla.userId}>\n` +
-                `**ID Única:** \`${plantilla.userId}\`\n` +
-                `-# ID de la solicitud: \`${plantilla.id}\``
-            )
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                '**Ficha de Identificación General**\n' +
-                `> ***Nombre Completo:*** ${plantilla.nombre}\n` +
-                `> ***Número de DNI:*** ${plantilla.dni}\n` +
-                `> ***Edad OOC:*** ${plantilla.edad}`
-            )
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                '**Evaluación de Conocimientos Teóricos**\n' +
-                `> ${EMOJI_MAP[evaluacion.pg] || ''} ***Concepto de PG:*** ${plantilla.pg}${razones.pg ? `\n> -# ${razones.pg}` : ''}\n` +
-                `> ${EMOJI_MAP[evaluacion.mg] || ''} ***Concepto de MG:*** ${plantilla.mg}${razones.mg ? `\n> -# ${razones.mg}` : ''}\n` +
-                `> ${EMOJI_MAP[evaluacion.bd] || ''} ***Concepto de BD:*** ${plantilla.bd}${razones.bd ? `\n> -# ${razones.bd}` : ''}\n` +
-                `> ${EMOJI_MAP[evaluacion.vdm] || ''} ***Concepto de VDM:*** ${plantilla.vdm}${razones.vdm ? `\n> -# ${razones.vdm}` : ''}`
-            )
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(
-                '**Estatus de Trámites y Permisos**\n' +
-                `> ${plantilla.licConducir === 'Sí' ? `<:${process.env.emoji_greentick}>` : `<:${process.env.emoji_redtick}>`} ***Licencia de Conducir:*** ${plantilla.licConducir}\n` +
-                `> ${plantilla.licArmas === 'Sí' ? `<:${process.env.emoji_greentick}>` : `<:${process.env.emoji_redtick}>`} ***Licencia de Armas:*** ${plantilla.licArmas}\n` +
-                `> ${plantilla.multas === 'Sí' ? `<:${process.env.emoji_yellowtick}>` : `<:${process.env.emoji_greentick}>`} ***Multas/Antecedentes:*** ${plantilla.multas}`
-            )
-        );
-
-    const razonGeneral = evaluacion.razon_general || '';
-    if (razonGeneral) {
-        container.addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`**Razón de la evaluación:**\n${razonGeneral}`)
-        );
-    }
-
-    if (motivo) {
-        container.addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-        )
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`**Razón del instructor:**\n${motivo}`)
-        );
-    }
-
-    if (footerText) {
-        container.addSeparatorComponents(
-                new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
-            )
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`*${footerText}*`)
-            );
-    }
-
-    return container;
-}
+const { buildPlantillaCard } = require('../utils/plantillaCard');
 
 module.exports = [
     {
@@ -129,18 +51,26 @@ module.exports = [
             if (!esTest) {
                 try {
                     const solicitante = await interaction.guild.members.fetch(plantilla.userId);
-                    const rolDenegada1 = process.env.rolplantilla_denegada1;
-                    const rolDenegada2 = process.env.rolplantilla_denegada2;
+                    const idsDenegada1 = rolesDe(interaction, 'rolplantilla_denegada1');
+                    const idsDenegada2 = rolesDe(interaction, 'rolplantilla_denegada2');
 
-                    if (solicitante.roles.cache.has(rolDenegada1)) {
-                        intentos = 2;
-                        if (rolDenegada2) await solicitante.roles.add(rolDenegada2);
-                        const newName = `PR 2/2 | ${plantilla.nombre}`;
-                        try { await solicitante.setNickname(newName); } catch {}
+                    if (!idsDenegada1.length) {
+                        // Antes se guardaba la denegación sin poner rol ni apodo, en silencio.
+                        console.error('[Denegar] Falta rolplantilla_denegada1 en .env: la plantilla se deniega pero no se aplica ningún rol.');
                     } else {
-                        if (rolDenegada1) await solicitante.roles.add(rolDenegada1);
-                        const newName = `PR 1/2 | ${plantilla.nombre}`;
-                        try { await solicitante.setNickname(newName); } catch {}
+                        // Misma escala (EB/EJ) para el rol 2/2 que el 1/2 que ya tiene.
+                        const escala = idsDenegada1.findIndex(id => solicitante.roles.cache.has(id));
+                        if (escala >= 0) {
+                            intentos = 2;
+                            const rolDenegada2 = idsDenegada2[escala] || idsDenegada2[0];
+                            if (rolDenegada2) await solicitante.roles.add(rolDenegada2);
+                            const newName = `PR 2/2 | ${plantilla.nombre}`;
+                            try { await solicitante.setNickname(newName); } catch {}
+                        } else {
+                            await solicitante.roles.add(idsDenegada1[0]);
+                            const newName = `PR 1/2 | ${plantilla.nombre}`;
+                            try { await solicitante.setNickname(newName); } catch {}
+                        }
                     }
                 } catch (e) {
                     console.error(`[Consola] Aviso: no se pudo actualizar roles/nickname de <@${plantilla.userId}> al denegar:`, e.message || e);
@@ -164,8 +94,11 @@ module.exports = [
                 resueltaNickname: nickname,
             });
 
-            const container = buildPlantillaContainer(plantilla, `<:${process.env.emoji_redtick}> Solicitud Denegada por ${nickname}`, motivo);
-            container.setAccentColor(0xed4245);
+            const card = buildPlantillaCard(plantilla, {
+                footerText: `<:${process.env.emoji_redtick}> Solicitud Denegada por ${nickname}`,
+                motivo,
+                color: 0xed4245,
+            });
 
             const activeClaims = interaction.client._activeClaims || new Map();
             const claimTimeout = activeClaims.get(plantillaId);
@@ -174,11 +107,11 @@ module.exports = [
                 activeClaims.delete(plantillaId);
             }
 
-            await interaction.editReply({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            await interaction.editReply({ components: [card], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
 
             if (!esTest) {
                 try {
-                    const canalResultados = await interaction.client.channels.fetch(process.env.canalresultados_plantillasenviadas);
+                    const canalResultados = await interaction.client.channels.fetch(envGuild(interaction, 'canalresultados_plantillasenviadas'));
                     const denyContainer = new ContainerBuilder()
                         .setAccentColor(0xed4245)
                         .addTextDisplayComponents(

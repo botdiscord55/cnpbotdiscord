@@ -66,7 +66,7 @@ async function barredVetos(client) {
                 const user = await client.users.fetch(veto.userId);
                 const dm = await user.createDM();
                 const dmContainer = new ContainerBuilder()
-                    .setAccentColor(0x57f287)
+                    .setAccentColor(0x81c784)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
                             `### ${process.env.emoji_oposiciones} VETO RETIRADO\n` +
@@ -80,7 +80,7 @@ async function barredVetos(client) {
             try {
                 const canal = await client.channels.fetch(process.env.canalregistros_vetos);
                 const container = new ContainerBuilder()
-                    .setAccentColor(0x57f287)
+                    .setAccentColor(0x81c784)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`## <:${process.env.emoji_greentick}> VETO CADUCADO — \`${vetoId}\``)
                     )

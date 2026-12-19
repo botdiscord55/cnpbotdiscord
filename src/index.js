@@ -30,7 +30,7 @@ if (fs.existsSync(commandsPath)) {
     const commandFiles = fs.readdirSync(commandsPath).filter(f => f.endsWith('.js'));
     for (const file of commandFiles) {
         const command = require(path.join(commandsPath, file));
-        if ('data' in command && 'execute' in command) {
+        if ('data' in command && 'execute' in command && !command.subcommand) {
             client.commands.set(command.data.name, command);
         }
     }

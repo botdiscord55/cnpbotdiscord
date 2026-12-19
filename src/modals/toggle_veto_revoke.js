@@ -1,8 +1,7 @@
 const {
     ContainerBuilder,
     TextDisplayBuilder,
-    SeparatorBuilder,
-    SeparatorSpacingSize,
+    EmbedBuilder,
     MessageFlagsBitField,
     ActionRowBuilder,
     ButtonBuilder,
@@ -22,7 +21,7 @@ async function revokeVeto(interaction, targetUserId, nickname, motivoVeto) {
 
     const canalVetos = await interaction.client.channels.fetch(process.env.canalregistros_vetos);
     const vetoLog = new ContainerBuilder()
-        .setAccentColor(0x57f287)
+        .setAccentColor(0x81c784)
         .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(`## <:${process.env.emoji_greentick}> VETO REVOCADO\nEl veto de <@${targetUserId}> ha sido revocado por **${nickname}**.\n> **Motivo del retiro:** ${motivoVeto}`)
         );
@@ -32,7 +31,7 @@ async function revokeVeto(interaction, targetUserId, nickname, motivoVeto) {
         const solicitante = await interaction.guild.members.fetch(targetUserId);
         const dm = await solicitante.createDM();
         const dmContainer = new ContainerBuilder()
-            .setAccentColor(0x57f287)
+            .setAccentColor(0x81c784)
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} VETO RETIRADO\n> Tu veto ha sido retirado.`)
             );
@@ -118,21 +117,14 @@ module.exports = [
                 duracionText = '> **Duración:** Indefinido\n';
             }
 
-            const container = new ContainerBuilder()
-                .setAccentColor(0xfee75c)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} VETO ACADÉMICO — \`${vetoId}\``)
-                )
-                .addSeparatorComponents(
-                    new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-                )
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(
-                        `> **Usuario:** <@${targetUserId}>\n` +
-                        `${duracionText}` +
-                        `> **Motivo:** ${data.motivo}\n` +
-                        `> **Aplicado por:** <@${interaction.user.id}>`
-                    )
+            const embed = new EmbedBuilder()
+                .setColor(0xfee75c)
+                .setTitle(`VETO ACADÉMICO — ${vetoId}`)
+                .setDescription(
+                    `> **Usuario:** <@${targetUserId}>\n` +
+                    `${duracionText}` +
+                    `> **Motivo:** ${data.motivo}\n` +
+                    `> **Aplicado por:** <@${interaction.user.id}>`
                 );
 
             const row = new ActionRowBuilder().addComponents(
@@ -148,7 +140,7 @@ module.exports = [
                     .setEmoji(process.env.emoji_redtick),
             );
 
-            await canalVetos.send({ components: [container, row], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            await canalVetos.send({ embeds: [embed], components: [row] });
 
             try {
                 const dm = await targetMember.createDM();
@@ -164,26 +156,19 @@ module.exports = [
                 } else {
                     dmDuracionText = '> **Duración:** Indefinido\n';
                 }
-                const dmContainer = new ContainerBuilder()
-                    .setAccentColor(0xfee75c)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} VETO ACADEMICO`)
-                    )
-                    .addSeparatorComponents(
-                        new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-                    )
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(
-                            `Has sido vetado de la academia del **Cuerpo Nacional de Policía de Andalucía:RP**\n` +
-                            `${dmDuracionText}` +
-                            `> **Motivo:** ${data.motivo}`
-                        )
+                const dmEmbed = new EmbedBuilder()
+                    .setColor(0xfee75c)
+                    .setTitle('VETO ACADÉMICO')
+                    .setDescription(
+                        `Has sido vetado de la academia del **Cuerpo Nacional de Policía de Andalucía:RP**\n` +
+                        `${dmDuracionText}` +
+                        `> **Motivo:** ${data.motivo}`
                     );
-                await dm.send({ components: [dmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                await dm.send({ embeds: [dmEmbed] });
             } catch {}
 
             const confirmContainer = new ContainerBuilder()
-                .setAccentColor(0x57f287)
+                .setAccentColor(0x81c784)
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Veto \`${existingVetoId}\` retirado (motivo: ${motivoRetiro}) y nuevo veto \`${vetoId}\` aplicado a <@${targetUserId}>.`)
                 );

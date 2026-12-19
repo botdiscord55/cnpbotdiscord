@@ -3,19 +3,16 @@ const {
     TextDisplayBuilder,
     SeparatorBuilder,
     SeparatorSpacingSize,
-    ModalBuilder,
-    TextInputBuilder,
-    TextInputStyle,
-    ActionRowBuilder,
     MessageFlagsBitField,
     MediaGalleryBuilder,
     MediaGalleryItemBuilder,
     AttachmentBuilder,
 } = require('discord.js');
 const path = require('path');
-const { getOposicion, updateOposicion, deleteOposicion } = require('../database/oposiciones');
+const { getOposicion, updateOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
 const { esInstructor } = require('../utils/plantillasCard');
+const { envGuild } = require('../utils/servidores');
 
 module.exports = [
     {
@@ -59,7 +56,7 @@ module.exports = [
             const motivo = interaction.fields.getTextInputValue('motivo');
             updateOposicion(code, { estado: 'cancelada', fechaFin: new Date().toISOString(), motivoCancelacion: motivo });
 
-            const canalOposicion = await interaction.client.channels.fetch(process.env.canaloposicion_pendiente);
+            const canalOposicion = await interaction.client.channels.fetch(envGuild(interaction, 'canaloposicion_pendiente'));
             const cancelContainer = new ContainerBuilder()
                 .setAccentColor(0xed4245)
                 .addTextDisplayComponents(
@@ -115,8 +112,6 @@ module.exports = [
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Convocatoria cancelada.`)
                 );
             await interaction.followUp({ components: [confirmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
-
-            deleteOposicion(code);
         },
     },
 ];

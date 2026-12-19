@@ -1,20 +1,24 @@
 const { ContainerBuilder, TextDisplayBuilder, MessageFlagsBitField } = require('discord.js');
-const { buildPlantillasCard, buildRegistrosCard, esAgenteCnp } = require('../utils/plantillasCard');
+const { buildPlantillasCard, buildRegistrosCard, buildVertotalCard, buildInstructoresCard, esAgenteCnp, esInstructor } = require('../utils/plantillasCard');
 const { track } = require('../utils/plantillasLive');
 const { programarBorrado } = require('../utils/tempMsg');
 const { logAction, resolveActionNombre } = require('../utils/actionLog');
 
-function denyContainer() {
+function denyContainer(texto) {
     return new ContainerBuilder()
         .setAccentColor(0xed4245)
         .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Solo los **Agentes de la CNP** pueden ver estos registros.`)
+            new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> ${texto}`)
         );
 }
 
-async function deny(interaction, key) {
-    logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: resolveActionNombre(interaction, key), motivo: 'no tiene el rol de Agente CNP' });
-    return interaction.reply({ components: [denyContainer()], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+async function deny(interaction, key, texto = 'Solo los **Agentes de la CNP** pueden ver estos registros.', motivo = 'no tiene el rol de Agente CNP') {
+    logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: resolveActionNombre(interaction, key), motivo });
+    return interaction.reply({ components: [denyContainer(texto)], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+}
+
+async function denyInstr(interaction, key) {
+    return deny(interaction, key, 'Solo los **instructores** pueden ver estas estadísticas.', 'no tiene el rol de instructor');
 }
 
 function parseNav(customId) {
@@ -59,6 +63,31 @@ module.exports = [
             if (!(await esAgenteCnp(interaction))) return deny(interaction, 'plantillas_back_');
 
             await show(interaction, () => buildPlantillasCard(userId, { instructor: userId === interaction.user.id }));
+        },
+    },
+    {
+        customId: 'plantillas_instr_',
+        execute: async (interaction) => {
+            if (!(await esInstructor(interaction))) return denyInstr(interaction, 'plantillas_instr_');
+
+            await show(interaction, () => buildInstructoresCard(0));
+        },
+    },
+    {
+        customId: 'plantillas_instrnav_',
+        execute: async (interaction) => {
+            if (!(await esInstructor(interaction))) return denyInstr(interaction, 'plantillas_instrnav_');
+            const page = interaction.customId.replace('plantillas_instrnav_', '');
+
+            await show(interaction, () => buildInstructoresCard(page));
+        },
+    },
+    {
+        customId: 'plantillas_vertotal_',
+        execute: async (interaction) => {
+            if (!(await esInstructor(interaction))) return denyInstr(interaction, 'plantillas_vertotal_');
+
+            await show(interaction, () => buildVertotalCard());
         },
     },
 ];
