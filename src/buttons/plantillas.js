@@ -16,7 +16,7 @@ const { logAction } = require('../utils/actionLog');
 const { esTestMsg } = require('../database/testmsgs');
 const { envGuild, rolesDe } = require('../utils/servidores');
 
-const { buildPlantillaCard } = require('../utils/plantillaCard');
+const { buildPlantillaCard, esInstructor } = require('../utils/plantillaCard');
 
 async function tryRecoverPlantilla(interaction, plantillaId) {
     try {
@@ -94,6 +94,19 @@ module.exports = [
     {
         customId: 'reclamar_',
         execute: async (interaction) => {
+            if (!(await esInstructor(interaction))) {
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'reclamar', motivo: 'no es instructor' });
+                const errorContainer = new ContainerBuilder()
+                    .setAccentColor(0xed4245)
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Solo los instructores pueden reclamar plantillas.`)
+                    );
+                return interaction.reply({
+                    components: [errorContainer],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    allowedMentions: { parse: [] },
+                });
+            }
             const plantillaId = interaction.customId.replace('reclamar_', '');
             let plantilla = getPlantilla(plantillaId);
 
@@ -106,7 +119,7 @@ module.exports = [
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> Esta plantilla ya no existe.`)
                         );
-                    return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                    return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
                 }
 
                 const recoverContainer = new ContainerBuilder()
@@ -114,7 +127,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> Plantilla no encontrada en la base de datos. Intentando recuperar del mensaje...`)
                     );
-                await interaction.reply({ components: [recoverContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                await interaction.reply({ components: [recoverContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
 
                 plantilla = await tryRecoverPlantilla(interaction, plantillaId);
 
@@ -154,7 +167,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta plantilla ya ha sido procesada.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             const idsDenegada2 = rolesDe(interaction, 'rolplantilla_denegada2');
@@ -181,13 +194,30 @@ module.exports = [
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> **2/2 agotados**: <@${plantilla.userId}> ya no tiene intentos de plantilla. Esta solicitud ha sido **retirada automáticamente**.`)
                         );
-                    await interaction.reply({ components: [warnContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                    await interaction.reply({
+                        components: [warnContainer],
+                        flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                        allowedMentions: { parse: [], users: [plantilla.userId] },
+                    });
                     try { await interaction.message.delete(); } catch {}
                     return;
                 }
             }
 
-            const member = await interaction.guild.members.fetch(interaction.user.id);
+            const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+            if (!member) {
+                logAction(interaction, { tipo: 'accion', estado: 'error', nombre: 'reclamar', motivo: 'no se pudo obtener el miembro' });
+                const errorContainer = new ContainerBuilder()
+                    .setAccentColor(0xed4245)
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo comprobar tu membresía en el servidor. Inténtalo de nuevo.`)
+                    );
+                return interaction.reply({
+                    components: [errorContainer],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    allowedMentions: { parse: [] },
+                });
+            }
             const nickname = member.nickname || interaction.user.username;
 
             updatePlantilla(plantillaId, {
@@ -240,6 +270,7 @@ module.exports = [
             await interaction.update({
                 components: [card, fila],
                 flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                allowedMentions: { parse: [] },
             });
 
             const claimTimeout = setTimeout(async () => {
@@ -272,6 +303,7 @@ module.exports = [
                     await interaction.message.edit({
                         components: [cardPendiente, filaPendiente],
                         flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                        allowedMentions: { parse: [] },
                     });
                 } catch {}
             }, 5 * 60 * 1000);
@@ -292,7 +324,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> Esta plantilla ya no existe.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (plantilla.estado !== 'pendiente') {
@@ -302,7 +334,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> Esta plantilla ya ha sido procesada.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             const modal = new ModalBuilder()

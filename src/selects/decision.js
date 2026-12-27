@@ -13,6 +13,7 @@ const { getPlantilla, updatePlantilla } = require('../database/plantillas');
 const { resolverReclamacion } = require('../database/reclamaciones');
 const { logAction, resolveActionNombre } = require('../utils/actionLog');
 const { envGuild, rolesDe } = require('../utils/servidores');
+const { esDuenio, tienePermisoRol } = require('../utils/permisos');
 
 const { buildPlantillaCard } = require('../utils/plantillaCard');
 
@@ -31,7 +32,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta plantilla ya no existe.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (plantilla.estado !== 'reclamada') {
@@ -41,22 +42,30 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta plantilla ya ha sido procesada.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
-            const member = await interaction.guild.members.fetch(interaction.user.id);
+            const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+            if (!member) {
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: resolveActionNombre(interaction, 'decision_'), motivo: 'no se pudo obtener el miembro' });
+                const errorContainer = new ContainerBuilder()
+                    .setAccentColor(0xed4245)
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo comprobar tu membresía en el servidor.`)
+                    );
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+            }
             const nickname = member.nickname || interaction.user.username;
 
-            const rolesPermitidos = (envGuild(interaction, 'rolaceptar_plantillas') || '').split(',').filter(Boolean);
-            const isNoAfc = interaction.user.id === process.env.userid_noafc;
-            if (!isNoAfc && rolesPermitidos.length > 0 && !rolesPermitidos.some(r => member.roles.cache.has(r))) {
+            const permitido = esDuenio(interaction) || await tienePermisoRol(interaction, 'rolaceptar_plantillas');
+            if (!permitido) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: resolveActionNombre(interaction, 'decision_'), motivo: 'no tienes permiso' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para realizar esta acción.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (valor === 'aceptar') {
@@ -113,7 +122,11 @@ module.exports = [
                     footerText: `<:${process.env.emoji_greentick}> Solicitud Aceptada por ${nickname}`,
                     color: 0x81c784,
                 });
-                await interaction.editReply({ components: [card], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                await interaction.editReply({
+                    components: [card],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                    allowedMentions: { parse: [] },
+                });
 
                 if (!esTest) {
                     try {
@@ -123,7 +136,11 @@ module.exports = [
                             .addTextDisplayComponents(
                                 new TextDisplayBuilder().setContent(`## <:${process.env.emoji_greentick}> PLANTILLA ACEPTADA\n<@${plantilla.userId}>, su plantilla para el acceso a la **Escala Básica** del **Cuerpo Nacional de Policía** ha sido aceptada.\n-# Le recomendamos revisar el <#${envGuild(interaction, 'canalmaterial_estudio')}> y <#${envGuild(interaction, 'canaloposiciones')}>. ¡Mucha suerte!`)
                             );
-                        await canalResultados.send({ components: [acceptContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                        await canalResultados.send({
+                            components: [acceptContainer],
+                            flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                            allowedMentions: { parse: [], users: [plantilla.userId] },
+                        });
                     } catch (e) {
                         console.error('[Consola] Aviso: no se pudo enviar el aviso de aceptación al canal de resultados:', e.message || e);
                     }
@@ -134,7 +151,11 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> Has aceptado la plantilla de <@${plantilla.userId}>.`)
                     );
-                await interaction.followUp({ components: [confirmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                await interaction.followUp({
+                    components: [confirmContainer],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    allowedMentions: { parse: [] },
+                });
             } else if (valor === 'denegar') {
                 const modal = new ModalBuilder()
                     .setCustomId(`modal_denegar_${plantillaId}`)
@@ -194,6 +215,7 @@ module.exports = [
                 await interaction.editReply({
                     components: [cardPendiente, filaPendiente],
                     flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                    allowedMentions: { parse: [] },
                 });
 
                 const cancelContainer = new ContainerBuilder()
@@ -201,7 +223,11 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greytick}> Has cancelado la reclamación de la plantilla de <@${plantilla.userId}>.`)
                     );
-                await interaction.followUp({ components: [cancelContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                await interaction.followUp({
+                    components: [cancelContainer],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    allowedMentions: { parse: [] },
+                });
             }
         },
     },

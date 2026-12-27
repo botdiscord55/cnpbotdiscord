@@ -26,7 +26,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta plantilla ya no existe.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (plantilla.estado !== 'reclamada') {
@@ -36,12 +36,12 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta plantilla ya ha sido procesada.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
-            const motivo = interaction.fields.getTextInputValue('motivo');
-            const member = await interaction.guild.members.fetch(interaction.user.id);
-            const nickname = member.nickname || interaction.user.username;
+            const motivo = (interaction.fields.getTextInputValue('motivo') || '').slice(0, 500);
+            const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+            const nickname = (member && member.nickname) || interaction.user.username;
 
             await interaction.deferUpdate();
 
@@ -107,11 +107,18 @@ module.exports = [
                 activeClaims.delete(plantillaId);
             }
 
-            await interaction.editReply({ components: [card], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            await interaction.editReply({
+                components: [card],
+                flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                allowedMentions: { parse: [] },
+            });
 
             if (!esTest) {
                 try {
-                    const canalResultados = await interaction.client.channels.fetch(envGuild(interaction, 'canalresultados_plantillasenviadas'));
+                    const canalId = envGuild(interaction, 'canalresultados_plantillasenviadas');
+                    if (!canalId) throw new Error('canal de resultados no configurado');
+                    const canalResultados = await interaction.client.channels.fetch(canalId);
+                    if (!canalResultados) throw new Error('canal de resultados no encontrado');
                     const denyContainer = new ContainerBuilder()
                         .setAccentColor(0xed4245)
                         .addTextDisplayComponents(
@@ -123,7 +130,11 @@ module.exports = [
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(`**Motivo**\n${motivo}`)
                         );
-                    await canalResultados.send({ components: [denyContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                    await canalResultados.send({
+                        components: [denyContainer],
+                        flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                        allowedMentions: { parse: [], users: [plantilla.userId] },
+                    });
                 } catch (e) {
                     console.error('[Consola] Aviso: no se pudo enviar el aviso de denegación al canal de resultados:', e.message || e);
                 }
@@ -134,7 +145,11 @@ module.exports = [
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> Has denegado la plantilla de <@${plantilla.userId}>.`)
                 );
-            await interaction.followUp({ components: [confirmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+            await interaction.followUp({
+                components: [confirmContainer],
+                flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                allowedMentions: { parse: [] },
+            });
         },
     },
 ];

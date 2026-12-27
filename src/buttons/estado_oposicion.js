@@ -12,10 +12,11 @@ const {
     MessageFlagsBitField,
     EmbedBuilder,
 } = require('discord.js');
-const { getOposicion, updateOposicion, deleteOposicion } = require('../database/oposiciones');
+const { getOposicion, updateOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
-const { envGuild } = require('../utils/servidores');
+const { envGuild, guildDeOposicion } = require('../utils/servidores');
 const { esInstructor } = require('../utils/plantillasCard');
+const { fechaHoraMadrid, formatearFechaHoraMadrid } = require('../utils/tiempoMadrid');
 
 function tickEmoji(key) {
     const raw = process.env[key];
@@ -24,12 +25,7 @@ function tickEmoji(key) {
 }
 
 function fmtFecha(valor) {
-    const d = new Date(valor);
-    if (Number.isNaN(d.getTime())) return String(valor || '—');
-    return d.toLocaleString('es-ES', {
-        day: '2-digit', month: '2-digit', year: 'numeric',
-        hour: '2-digit', minute: '2-digit', hour12: false,
-    });
+    return formatearFechaHoraMadrid(valor);
 }
 
 function buildEstadoCard(code, oposicion) {
@@ -113,14 +109,14 @@ module.exports = [
             const code = interaction.customId.replace('iniciar_oposicion_', '');
             const oposicion = getOposicion(code);
 
-            if (!oposicion) {
+            if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'iniciar la convocatoria', motivo: 'oposición no encontrada' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Oposición no encontrada.`)
                     );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
@@ -130,7 +126,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Este código no te pertenece.`)
                     );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (oposicion.estado !== 'pendiente') {
@@ -140,20 +136,33 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta oposición ya no está pendiente.`)
                     );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             updateOposicion(code, { estado: 'en_curso', fechaInicio: new Date().toISOString() });
             const updated = getOposicion(code);
 
-            const canalOposicion = await interaction.client.channels.fetch(envGuild(interaction, 'canaloposicion_pendiente'));
+            let canalOposicion = null;
+            try {
+                const canalId = envGuild(interaction, 'canaloposicion_pendiente');
+                if (canalId) canalOposicion = await interaction.client.channels.fetch(canalId);
+            } catch {}
+            if (!canalOposicion) {
+                logAction(interaction, { tipo: 'accion', estado: 'error', nombre: 'iniciar la convocatoria', motivo: 'canal de oposiciones no disponible' });
+                const errorContainer = new ContainerBuilder()
+                    .setAccentColor(0xed4245)
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo acceder al canal de oposiciones.`)
+                    );
+                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+            }
 
             let votos = { opositores: 0, instructores: 0, observadores: 0 };
             let participantes = [];
             try {
                 const messages = await canalOposicion.messages.fetch({ limit: 100 });
                 for (const [, msg] of messages) {
-                    if (msg.author.bot && msg.reactions.cache.size > 0) {
+                    if (msg.author && msg.author.bot && msg.author.id === interaction.client.user.id && msg.reactions.cache.size > 0) {
                         try {
                             const oReact = msg.reactions.cache.get('🖐️');
                             const iReact = msg.reactions.cache.get('👮');
@@ -182,6 +191,7 @@ module.exports = [
                             }
                         } catch {}
                     }
+                    if (!msg.author || msg.author.id !== interaction.client.user.id) continue;
                     try { await msg.delete(); } catch {}
                 }
             } catch {}
@@ -210,7 +220,11 @@ module.exports = [
                             .setEmoji(process.env.emoji_greentick),
                     )
                 );
-            const msgIniciar = await canalOposicion.send({ components: [iniciarContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            const msgIniciar = await canalOposicion.send({
+                components: [iniciarContainer],
+                flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                allowedMentions: { parse: [] },
+            });
             updateOposicion(code, { msgUnirseId: msgIniciar.id });
             setTimeout(() => { msgIniciar.delete().catch(() => {}); }, 5 * 60 * 1000);
 
@@ -218,9 +232,13 @@ module.exports = [
                 const current = getOposicion(code);
                 if (!current || current.estado !== 'en_curso') return;
 
+                const ahoraFin = new Date();
+                const { fecha: fechaFin, hora: horaFin } = fechaHoraMadrid(ahoraFin);
                 updateOposicion(code, {
                     estado: 'finalizada',
-                    fechaFin: new Date().toISOString(),
+                    fecha: fechaFin,
+                    hora: horaFin,
+                    fechaFin: ahoraFin.toISOString(),
                     motivoFinalizacion: 'Finalizada automáticamente - 6 horas sin finalizar',
                 });
 
@@ -234,9 +252,13 @@ module.exports = [
                             new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
                         )
                         .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent('La oposición ha finalizado automáticamente por superar las 6 horas de duración.')
+                            new TextDisplayBuilder().setContent(`La oposición del **${fechaFin}** ha finalizado automáticamente a las **${horaFin}** por superar las 6 horas de duración.`)
                         );
-                    await canalOposicion.send({ components: [finContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                    await canalOposicion.send({
+                        components: [finContainer],
+                        flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                        allowedMentions: { parse: [] },
+                    });
                 } catch {}
 
                 try { await interaction.message.edit({ embeds: [], components: [] }); } catch {}
@@ -252,14 +274,14 @@ module.exports = [
             const code = interaction.customId.replace('finalizar_oposicion_', '');
             const oposicion = getOposicion(code);
 
-            if (!oposicion) {
+            if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'finalizar la convocatoria', motivo: 'oposición no encontrada' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Oposición no encontrada.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
@@ -269,7 +291,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Este código no te pertenece.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (oposicion.estado !== 'en_curso') {
@@ -279,25 +301,36 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta oposición no está en curso.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+            }
+
+            let canalOposicion = null;
+            try {
+                const canalId = envGuild(interaction, 'canaloposicion_pendiente');
+                if (canalId) canalOposicion = await interaction.client.channels.fetch(canalId);
+            } catch {}
+            if (!canalOposicion) {
+                logAction(interaction, { tipo: 'accion', estado: 'error', nombre: 'finalizar la convocatoria', motivo: 'canal de oposiciones no disponible' });
+                const errorContainer = new ContainerBuilder()
+                    .setAccentColor(0xed4245)
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo acceder al canal de oposiciones.`)
+                    );
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             const now = new Date();
-            const fechaFinal = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
-            const horaFinal = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false });
+            const { fecha: fechaFinal, hora: horaFinal } = fechaHoraMadrid(now);
 
             updateOposicion(code, { estado: 'finalizada', fecha: fechaFinal, hora: horaFinal, fechaFin: now.toISOString() });
             const updated = getOposicion(code);
 
-            const canalOposicion = await interaction.client.channels.fetch(envGuild(interaction, 'canaloposicion_pendiente'));
-
-            let lastMessageId;
             try {
                 const messages = await canalOposicion.messages.fetch({ limit: 100 });
                 for (const [, msg] of messages) {
+                    if (!msg.author || msg.author.id !== interaction.client.user.id) continue;
                     try { await msg.delete(); } catch {}
                 }
-                lastMessageId = null;
             } catch {}
 
             const finalContainer = new ContainerBuilder()
@@ -310,12 +343,14 @@ module.exports = [
                         `La convocatoria del **${fechaFinal}** ha finalizado a las **${horaFinal}**. ¡Le invitamos a opositar en la siguiente!`
                     )
                 );
-            await canalOposicion.send({ components: [finalContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            await canalOposicion.send({
+                components: [finalContainer],
+                flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                allowedMentions: { parse: [] },
+            });
 
             const { embed, rows } = buildEstadoCard(code, updated);
-            await interaction.update({ embeds: [embed], components: rows });
-
-            deleteOposicion(code);
+            await interaction.update({ embeds: [embed], components: rows, allowedMentions: { parse: [] } });
         },
     },
     {
@@ -324,14 +359,14 @@ module.exports = [
             const code = interaction.customId.replace('cancelar_oposicion_', '');
             const oposicion = getOposicion(code);
 
-            if (!oposicion) {
+            if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'cancelar la oposición', motivo: 'oposición no encontrada' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Oposición no encontrada.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
@@ -341,7 +376,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Este código no te pertenece.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (oposicion.estado !== 'pendiente') {
@@ -351,7 +386,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta oposición ya no está pendiente.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             const modal = new ModalBuilder()
@@ -363,6 +398,7 @@ module.exports = [
                             .setCustomId('motivo')
                             .setLabel('Motivo de cancelación')
                             .setStyle(TextInputStyle.Paragraph)
+                            .setMaxLength(500)
                             .setRequired(true)
                             .setPlaceholder('Escribe el motivo...')
                     )
@@ -374,11 +410,11 @@ module.exports = [
     {
         customId: 'descargar_lista_',
         execute: async (interaction) => {
-            await interaction.deferReply({ ephemeral: true });
+            await interaction.deferReply({ flags: MessageFlagsBitField.Flags.Ephemeral });
             const code = interaction.customId.replace('descargar_lista_', '');
             const oposicion = getOposicion(code);
 
-            if (!oposicion) {
+            if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'descargar la lista', motivo: 'oposición no encontrada' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
@@ -441,7 +477,12 @@ module.exports = [
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Lista de ${participantes.length} participantes descargada.`)
                 );
-            await interaction.editReply({ components: [successContainer], files: [file], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            await interaction.editReply({
+                components: [successContainer],
+                files: [file],
+                flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                allowedMentions: { parse: [] },
+            });
         },
     },
     {
@@ -451,14 +492,14 @@ module.exports = [
             const code = interaction.customId.replace('desactivar_unirse_', '');
             const oposicion = getOposicion(code);
 
-            if (!oposicion) {
+            if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'desactivar las inscripciones', motivo: 'oposición no encontrada' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Oposición no encontrada.`)
                     );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
@@ -468,7 +509,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Este código no te pertenece.`)
                     );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             updateOposicion(code, { unirseDesactivado: true });
@@ -490,7 +531,11 @@ module.exports = [
                                 'A partir de ahora nadie se podrá unir a las convocatorias bajo ningún concepto.'
                             )
                         );
-                    await msg.edit({ components: [cerradoContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                    await msg.edit({
+                        components: [cerradoContainer],
+                        flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                        allowedMentions: { parse: [] },
+                    });
                 } catch {}
             }
 
@@ -499,7 +544,7 @@ module.exports = [
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Botón de unirse desactivado.`)
                 );
-            await interaction.followUp({ components: [confirmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+            await interaction.followUp({ components: [confirmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
         },
     },
     {
@@ -509,14 +554,14 @@ module.exports = [
             const code = interaction.customId.replace('reactivar_unirse_', '');
             const oposicion = getOposicion(code);
 
-            if (!oposicion) {
+            if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'reactivar las inscripciones', motivo: 'oposición no encontrada' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Oposición no encontrada.`)
                     );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
@@ -526,7 +571,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Este código no te pertenece.`)
                     );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             updateOposicion(code, { unirseDesactivado: false });
@@ -536,7 +581,7 @@ module.exports = [
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Botón de unirse reactivado.`)
                 );
-            await interaction.followUp({ components: [confirmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+            await interaction.followUp({ components: [confirmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
         },
     },
 ];

@@ -7,6 +7,7 @@ const {
 } = require('discord.js');
 const { logAction } = require('../utils/actionLog');
 const { envGuild } = require('../utils/servidores');
+const { esSuperior } = require('../utils/permisos');
 
 const EMOJI_CNP2 = process.env.emoji_cnp2 || 'cuerponacionaldepolicia2:1513664086804664491';
 
@@ -31,12 +32,8 @@ module.exports = {
         const targetUser = interaction.options.getUser('usuario');
         const nombreNuevo = interaction.options.getString('nombre_nuevo');
 
-        const member = await interaction.guild.members.fetch(interaction.user.id);
-
         // Antes cualquier usuario con acceso al comando podía tramitar un CK a un staff.
-        const rolPermitido = envGuild(interaction, 'rolsuperioresacademia');
-        const autorizado = interaction.user.id === process.env.userid_noafc || !rolPermitido || member.roles.cache.has(rolPermitido);
-        if (!autorizado) {
+        if (!(await esSuperior(interaction))) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/tramitar ck', motivo: 'no tienes permiso' });
             const sinPermiso = new ContainerBuilder()
                 .setAccentColor(0xed4245)
@@ -46,7 +43,32 @@ module.exports = {
             return interaction.editReply({ components: [sinPermiso], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
         }
 
-        const targetMember = await interaction.guild.members.fetch(targetUser.id);
+        const targetMember = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+        if (!targetMember) {
+            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/tramitar ck', motivo: 'el usuario no está en el servidor' });
+            const noEncontrado = new ContainerBuilder()
+                .setAccentColor(0xed4245)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Ese usuario no está en el servidor.`)
+                );
+            return interaction.editReply({ components: [noEncontrado], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+        }
+
+        let canalCK = null;
+        try {
+            const canalId = envGuild(interaction, 'canalregistro_ck');
+            if (canalId) canalCK = await interaction.client.channels.fetch(canalId);
+        } catch {}
+        if (!canalCK) {
+            logAction(interaction, { tipo: 'comando', estado: 'error', nombre: '/tramitar ck', motivo: 'canal de registro CK no disponible' });
+            const sinCanal = new ContainerBuilder()
+                .setAccentColor(0xed4245)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo acceder al canal de registro de CK. No se ha modificado al usuario.`)
+                );
+            return interaction.editReply({ components: [sinCanal], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+        }
+
         const targetNick = targetMember.nickname || targetUser.username;
         const nombreAnterior = targetNick.includes('|') ? targetNick.split('|').slice(1).join('|').trim() : targetNick;
 
@@ -82,8 +104,6 @@ module.exports = {
         const now = new Date();
         const time = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false });
         const date = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
-
-        const canalCK = await interaction.client.channels.fetch(envGuild(interaction, 'canalregistro_ck'));
 
         const rolesTexto = rolesQuitados.length > 0
             ? rolesQuitados.map(r => `<:${process.env.emoji_redtick}> ${r}`).join('\n')

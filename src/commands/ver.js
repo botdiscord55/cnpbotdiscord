@@ -11,7 +11,8 @@ const {
 const { loadDB } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
 const { limpiarHistorial } = require('../utils/oposicionesSweep');
-const { envGuild, guildDeOposicion } = require('../utils/servidores');
+const { guildDeOposicion } = require('../utils/servidores');
+const { esSuperior } = require('../utils/permisos');
 
 const POR_PAGINA = 5;
 
@@ -25,14 +26,6 @@ function emojiLibreta() {
     const raw = process.env.emoji_libreta;
     if (!raw) return '\u{1F4D2}';
     return raw.startsWith('<') ? raw : `<:${raw}>`;
-}
-
-async function esSuperior(interaction) {
-    if (interaction.user.id === process.env.userid_noafc || interaction.user.id === process.env.duenio_delbot) return true;
-    const roleId = envGuild(interaction, 'rolsuperioresacademia');
-    if (!roleId) return true;
-    const member = interaction.member || await interaction.guild.members.fetch(interaction.user.id);
-    return !!(member && member.roles.cache.has(roleId));
 }
 
 const ESTADO_LABELS = {
@@ -112,10 +105,15 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para ver las oposiciones.`)
                 );
-            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
         }
 
         const { embed, row } = buildVerCard(interaction.user.id, 0, interaction.guildId);
-        await interaction.reply({ embeds: [embed], components: [row], ephemeral: true });
+        await interaction.reply({
+            embeds: [embed],
+            components: [row],
+            flags: MessageFlagsBitField.Flags.Ephemeral,
+            allowedMentions: { parse: [] },
+        });
     },
 };

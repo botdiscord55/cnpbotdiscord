@@ -7,6 +7,7 @@ const {
 } = require('discord.js');
 const { loadDB, updateOposicion, getOposicion, deleteOposicion } = require('../database/oposiciones');
 const { envGuild, guildDeOposicion } = require('./servidores');
+const { fechaHoraMadrid, madridLocalAUtc } = require('./tiempoMadrid');
 
 const GRACIA_MS = 6 * 60 * 60 * 1000;
 const SIN_FECHA_MS = 7 * 24 * 60 * 60 * 1000;
@@ -20,8 +21,7 @@ function fechaProgramada(op) {
     const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(op.fecha || '').trim());
     const h = /^(\d{1,2}):(\d{2})$/.exec(String(op.hora || '').trim());
     if (!m || !h) return null;
-    const dt = new Date(+m[3], +m[2] - 1, +m[1], +h[1], +h[2], 0, 0);
-    return isNaN(dt.getTime()) ? null : dt;
+    return madridLocalAUtc(+m[3], +m[2], +m[1], +h[1], +h[2], 0);
 }
 
 function vencimiento(op, ahora = Date.now()) {
@@ -109,12 +109,22 @@ async function cerrarVencidas(client) {
             const v = vencimiento(op);
             if (!v) continue;
             const guildId = guildDeOposicion(op);
+            const ahoraFin = new Date();
+            const { fecha, hora } = fechaHoraMadrid(ahoraFin);
             updateOposicion(op.code, {
                 estado: 'finalizada',
-                fechaFin: new Date().toISOString(),
+                fecha,
+                hora,
+                fechaFin: ahoraFin.toISOString(),
                 motivoFinalizacion: v.motivoBD,
             });
-            const enviado = await avisar(client, guildId, 'CONVOCATORIA FINALIZADA', v.aviso, 0x2b2d31);
+            const enviado = await avisar(
+                client,
+                guildId,
+                'CONVOCATORIA FINALIZADA',
+                `${v.aviso}\n-# Fecha de finalización: ${fecha} a las ${hora} (hora de España).`,
+                0x2b2d31
+            );
             cerradas.push(op.code);
             console.log(`[Oposiciones] 🔒 ${op.code} finalizada automáticamente (${v.motivoBD})${enviado ? '' : ' · aviso al canal no enviado'}.`);
         }
@@ -150,8 +160,7 @@ async function cerrarOposicionManual(client, code) {
     }
 
     const ahora = new Date();
-    const fecha = `${String(ahora.getDate()).padStart(2, '0')}/${String(ahora.getMonth() + 1).padStart(2, '0')}/${ahora.getFullYear()}`;
-    const hora = ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const { fecha, hora } = fechaHoraMadrid(ahora);
     const guildId = guildDeOposicion(op);
 
     if (op.estado === 'en_curso') {

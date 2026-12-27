@@ -6,6 +6,8 @@ const {
     MessageFlagsBitField,
 } = require('discord.js');
 const { getVetosExpirados, updateVeto } = require('../database/vetos');
+const { envGuild, rolesDe } = require('./servidores');
+const { prioridadDe } = require('./vetoGravedad');
 
 const INTERVALO_MS = 10 * 60 * 1000;
 const PRIMERA_REVISION_MS = 60 * 1000;
@@ -13,9 +15,8 @@ const PRIMERA_REVISION_MS = 60 * 1000;
 let intervalo = null;
 let barriendo = false;
 
-async function retirarCastigo(member) {
+async function retirarCastigo(member, roles) {
     const detalles = [];
-    const roles = [process.env.rolveto_academico, process.env.vetoedadooc_insuficiente].filter(Boolean);
     for (const roleId of roles) {
         try {
             if (member.roles.cache.has(roleId)) {
@@ -51,14 +52,19 @@ async function barredVetos(client) {
                 continue;
             }
 
+            const guildId = veto.guildId || process.env.GUILD_ID || (client.guilds.cache.first() && client.guilds.cache.first().id);
+            const guild = (guildId && client.guilds.cache.get(guildId)) || client.guilds.cache.first();
+            const ctx = { guildId: (guild && guild.id) || guildId };
+            const roles = [...new Set([...rolesDe(ctx, 'rolveto_academico'), ...rolesDe(ctx, 'vetoedadooc_insuficiente')])];
+
             let detalles = [];
             let enServidor = false;
             try {
-                const guild = client.guilds.cache.first();
+                if (!guild) throw new Error('servidor no disponible');
                 const member = await guild.members.fetch(veto.userId).catch(() => null);
                 if (member) {
                     enServidor = true;
-                    detalles = await retirarCastigo(member);
+                    detalles = await retirarCastigo(member, roles);
                 }
             } catch {}
 
@@ -74,11 +80,14 @@ async function barredVetos(client) {
                             `-# ${enServidor ? 'Se te han quitado el rol de veto y el mute.' : 'Vuelve al servidor y se te quitarán el rol de veto y el mute.'}`
                         )
                     );
-                await dm.send({ components: [dmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                await dm.send({ components: [dmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, allowedMentions: { parse: [] } });
             } catch {}
 
             try {
-                const canal = await client.channels.fetch(process.env.canalregistros_vetos);
+                const canalId = envGuild(ctx, 'canalregistros_vetos');
+                if (!canalId) throw new Error('canal de vetos no configurado');
+                const canal = await client.channels.fetch(canalId);
+                if (!canal) throw new Error('canal de vetos no encontrado');
                 const container = new ContainerBuilder()
                     .setAccentColor(0x81c784)
                     .addTextDisplayComponents(
@@ -90,12 +99,17 @@ async function barredVetos(client) {
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
                             `> **Usuario:** <@${veto.userId}>\n` +
+                            `> **Prioridad:** ${prioridadDe(veto)}\n` +
                             `> **Motivo:** ${veto.motivo}\n` +
                             `> **Retirado automáticamente:** tiempo cumplido${detalles.length ? ` (${detalles.join(' y ')})` : enServidor ? '' : ' — el usuario no está en el servidor, se le retirará al volver'}\n` +
                             `> **Fin:** <t:${Math.floor(Date.parse(veto.expiresAt) / 1000)}:F>`
                         )
                     );
-                await canal.send({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.SuppressNotifications });
+                await canal.send({
+                    components: [container],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.SuppressNotifications,
+                    allowedMentions: { parse: [] },
+                });
             } catch {}
 
             retirados.push({ vetoId, userId: veto.userId, detalles, enServidor });

@@ -1,9 +1,9 @@
-const { Events } = require('discord.js');
+const { Events, MessageFlagsBitField } = require('discord.js');
 const { logAction, chatNombre, resolveActionNombre, skipSuccess, actionExtra } = require('../utils/actionLog');
 const { programarBorrado } = require('../utils/tempMsg');
 
 function errorReply(interaction, text) {
-    const reply = { content: text, ephemeral: true };
+    const reply = { content: text, flags: MessageFlagsBitField.Flags.Ephemeral };
     if (interaction.replied || interaction.deferred) {
         return interaction.followUp(reply).catch(() => {});
     }

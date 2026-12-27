@@ -22,7 +22,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para realizar esta acción.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             const nickname = member.nickname || interaction.user.username;
@@ -40,7 +40,7 @@ module.exports = [
             await interaction.update({
                 components: [container],
                 flags: MessageFlagsBitField.Flags.IsComponentsV2,
-                ...(esTest ? { allowed_mentions: { parse: [] } } : {}),
+                allowedMentions: { parse: [], ...(esTest ? {} : { users: [userId] }) },
             }).catch(() => {});
         },
     },

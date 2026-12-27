@@ -4,10 +4,11 @@ const {
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle,
+    MessageFlagsBitField,
 } = require('discord.js');
 const { logAction } = require('../utils/actionLog');
 const { normalizarFecha, normalizarHora } = require('../utils/fechaHora');
-const { envGuild, guildDeOposicion } = require('../utils/servidores');
+const { envGuild, guildDeOposicion, rolesDe } = require('../utils/servidores');
 
 const EMOJI_CNP2 = process.env.emoji_cnp2 || 'cuerponacionaldepolicia2:1513664086804664491';
 
@@ -19,17 +20,19 @@ module.exports = {
         .addStringOption(opt =>
             opt.setName('fecha')
                 .setDescription('Día de la oposición (dd/mm/aa)')
+                .setMaxLength(10)
                 .setRequired(true))
         .addStringOption(opt =>
             opt.setName('hora')
                 .setDescription('A qué hora es (00:00)')
+                .setMaxLength(5)
                 .setRequired(true)),
     execute: async (interaction) => {
         const fechaRaw = interaction.options.getString('fecha');
         const horaRaw = interaction.options.getString('hora');
         console.log('[SOLICITAR] fecha:', fechaRaw, '| hora:', horaRaw);
 
-        await interaction.deferReply({ ephemeral: true });
+        await interaction.deferReply({ flags: MessageFlagsBitField.Flags.Ephemeral });
 
         const fecha = normalizarFecha(fechaRaw);
         const hora = normalizarHora(horaRaw);
@@ -58,10 +61,22 @@ module.exports = {
             return interaction.editReply({ embeds: [errorEmbed] });
         }
 
-        const member = await interaction.guild.members.fetch(interaction.user.id);
-        const solicitante = member.nickname || interaction.user.username;
+        const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+        const solicitante = (member && member.nickname) || interaction.user.username;
 
-        const canalSolicitud = await interaction.client.channels.fetch(envGuild(interaction, 'canalsolicitud_oposicion'));
+        let canalSolicitud = null;
+        try {
+            const canalId = envGuild(interaction, 'canalsolicitud_oposicion');
+            if (canalId) canalSolicitud = await interaction.client.channels.fetch(canalId);
+        } catch {}
+        if (!canalSolicitud) {
+
+            logAction(interaction, { tipo: 'comando', estado: 'error', nombre: '/oposicion solicitar', motivo: 'canal de solicitudes no disponible' });
+            const errorEmbed = new EmbedBuilder()
+                .setColor(0xed4245)
+                .setDescription(`> <:${process.env.emoji_redtick}> No se pudo acceder al canal de solicitudes. Inténtalo más tarde.`);
+            return interaction.editReply({ embeds: [errorEmbed] });
+        }
 
         const embed = new EmbedBuilder()
             .setTitle(`<:${EMOJI_CNP2}> CONVOCATORIA SOLICITADA`)
@@ -81,11 +96,25 @@ module.exports = {
                 .setEmoji(process.env.emoji_redtick),
         );
 
-        await canalSolicitud.send({ embeds: [embed], components: [row] });
+        const idsAceptar = rolesDe(interaction, 'rolaceptar_oposiciones');
+        try {
+            await canalSolicitud.send({
+                embeds: [embed],
+                components: [row],
+                allowedMentions: { parse: [], users: [interaction.user.id], roles: idsAceptar },
+            });
+        } catch (e) {
+            console.error('[solicitar] No se pudo publicar la solicitud:', e.message || e);
+            logAction(interaction, { tipo: 'comando', estado: 'error', nombre: '/oposicion solicitar', motivo: 'no se pudo publicar la solicitud' });
+            const failEmbed = new EmbedBuilder()
+                .setColor(0xed4245)
+                .setDescription(`> <:${process.env.emoji_redtick}> No se pudo enviar tu solicitud. Inténtalo de nuevo más tarde.`);
+            return interaction.editReply({ embeds: [failEmbed] });
+        }
 
         const confirmEmbed = new EmbedBuilder()
             .setColor(0x81c784)
             .setDescription(`> <:${process.env.emoji_greentick}> Solicitud enviada a <#${envGuild(interaction, 'canalsolicitud_oposicion')}>.`);
-        await interaction.followUp({ embeds: [confirmEmbed], ephemeral: true });
+        await interaction.followUp({ embeds: [confirmEmbed], flags: MessageFlagsBitField.Flags.Ephemeral, allowedMentions: { parse: [] } });
     },
 };

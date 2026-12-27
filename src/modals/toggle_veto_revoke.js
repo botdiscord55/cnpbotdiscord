@@ -9,54 +9,35 @@ const {
 } = require('discord.js');
 const { getVeto, updateVeto, createVeto } = require('../database/vetos');
 const { logAction } = require('../utils/actionLog');
-
-async function revokeVeto(interaction, targetUserId, nickname, motivoVeto) {
-    const vetoRoleId = process.env.vetoedadooc_insuficiente;
-    if (vetoRoleId) {
-        const solicitante = await interaction.guild.members.fetch(targetUserId);
-        if (solicitante.roles.cache.has(vetoRoleId)) {
-            await solicitante.roles.remove(vetoRoleId);
-        }
-    }
-
-    const canalVetos = await interaction.client.channels.fetch(process.env.canalregistros_vetos);
-    const vetoLog = new ContainerBuilder()
-        .setAccentColor(0x81c784)
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`## <:${process.env.emoji_greentick}> VETO REVOCADO\nEl veto de <@${targetUserId}> ha sido revocado por **${nickname}**.\n> **Motivo del retiro:** ${motivoVeto}`)
-        );
-    await canalVetos.send({ components: [vetoLog], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
-
-    try {
-        const solicitante = await interaction.guild.members.fetch(targetUserId);
-        const dm = await solicitante.createDM();
-        const dmContainer = new ContainerBuilder()
-            .setAccentColor(0x81c784)
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} VETO RETIRADO\n> Tu veto ha sido retirado.`)
-            );
-        await dm.send({ components: [dmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
-    } catch {}
-}
+const { checkRole, revokeVeto } = require('../utils/vetoComun');
+const { envGuild, rolesDe } = require('../utils/servidores');
+const { colorDe, gravedadDe, lineaPrioridad } = require('../utils/vetoGravedad');
 
 module.exports = [
     {
         customId: 'tvrr_',
         execute: async (interaction) => {
-            await interaction.deferReply({ ephemeral: true });
+            await interaction.deferReply({ flags: MessageFlagsBitField.Flags.Ephemeral });
+
+            if (!(await checkRole(interaction))) {
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'revocar el veto', motivo: 'no tienes permiso' });
+                return interaction.editReply({ content: 'No tienes permiso para realizar esta acción.' });
+            }
+
             const claimKey = interaction.customId.replace('tvrr_', '');
-            const claim = interaction.client._activeClaims.get(claimKey);
+            const claims = interaction.client._activeClaims;
+            const claim = claims && claims.get(claimKey);
             if (!claim) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'revocar el veto', motivo: 'datos no encontrados' });
-                return interaction.editReply({ content: 'Datos no encontrados.', flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                return interaction.editReply({ content: 'Datos no encontrados.' });
             }
-            interaction.client._activeClaims.delete(claimKey);
+            claims.delete(claimKey);
 
             const { existingVetoId, targetUserId, data } = claim;
             const motivoRetiro = interaction.fields.getTextInputValue('motivo_retiro');
 
-            const member = await interaction.guild.members.fetch(interaction.user.id);
-            const nickname = member.nickname || interaction.user.username;
+            const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+            const nickname = (member && member.nickname) || interaction.user.username;
 
             const veto = getVeto(existingVetoId);
             if (veto) {
@@ -66,16 +47,25 @@ module.exports = [
                     revisadoPor: interaction.user.id,
                     fechaRevision: new Date().toISOString(),
                 });
-                await revokeVeto(interaction, veto.userId, nickname, motivoRetiro);
+                await revokeVeto(
+                    interaction,
+                    veto.userId,
+                    nickname,
+                    motivoRetiro || 'Retiro para aplicar un nuevo veto',
+                    false,
+                    true
+                );
             }
 
             const vetoId = createVeto({
                 userId: targetUserId,
                 motivo: data.motivo,
+                gravedad: gravedadDe(null, data.motivo),
                 duracion: data.duracion,
                 creadoPor: interaction.user.id,
                 creadoPorTag: interaction.user.tag,
                 creadoPorNickname: nickname,
+                guildId: interaction.guildId,
             });
 
             if (data.duracion) {
@@ -92,17 +82,23 @@ module.exports = [
                 }
             }
 
-            const targetMember = await interaction.guild.members.fetch(targetUserId);
-            const vetoRoleId = process.env.rolveto_academico;
-            if (vetoRoleId) {
-                try {
-                    if (!targetMember.roles.cache.has(vetoRoleId)) {
-                        await targetMember.roles.add(vetoRoleId);
-                    }
-                } catch {}
+            const targetMember = await interaction.guild.members.fetch(targetUserId).catch(() => null);
+            const vetoRoles = rolesDe(interaction, 'rolveto_academico');
+            if (targetMember && vetoRoles.length) {
+                for (const vetoRoleId of vetoRoles) {
+                    try {
+                        if (!targetMember.roles.cache.has(vetoRoleId)) {
+                            await targetMember.roles.add(vetoRoleId);
+                        }
+                    } catch {}
+                }
             }
 
-            const canalVetos = await interaction.client.channels.fetch(process.env.canalregistros_vetos);
+            let canalVetos = null;
+            try {
+                const canalId = envGuild(interaction, 'canalregistros_vetos');
+                if (canalId) canalVetos = await interaction.client.channels.fetch(canalId);
+            } catch {}
 
             let duracionText = '';
             if (data.duracion) {
@@ -118,10 +114,11 @@ module.exports = [
             }
 
             const embed = new EmbedBuilder()
-                .setColor(0xfee75c)
+                .setColor(colorDe(null, data.motivo))
                 .setTitle(`VETO ACADÉMICO — ${vetoId}`)
                 .setDescription(
                     `> **Usuario:** <@${targetUserId}>\n` +
+                    `${lineaPrioridad(null, data.motivo)}` +
                     `${duracionText}` +
                     `> **Motivo:** ${data.motivo}\n` +
                     `> **Aplicado por:** <@${interaction.user.id}>`
@@ -140,9 +137,16 @@ module.exports = [
                     .setEmoji(process.env.emoji_redtick),
             );
 
-            await canalVetos.send({ embeds: [embed], components: [row] });
+            if (canalVetos) {
+                await canalVetos.send({
+                    embeds: [embed],
+                    components: [row],
+                    allowedMentions: { parse: [] },
+                });
+            }
 
             try {
+                if (!targetMember) throw new Error('miembro no encontrado');
                 const dm = await targetMember.createDM();
                 let dmDuracionText = '';
                 if (data.duracion) {
@@ -157,14 +161,18 @@ module.exports = [
                     dmDuracionText = '> **Duración:** Indefinido\n';
                 }
                 const dmEmbed = new EmbedBuilder()
-                    .setColor(0xfee75c)
+                    .setColor(colorDe(null, data.motivo))
                     .setTitle('VETO ACADÉMICO')
                     .setDescription(
                         `Has sido vetado de la academia del **Cuerpo Nacional de Policía de Andalucía:RP**\n` +
+                        `${lineaPrioridad(null, data.motivo)}` +
                         `${dmDuracionText}` +
                         `> **Motivo:** ${data.motivo}`
                     );
-                await dm.send({ embeds: [dmEmbed] });
+                await dm.send({
+                    embeds: [dmEmbed],
+                    allowedMentions: { parse: [] },
+                });
             } catch {}
 
             const confirmContainer = new ContainerBuilder()
@@ -172,7 +180,11 @@ module.exports = [
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Veto \`${existingVetoId}\` retirado (motivo: ${motivoRetiro}) y nuevo veto \`${vetoId}\` aplicado a <@${targetUserId}>.`)
                 );
-            await interaction.editReply({ components: [confirmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            await interaction.editReply({
+                components: [confirmContainer],
+                flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                allowedMentions: { parse: [] },
+            });
         },
     },
 ];

@@ -52,7 +52,7 @@ async function crearPlantillaTest(client, targetUserId, targetTag, targetUsernam
     const enviado = await canalRegistro.send({
         components: [card, fila],
         flags: MessageFlagsBitField.Flags.IsComponentsV2,
-        allowed_mentions: { parse: [] },
+        allowedMentions: { parse: [] },
     });
     registrarTestMsg(enviado && enviado.id, canalRegistro.id, 'plantilla');
 

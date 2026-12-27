@@ -5,7 +5,7 @@ const {
     MessageFlagsBitField,
 } = require('discord.js');
 const { getVetoByUser, updateVeto } = require('../database/vetos');
-const { revokeVeto, checkRole } = require('../buttons/veto');
+const { revokeVeto, checkRole } = require('../utils/vetoComun');
 const { logAction } = require('../utils/actionLog');
 
 function errorContainer(text) {
@@ -20,15 +20,15 @@ module.exports = [
     {
         customId: 'modal_quitar_veto_',
         execute: async (interaction) => {
-            await interaction.deferReply({ ephemeral: true });
+            await interaction.deferReply({ flags: MessageFlagsBitField.Flags.Ephemeral });
 
             const parts = interaction.customId.replace('modal_quitar_veto_', '').split('_');
             const targetUserId = parts[0];
             const channelId = parts[1] || '';
             const messageId = parts.slice(2).join('_') || '';
 
-            const member = await interaction.guild.members.fetch(interaction.user.id);
-            if (!(await checkRole(member))) {
+            const member = (await interaction.guild.members.fetch(interaction.user.id).catch(() => null)) || { nickname: null };
+            if (!(await checkRole(interaction))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'quitar el veto', motivo: 'no tienes permiso' });
                 return interaction.editReply({ components: [errorContainer('No tienes permiso para realizar esta acción.')], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
             }
@@ -125,6 +125,10 @@ async function editarMensajeOriginal(interaction, channelId, messageId, veto, es
                 (sinCodigo ? `\n> -# Retirado sin código (veto anterior).` : '')
             );
 
-        await message.edit({ embeds: [embed], components: [] });
+        await message.edit({
+            embeds: [embed],
+            components: [],
+            allowedMentions: { parse: [] },
+        });
     } catch {}
 }

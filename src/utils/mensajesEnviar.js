@@ -15,6 +15,7 @@ const {
     MessageFlagsBitField,
 } = require('discord.js');
 const { CANAL_LOGS_TEST } = require('./logsEnviar');
+const { registrarTestMsg } = require('../database/testmsgs');
 
 const CATALOGO = path.join(__dirname, 'mensajes.json');
 
@@ -143,7 +144,8 @@ async function enviarMensajesTest(client, { canalId, filtro, pausa = 900 } = {})
     for (let i = 0; i < lista.length; i++) {
         const m = lista[i];
         try {
-            await canal.send(construirMensaje(m, i));
+            const enviado = await canal.send(construirMensaje(m, i));
+            if (enviado && enviado.id) registrarTestMsg(enviado.id, destino, 'mensaje');
             resultado.enviados++;
         } catch (e) {
             resultado.fallidos.push({ id: m.id, error: e.message });

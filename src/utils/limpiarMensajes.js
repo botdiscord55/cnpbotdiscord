@@ -43,10 +43,12 @@ async function borrarEn(client, channelId, messageId) {
 }
 
 function canalesConocidos() {
+    const { CANAL_LOGS_TEST_DEFECTO } = require('./logsEnviar');
     return [
         process.env.canalregistro_plantillaenviar,
         process.env.canalregistros_vetos,
         process.env.canallogs,
+        process.env.canal_logs_test || CANAL_LOGS_TEST_DEFECTO,
     ].filter(Boolean);
 }
 

@@ -23,7 +23,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta plantilla ya no existe.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (plantilla.userId !== interaction.user.id && !(await esInstructor(interaction))) {
@@ -33,7 +33,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Solo el solicitante o un instructor pueden retirar esta plantilla.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             const confirmacionNormalizada = (confirmacion || '')
@@ -49,7 +49,7 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Debes escribir **CONFIRMAR** para retirar la plantilla.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             updatePlantilla(plantillaId, {
@@ -65,14 +65,18 @@ module.exports = [
                 resueltaTag: interaction.user.tag,
             });
 
-            await interaction.message.delete();
+            await interaction.message.delete().catch(() => {});
 
             const confirmContainer = new ContainerBuilder()
                 .setAccentColor(0xfee75c)
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> Has retirado la plantilla de <@${plantilla.userId}> correctamente.`)
                 );
-            await interaction.reply({ components: [confirmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+            await interaction.reply({
+                components: [confirmContainer],
+                flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                allowedMentions: { parse: [] },
+            });
         },
     },
 ];

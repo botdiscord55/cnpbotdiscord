@@ -12,20 +12,15 @@ const { getOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
 const { esInstructor } = require('../utils/plantillasCard');
 const { guildDeOposicion } = require('../utils/servidores');
+const { formatearFechaHoraMadrid } = require('../utils/tiempoMadrid');
 
-function tickEmoji(key) {
-    const raw = process.env[key];
+function tickEmoji(raw) {
     if (!raw) return '\u26AA';
     return raw.startsWith('<') ? raw : `<:${raw}>`;
 }
 
 function fmtFecha(valor) {
-    const d = new Date(valor);
-    if (Number.isNaN(d.getTime())) return String(valor || '—');
-    return d.toLocaleString('es-ES', {
-        day: '2-digit', month: '2-digit', year: 'numeric',
-        hour: '2-digit', minute: '2-digit', hour12: false,
-    });
+    return formatearFechaHoraMadrid(valor);
 }
 
 module.exports = {
@@ -49,7 +44,7 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se encontró ninguna oposición con el código \`${code}\`.`)
                 );
-            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
         }
 
         if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
@@ -59,7 +54,7 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Este código no te pertenece.`)
                 );
-            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
         }
 
         const ESTADO_LABELS = {
@@ -78,7 +73,7 @@ module.exports = {
             cancelada: process.env.emoji_redtick,
         };
 
-        const estadoEmoji = tickEmoji(ESTADO_EMOJI[estado] || 'emoji_greytick');
+        const estadoEmoji = tickEmoji(ESTADO_EMOJI[estado] || process.env.emoji_greytick);
 
         const embed = new EmbedBuilder()
             .setColor(0xfee75c)
@@ -124,6 +119,6 @@ module.exports = {
             embed.setFooter({ text: `Cancelada el ${fmtFecha(oposicion.fechaFin)}` });
         }
 
-        await interaction.reply({ embeds: [embed], components: rows, ephemeral: true });
+        await interaction.reply({ embeds: [embed], components: rows, flags: MessageFlagsBitField.Flags.Ephemeral, allowedMentions: { parse: [] } });
     },
 };

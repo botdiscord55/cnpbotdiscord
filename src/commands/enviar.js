@@ -10,11 +10,12 @@ const {
     ButtonStyle,
     MessageFlagsBitField,
 } = require('discord.js');
-const { savePlantilla, hasPlantillaPendiente } = require('../database/plantillas');
+const { savePlantilla, deletePlantilla, hasPlantillaPendiente } = require('../database/plantillas');
 const { evaluarPlantilla } = require('../utils/evaluator');
-const { createVeto } = require('../database/vetos');
+const { createVeto, deleteVeto } = require('../database/vetos');
 const { logAction } = require('../utils/actionLog');
-const { envGuild, tieneRol } = require('../utils/servidores');
+const { envGuild, tieneRol, rolesDe } = require('../utils/servidores');
+const { colorDe } = require('../utils/vetoGravedad');
 
 const EMOJI_MAP = {
     bien: `<:${process.env.emoji_greentick}>`,
@@ -32,29 +33,36 @@ module.exports = {
                 .addStringOption(opt =>
                     opt.setName('nombre_completo')
                         .setDescription('Nombre y apellidos de tu personaje')
+                        .setMaxLength(80)
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('numero_dni')
                         .setDescription('DNI de tu personaje')
+                        .setMaxLength(20)
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('edad_ooc')
                         .setDescription('Tu edad real (OOC)')
+                        .setMaxLength(3)
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('pg')
+                        .setMaxLength(200)
                         .setDescription('Escribe PG y qué significa')
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('mg')
+                        .setMaxLength(200)
                         .setDescription('Escribe MG y qué significa')
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('bd')
+                        .setMaxLength(200)
                         .setDescription('Escribe BD y qué significa')
                         .setRequired(true))
                 .addStringOption(opt =>
                     opt.setName('vdm')
+                        .setMaxLength(200)
                         .setDescription('Escribe VDM y qué significa')
                         .setRequired(true))
                 .addStringOption(opt =>
@@ -83,7 +91,7 @@ module.exports = {
                         .setRequired(true))),
 
     async execute(interaction) {
-        await interaction.deferReply({ ephemeral: true });
+        await interaction.deferReply({ flags: MessageFlagsBitField.Flags.Ephemeral });
 
         const canalPermitido = envGuild(interaction, 'canalenviar_plantillaenviar');
         if (interaction.channelId !== canalPermitido) {
@@ -96,7 +104,16 @@ module.exports = {
             return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
         }
 
-        const member = await interaction.guild.members.fetch(interaction.user.id);
+        const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+        if (!member) {
+            logAction(interaction, { tipo: 'comando', estado: 'error', nombre: '/enviar plantilla', motivo: 'no se pudo obtener el miembro' });
+            const errorContainer = new ContainerBuilder()
+                .setAccentColor(0xed4245)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo comprobar tu membresía en el servidor. Inténtalo de nuevo.`)
+                );
+            return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+        }
         if (tieneRol(interaction, member, 'rolplantilla_aceptada')) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/enviar plantilla', motivo: 'ya tienes el rol de plantilla aceptada' });
             const errorContainer = new ContainerBuilder()
@@ -162,7 +179,20 @@ module.exports = {
 
         const evaluacion = await evaluarPlantilla({ pg, mg, bd, vdm });
 
-        const canalRegistro = await interaction.client.channels.fetch(envGuild(interaction, 'canalregistro_plantillaenviar'));
+        let canalRegistro = null;
+        try {
+            const canalId = envGuild(interaction, 'canalregistro_plantillaenviar');
+            if (canalId) canalRegistro = await interaction.client.channels.fetch(canalId);
+        } catch {}
+        if (!canalRegistro) {
+            logAction(interaction, { tipo: 'comando', estado: 'error', nombre: '/enviar plantilla', motivo: 'canal de registro no disponible' });
+            const errorContainer = new ContainerBuilder()
+                .setAccentColor(0xed4245)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo acceder al canal de registro de plantillas. Inténtalo más tarde.`)
+                );
+            return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+        }
 
         const plantillaId = `${interaction.user.id}_${Date.now()}`;
 
@@ -186,29 +216,42 @@ module.exports = {
                 motivo: 'Menor de 14 años - pendiente de veto',
             });
 
-            const memberVeto = await interaction.guild.members.fetch(interaction.user.id);
+            const memberVeto = member || await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+            if (!memberVeto) {
+                deletePlantilla(plantillaId);
+                const failContainer = new ContainerBuilder()
+                    .setAccentColor(0xed4245)
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo aplicar el veto. Inténtalo de nuevo más tarde.`)
+                    );
+                return interaction.editReply({ components: [failContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            }
             const nicknameVeto = memberVeto.nickname || interaction.user.username;
 
             const vetoId = createVeto({
                 userId: interaction.user.id,
                 motivo: 'edad ooc insuficiente',
+                gravedad: 'rojo',
                 duracion: null,
                 creadoPor: interaction.user.id,
                 creadoPorTag: interaction.user.tag,
                 creadoPorNickname: nicknameVeto,
+                guildId: interaction.guildId,
             });
 
-            const vetoRoleId = envGuild(interaction, 'vetoedadooc_insuficiente');
-            if (vetoRoleId) {
+            const rolesVeto = rolesDe(interaction, 'vetoedadooc_insuficiente');
+            const rolesVetoPuestos = [];
+            for (const vetoRoleId of rolesVeto) {
                 try {
                     if (!memberVeto.roles.cache.has(vetoRoleId)) {
                         await memberVeto.roles.add(vetoRoleId);
+                        rolesVetoPuestos.push(vetoRoleId);
                     }
                 } catch {}
             }
 
             const embed = new EmbedBuilder()
-                .setColor(0xed4245)
+                .setColor(colorDe(null, 'edad ooc insuficiente'))
                 .setTitle('SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA')
                 .setDescription(
                     '<:' + process.env.emoji_ciudadano + '> **Info. OOC de** <@' + interaction.user.id + '> (ID: `' + interaction.user.id + '`)'
@@ -238,7 +281,7 @@ module.exports = {
                     },
                     {
                         name: '​',
-                        value: `*<:${process.env.emoji_redtick}> Solicitud Denegada automáticamente - Menor de 14 años. Se le ha establecido el veto académico por **edad ooc insuficiente** (ID: \`${vetoId}\`), revisen la situación.*`,
+                        value: `*<:${process.env.emoji_redtick}> Solicitud Denegada automáticamente - Menor de 14 años. Se le ha establecido el veto académico por **edad ooc insuficiente** (ID: \`${vetoId}\`, Prioridad: Alta), revisen la situación.*`,
                     }
                 )
                 .setFooter({ text: `ID de la solicitud: ${plantillaId}` });
@@ -246,42 +289,47 @@ module.exports = {
             const row = new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId(`autorizar_${vetoId}`)
-                    .setLabel('Autorizar veto')
+                    .setLabel('Autorizar')
                     .setStyle(ButtonStyle.Danger)
                     .setEmoji(process.env.emoji_redtick),
                 new ButtonBuilder()
                     .setCustomId(`rechazar_plantilla_${vetoId}`)
-                    .setLabel('Denegar veto')
+                    .setLabel('Denegar')
                     .setStyle(ButtonStyle.Success)
                     .setEmoji(process.env.emoji_greentick),
             );
 
-            await canalRegistro.send({ content: `<@&${envGuild(interaction, 'rolsuperioresacademia')}>`, embeds: [embed], components: [row] });
+            const rolSuperiores = envGuild(interaction, 'rolsuperioresacademia');
+            try {
+                await canalRegistro.send({
+                    content: rolSuperiores ? `<@&${rolSuperiores}>` : '',
+                    embeds: [embed],
+                    components: [row],
+                    allowedMentions: { parse: [], roles: rolSuperiores ? [rolSuperiores] : [] },
+                });
+            } catch (e) {
+                console.error('[enviar] No se pudo publicar el registro de la plantilla:', e.message || e);
+                deletePlantilla(plantillaId);
+                deleteVeto(vetoId);
+                for (const roleId of rolesVetoPuestos) {
+                    try { await memberVeto.roles.remove(roleId); } catch {}
+                }
+                logAction(interaction, { tipo: 'comando', estado: 'error', nombre: '/enviar plantilla', motivo: 'no se pudo publicar la solicitud' });
+                const failContainer = new ContainerBuilder()
+                    .setAccentColor(0xed4245)
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo registrar tu solicitud. No se han aplicado cambios; inténtalo de nuevo más tarde.`)
+                    );
+                return interaction.editReply({ components: [failContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            }
 
             const ephemeralContainer = new ContainerBuilder()
-                .setAccentColor(0xed4245)
+                .setAccentColor(colorDe(null, 'edad ooc insuficiente'))
                 .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Tiene menos de 14 años. Se le ha rechazado la plantilla y ha recibido un veto por **edad ooc insuficiente**. Esto será revisado por superiores y se podrá revocar si se trata de un error.`)
+                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Tiene menos de 14 años. Se le ha rechazado la plantilla y ha recibido un veto por **edad ooc insuficiente** (Prioridad: Alta). Esto será revisado por superiores y se podrá revocar si se trata de un error.`)
                 );
             return interaction.editReply({ components: [ephemeralContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
         }
-
-            savePlantilla(plantillaId, {
-                userId: interaction.user.id,
-                userTag: interaction.user.tag,
-                userName: interaction.user.username,
-                nombre,
-                dni,
-                edad,
-                pg,
-                mg,
-                bd,
-                vdm,
-                licConducir,
-                licArmas,
-                multas,
-                evaluacion,
-            });
 
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -341,7 +389,39 @@ module.exports = {
                 )
             );
 
-        await canalRegistro.send({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+        try {
+            await canalRegistro.send({
+                components: [container],
+                flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                allowedMentions: { parse: [] },
+            });
+        } catch (e) {
+            console.error('[enviar] No se pudo publicar la plantilla:', e.message || e);
+            logAction(interaction, { tipo: 'comando', estado: 'error', nombre: '/enviar plantilla', motivo: 'no se pudo publicar la solicitud' });
+            const failContainer = new ContainerBuilder()
+                .setAccentColor(0xed4245)
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo registrar tu solicitud. No se han guardado cambios; inténtalo de nuevo más tarde.`)
+                );
+            return interaction.editReply({ components: [failContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+        }
+
+        savePlantilla(plantillaId, {
+            userId: interaction.user.id,
+            userTag: interaction.user.tag,
+            userName: interaction.user.username,
+            nombre,
+            dni,
+            edad,
+            pg,
+            mg,
+            bd,
+            vdm,
+            licConducir,
+            licArmas,
+            multas,
+            evaluacion,
+        });
 
         const intentoMsg = tieneRol(interaction, member, 'rolplantilla_denegada1')
             ? 'En caso de ser rechazada, no podrás volver a enviar.'
@@ -352,6 +432,10 @@ module.exports = {
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Felicidades, has enviado tu plantilla de acceso al **Cuerpo Nacional de Policía**. *${intentoMsg}*.`)
             );
-        await interaction.editReply({ components: [confirmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+        await interaction.editReply({
+            components: [confirmContainer],
+            flags: MessageFlagsBitField.Flags.IsComponentsV2,
+            allowedMentions: { parse: [] },
+        });
     },
 };

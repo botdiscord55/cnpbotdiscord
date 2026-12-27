@@ -1,8 +1,9 @@
-// Fecha y hora con el formato que se usa en el footer: 12/12/2026 a las 02:34:17
+const { fechaHoraSegundosMadrid } = require('./tiempoMadrid');
+
+// Fecha y hora con el formato que se usa en el footer: 12/12/2026 a las 02:34:17 (Europe/Madrid)
 function fechaHora(fecha = new Date()) {
-    const dos = (n) => String(n).padStart(2, '0');
-    return `${dos(fecha.getDate())}/${dos(fecha.getMonth() + 1)}/${fecha.getFullYear()} ` +
-        `a las ${dos(fecha.getHours())}:${dos(fecha.getMinutes())}:${dos(fecha.getSeconds())}`;
+    const { fecha: f, hora: h } = fechaHoraSegundosMadrid(fecha);
+    return `${f} a las ${h}`;
 }
 
 const ALFANUMERICOS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';

@@ -17,64 +17,123 @@ const { publicarConvocatoria } = require('./utils/crearOposicion');
 const { cerrarVencidas, cerrarOposicionManual } = require('./utils/oposicionesSweep');
 const { hacerRespaldo, restaurarRespaldo } = require('./utils/respaldoGitHub');
 const { comprobarVersion } = require('./utils/autoUpdate');
-const { createOposicion, getOposicion } = require('./database/oposiciones');
-const { getPlantilla, getPlantillasByUser, getPlantillasProcesadasPor, deletePlantilla } = require('./database/plantillas');
-const { getReclamacionesByInstructor, deleteReclamacion } = require('./database/reclamaciones');
+const { createOposicion, getOposicion, loadDB: loadOposiciones } = require('./database/oposiciones');
+const { getPlantilla, getPlantillasByUser, getPlantillasProcesadasPor, deletePlantilla, getAllPlantillas } = require('./database/plantillas');
+const { getReclamacionesByInstructor, deleteReclamacion, getAllReclamaciones } = require('./database/reclamaciones');
 const { getMiembro, setMiembro, deleteMiembro } = require('./database/miembros');
 const { getVetoByUser, getTodosVetos } = require('./database/vetos');
 const { evaluarRama, rolesRestaurables, restaurarMiembro, enviarTarjetaEvasion } = require('./utils/evasion');
 const { barredVetos } = require('./utils/vetoSweep');
 const { enviarLogsTest, CANAL_LOGS_TEST } = require('./utils/logsEnviar');
 const { enviarMensajesTest } = require('./utils/mensajesEnviar');
+const { fechaHoraMadrid } = require('./utils/tiempoMadrid');
 
-function initConsole(client) {
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+const AYUDA = [
+    ['PLANTILLAS', [
+        ['plantillatest [id_usuario]', 'crea una plantilla de prueba en el canal de registro'],
+        ['plantillas [id_usuario]', 'resumen de plantillas de un usuario (+ gestiones)'],
+        ['reclamaciones [id_usuario]', 'reclamaciones de un instructor'],
+        ['plantillaeliminar <id_plantilla>', 'borra una plantilla por su ID'],
+        ['recuperarplantillas', 'recupera plantillas antiguas sin duplicar'],
+    ]],
+    ['LIMPIEZA', [
+        ['limpiartest', 'borra todo lo de prueba (mensajes, plantillas, vetos)'],
+        ['limpiarregistro <id_usuario>', 'borra todos los registros de un usuario'],
+        ['limpiarmensajes <id_canal> <n>', 'borra los n últimos mensajes de un canal (1-500)'],
+        ['limpiarmensaje <enlace|id>', 'borra un mensaje por enlace o ID'],
+    ]],
+    ['OPOSICIONES', [
+        ['crearoposicion <código> <fecha> <hora>', 'crea y publica convocatoria'],
+        ['crearoposicionquiet <código> [fecha] [hora]', 'crea sin publicar nada (sin pings)'],
+        ['cerraroposicion <código>', 'cierra esa oposición ahora mismo'],
+        ['cerraroposiciones', 'cierra todas las vencidas (las que ya toca cerrar)'],
+    ]],
+    ['MENSAJES', [
+        ['enviardm <id_usuario> <mensaje>', 'envía un MD a un usuario'],
+    ]],
+    ['RESPALDO', [
+        ['respaldo', 'sube la BD al repo privado de GitHub ahora mismo'],
+        ['restaurar', 'restaura la BD desde el último respaldo de GitHub'],
+        ['version', 'comprueba ahora mismo si hay versión nueva del bot'],
+    ]],
+    ['TEST', [
+        ['vetotest [id_usuario] [días]', 'veto de prueba en el canal de vetos'],
+        ['testtramiteck <id_usuario>', 'envía tarjeta CK al canal de registro sin tocar nada'],
+        ['logsenviar [id_canal]', 'envía un log de ejemplo de cada tipo (alias: logstest)'],
+        ['mensajesenviar [id_canal] [filtro]', 'envía todos los mensajes y embeds del bot al canal de test'],
+    ]],
+    ['EVASIÓN', [
+        ['evasiontest [id_usuario]', 'tarjeta 🧪 de evasión en #vetos (sin pings) + dry-run del árbol'],
+        ['evasionsnapshot <id_usuario> [borrar]', 'guarda o borra el snapshot de roles y apodo'],
+        ['evasionrestore <id_usuario>', 'restaura roles y apodo desde el snapshot (sin avisos)'],
+        ['vetos', 'lista los vetos con su tiempo restante'],
+        ['vetosweep', 'retira ahora los vetos ya caducados'],
+    ]],
+    ['CONSOLA', [
+        ['estado', 'muestra el estado del bot y de la base de datos (alias: info)'],
+        ['limpiar', 'limpia la pantalla (alias: clear, cls)'],
+        ['ayuda', 'muestra esta ayuda (alias: help, comandos)'],
+    ]],
+];
 
+const COMANDOS_CONSOLA = [...new Set([
+    ...AYUDA.flatMap(([, items]) => items.map(([cmd]) => cmd.split(' ')[0])),
+    'plantillaenviar', 'ncp', 'logstest', 'clear', 'cls', 'help', 'comandos', 'info',
+])].sort();
+
+function completarLinea(line) {
+    const texto = String(line || '');
+    const partes = texto.trimStart().split(/\s+/);
+    if (partes.length <= 1) {
+        const prefijo = (partes[0] || '').toLowerCase();
+        const hits = COMANDOS_CONSOLA.filter(c => c.startsWith(prefijo));
+        return [hits.length ? hits : COMANDOS_CONSOLA, prefijo];
+    }
+    return [[], texto];
+}
+
+function mostrarAyuda() {
     console.log('');
-    console.log('[Consola] ─── PLANTILLAS ─────────────────────────────────────');
-    console.log('[Consola]   plantillatest [id_usuario]          -> crea una plantilla de prueba en el canal de registro');
-    console.log('[Consola]   plantillas [id_usuario]             -> resumen de plantillas de un usuario (+ su registro de gestiones)');
-    console.log('[Consola]   reclamaciones [id_usuario]           -> reclamaciones de un instructor');
-    console.log('[Consola]   plantillaeliminar <id_plantilla>    -> borra una plantilla por su ID');
-    console.log('[Consola]   recuperarplantillas                  -> recupera plantillas antiguas sin duplicar');
-    console.log('');
-    console.log('[Consola] ─── LIMPIEZA ───────────────────────────────────────');
-    console.log('[Consola]   limpiartest                          -> borra todo lo de prueba (mensajes, plantillas, vetos)');
-    console.log('[Consola]   limpiarregistro <id_usuario>         -> borra todos los registros de un usuario');
-    console.log('[Consola]   limpiarmensajes <id_canal> <n>       -> borra los n últimos mensajes de un canal (1-500)');
-    console.log('[Consola]   limpiarmensaje <enlace|id>           -> borra un mensaje por enlace o ID');
-    console.log('');
-    console.log('[Consola] ─── OPOSICIONES ────────────────────────────────────');
-    console.log('[Consola]   crearoposicion <código> <fecha> <hora>      -> crea y publica convocatoria');
-    console.log('[Consola]   crearoposicionquiet <código> [fecha] [hora] -> crea sin publicar nada (sin pings)');
-    console.log('[Consola]   cerraroposicion <código>                   -> cierra esa oposición ahora mismo');
-    console.log('[Consola]   cerraroposiciones                          -> cierra todas las vencidas (las que ya toca cerrar)');
-    console.log('');
-    console.log('[Consola] ─── MENSAJES ─────────────────────────────────────');
-    console.log('[Consola]   enviardm <id_usuario> <mensaje>     -> envía un MD a un usuario');
-    console.log('');
-    console.log('[Consola] ─── RESPALDO ─────────────────────────────────────');
-    console.log('[Consola]   respaldo                          -> sube la BD al repo privado de GitHub ahora mismo');
-    console.log('[Consola]   restaurar                         -> restaura la BD desde el último respaldo de GitHub');
-    console.log('[Consola]   version                           -> comprueba ahora mismo si hay versión nueva del bot');
-    console.log('');
-    console.log('[Consola] ─── TEST ──────────────────────────────────────────');
-    console.log('[Consola]   vetotest [id_usuario] [días]          -> veto de prueba en el canal de vetos');
-    console.log('[Consola]   testtramiteck <id_usuario>            -> envía tarjeta CK al canal de registro sin tocar nada');
-    console.log('[Consola]   logsenviar [id_canal]                 -> envía un log de ejemplo de cada tipo (por defecto al canal de logs)');
-    console.log('[Consola]   mensajesenviar [id_canal] [filtro]    -> envía todos los mensajes y embeds del bot al canal de test');
-    console.log('');
-    console.log('[Consola] ─── EVASIÓN ─────────────────────────────────────');
-    console.log('[Consola]   evasiontest [id_usuario]              -> tarjeta 🧪 de evasión en #vetos (sin pings) + dry-run del árbol');
-    console.log('[Consola]   evasionsnapshot <id_usuario> [borrar] -> guarda o borra el snapshot de roles y apodo');
-    console.log('[Consola]   evasionrestore <id_usuario>           -> restaura roles y apodo desde el snapshot (sin avisos)');
-    console.log('[Consola]   vetos                                 -> lista los vetos con su tiempo restante');
-    console.log('[Consola]   vetosweep                             -> retira ahora los vetos ya caducados');
-    console.log('');
+    for (const [categoria, items] of AYUDA) {
+        console.log(`[Consola] ${`─── ${categoria} `.padEnd(58, '─')}`);
+        for (const [cmd, desc] of items) {
+            console.log(`[Consola]   ${cmd.padEnd(42)} -> ${desc}`);
+        }
+        console.log('');
+    }
     console.log('[Consola] Escribe "ayuda" para volver a ver esto.');
     console.log('');
+}
 
-    rl.on('line', async (line) => {
+function initConsole(client) {
+    const interactivo = Boolean(process.stdin.isTTY && process.stdout.isTTY);
+    const rl = readline.createInterface({
+        input: process.stdin,
+        output: process.stdout,
+        terminal: interactivo,
+        historySize: 200,
+        completer: completarLinea,
+    });
+    mostrarAyuda();
+
+    let cerrada = false;
+    let cola = Promise.resolve();
+    const mostrarPrompt = () => {
+        if (!interactivo || cerrada) return;
+        rl.setPrompt('[Consola] > ');
+        rl.prompt();
+    };
+    rl.on('close', () => { cerrada = true; });
+    rl.on('line', (line) => {
+        cola = cola
+            .then(() => procesarLinea(client, line))
+            .catch(e => console.error('[Consola] Error:', e && e.message ? e.message : e));
+        cola.then(mostrarPrompt);
+    });
+    mostrarPrompt();
+}
+
+async function procesarLinea(client, line) {
         const parts = line.trim().split(/ +/).filter(Boolean);
         if (!parts.length) return;
 
@@ -199,6 +258,7 @@ function initConsole(client) {
                         hora,
                         aceptadoPor: `<@${duenio}>`,
                         aceptadoPorTag: `Consola (<@${duenio}>)`,
+                        guildId: process.env.GUILD_ID || (client.guilds.cache.first() && client.guilds.cache.first().id) || null,
                     });
                     if (r.ok) {
                         console.log(`[Consola] OK: convocatoria ${codigo} creada y publicada (${fecha} ${hora}).`);
@@ -218,6 +278,7 @@ function initConsole(client) {
                     const duenio = process.env.duenio_delbot;
                     createOposicion({
                         code: codigo,
+                        guildId: process.env.GUILD_ID || (client.guilds.cache.first() && client.guilds.cache.first().id) || null,
                         userId: duenio,
                         userTag: `<@${duenio}>`,
                         fecha,
@@ -281,14 +342,15 @@ function initConsole(client) {
                 const dias = diasRaw ? parseInt(diasRaw, 10) : 1;
                 const vetoId = await crearVetoTest(client, userId, dias);
                 console.log(`[Consola] OK: veto de prueba ${vetoId} enviado (usuario ${userId}, ${dias} día(s)).`);
-            } else if (command === 'logsenviar') {
+            } else if (command === 'logsenviar' || command === 'logstest') {
                 const canalId = arg || CANAL_LOGS_TEST;
                 if (!/^\d{15,21}$/.test(canalId)) {
-                    console.log('[Consola] Uso: logsenviar [id_canal]');
+                    console.log('[Consola] Uso: logsenviar [id_canal] (alias: logstest)');
                 } else {
                     try {
-                        const total = await enviarLogsTest(client, canalId);
-                        console.log(`[Consola] OK: ${total} log(s) de prueba enviados al canal ${canalId}.`);
+                        const r = await enviarLogsTest(client, canalId);
+                        console.log(`[Consola] OK: ${r.enviados}/${r.total} log(s) de prueba enviados al canal ${canalId}.`);
+                        for (const f of r.fallidos) console.log(`  - falló: ${f}`);
                     } catch (e) {
                         console.log(`[Consola] Error: ${e.message}`);
                     }
@@ -474,56 +536,35 @@ function initConsole(client) {
                     }
                 }
 
+            } else if (command === 'estado' || command === 'info') {
+                const guild = client.guilds.cache.first();
+                const ping = client.ws.ping;
+                let plantillas = 0, reclamaciones = 0, vetos = 0, oposiciones = 0;
+                try { plantillas = getAllPlantillas().length; } catch {}
+                try { reclamaciones = getAllReclamaciones().length; } catch {}
+                try { vetos = getTodosVetos().length; } catch {}
+                try { oposiciones = Object.keys(loadOposiciones() || {}).length; } catch {}
+                console.log('[Consola] Estado del bot:');
+                console.log(`  - Usuario: ${client.user ? client.user.tag : '?'} | ping: ${ping} ms`);
+                console.log(`  - Servidor: ${guild ? `${guild.name} (${guild.id})` : 'sin servidor'}`);
+                console.log(`  - BD: ${plantillas} plantilla(s) · ${reclamaciones} reclamación(es) · ${vetos} veto(s) · ${oposiciones} oposición(es)`);
+                const { fecha, hora } = fechaHoraMadrid();
+                console.log(`  - Hora Madrid: ${fecha} ${hora}`);
+
             // ─── AYUDA ───
             } else if (command === 'ayuda' || command === 'help' || command === 'comandos') {
-                console.log('');
-                console.log('[Consola] ─── PLANTILLAS ─────────────────────────────────────');
-                console.log('[Consola]   plantillatest [id_usuario]');
-                console.log('[Consola]   plantillas [id_usuario]');
-                console.log('[Consola]   reclamaciones [id_usuario]');
-                console.log('[Consola]   plantillaeliminar <id_plantilla>');
-                console.log('[Consola]   recuperarplantillas');
-                console.log('');
-                console.log('[Consola] ─── LIMPIEZA ───────────────────────────────────────');
-                console.log('[Consola]   limpiartest');
-                console.log('[Consola]   limpiarregistro <id_usuario>');
-                console.log('[Consola]   limpiarmensajes <id_canal> <cantidad>');
-                console.log('[Consola]   limpiarmensaje <enlace | id_canal id_mensaje | id_mensaje>');
-                console.log('');
-                console.log('[Consola] ─── OPOSICIONES ────────────────────────────────────');
-                console.log('[Consola]   crearoposicion <código> <fecha> <hora>');
-                console.log('[Consola]   crearoposicionquiet <código> [fecha] [hora]');
-                console.log('[Consola]   cerraroposicion <código>');
-                console.log('[Consola]   cerraroposiciones');
-                console.log('');
-                console.log('[Consola] ─── MENSAJES ─────────────────────────────────────');
-                console.log('[Consola]   enviardm <id_usuario> <mensaje>');
-                console.log('');
-                console.log('[Consola] ─── RESPALDO ─────────────────────────────────────');
-                console.log('[Consola]   respaldo');
-                console.log('[Consola]   restaurar');
-                console.log('[Consola]   version');
-                console.log('');
-                console.log('[Consola] ─── TEST ──────────────────────────────────────────');
-                console.log('[Consola]   vetotest [id_usuario] [días]');
-                console.log('[Consola]   testtramiteck <id_usuario>');
-                console.log('[Consola]   logsenviar [id_canal]');
-                console.log('[Consola]   mensajesenviar [id_canal] [filtro]');
-                console.log('');
-                console.log('[Consola] ─── EVASIÓN ─────────────────────────────────────');
-                console.log('[Consola]   evasiontest [id_usuario]');
-                console.log('[Consola]   evasionsnapshot <id_usuario> [borrar]');
-                console.log('[Consola]   evasionrestore <id_usuario>');
-                console.log('[Consola]   vetos');
-                console.log('[Consola]   vetosweep');
-                console.log('');
+                mostrarAyuda();
+            } else if (command === 'limpiar' || command === 'clear' || command === 'cls') {
+                try { console.clear(); } catch {}
+                if (process.stdout.isTTY) console.log('\x1b[2J\x1b[3J\x1b[H');
             } else {
-                console.log(`[Consola] Comando desconocido: "${command}". Escribe "ayuda".`);
+                const sugerencias = COMANDOS_CONSOLA.filter(c => c.startsWith(command.slice(0, 3)));
+                const extra = sugerencias.length ? ` ¿Quisiste decir: ${sugerencias.slice(0, 5).join(', ')}?` : '';
+                console.log(`[Consola] Comando desconocido: "${command}".${extra} Escribe "ayuda".`);
             }
         } catch (e) {
             console.error('[Consola] Error:', e.message);
         }
-    });
 }
 
 module.exports = { initConsole };

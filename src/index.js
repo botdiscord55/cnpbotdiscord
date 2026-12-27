@@ -115,10 +115,10 @@ async function loginConReintentos() {
             }
             if (intento === 1) {
                 try {
-                    const { relayBase } = require('./proxy');
+                    const { relayBase, relayKey } = require('./proxy');
                     let resp;
                     if (relayBase) {
-                        const r = await fetch(`${relayBase}/api/v10/gateway`, { headers: { 'X-Relay-Key': require('./proxy').relayKey || 'enp-cnp-7d4f1a' } });
+                        const r = await fetch(`${relayBase}/api/v10/gateway`, { headers: { 'X-Relay-Key': relayKey } });
                         resp = r;
                     } else {
                         resp = await fetch('https://discord.com/api/v10/gateway');

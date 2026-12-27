@@ -8,14 +8,7 @@ const {
 const { getOposicion, deleteOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
 const { envGuild, guildDeOposicion } = require('../utils/servidores');
-
-async function esSuperior(interaction) {
-    if (interaction.user.id === process.env.userid_noafc || interaction.user.id === process.env.duenio_delbot) return true;
-    const roleId = envGuild(interaction, 'rolsuperioresacademia');
-    if (!roleId) return true;
-    const member = interaction.member || await interaction.guild.members.fetch(interaction.user.id);
-    return !!(member && member.roles.cache.has(roleId));
-}
+const { esSuperior } = require('../utils/permisos');
 
 const ESTADO_LABELS = {
     pendiente: 'Pendiente',
@@ -44,7 +37,7 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para eliminar oposiciones.`)
                 );
-            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
         }
 
         const oposicion = getOposicion(code);
@@ -55,7 +48,7 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se encontró ninguna oposición con el código \`${code}\`.`)
                 );
-            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
         }
 
         if (oposicion.estado === 'en_curso') {
@@ -65,7 +58,7 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> La oposición \`${code}\` está en curso. Finalízala o cancélala antes de eliminarla.`)
                 );
-            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
         }
 
         if (oposicion.msgUnirseId) {
@@ -91,6 +84,10 @@ module.exports = {
                 `> <:${process.env.emoji_greentick}> La convocatoria con código \`${code}\` y fecha \`${oposicion.fecha} - ${oposicion.hora}\` ha sido eliminada con éxito.`
             );
 
-        await interaction.reply({ embeds: [embed], ephemeral: true });
+        await interaction.reply({
+            embeds: [embed],
+            flags: MessageFlagsBitField.Flags.Ephemeral,
+            allowedMentions: { parse: [] },
+        });
     },
 };

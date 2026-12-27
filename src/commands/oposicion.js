@@ -1,4 +1,4 @@
-const { SlashCommandBuilder } = require('discord.js');
+const { SlashCommandBuilder, MessageFlagsBitField } = require('discord.js');
 
 const partes = [
     require('./solicitar'),
@@ -24,7 +24,7 @@ module.exports = {
         const sub = interaction.options.getSubcommand();
         const ejecutar = porSubcomando.get(sub);
         if (!ejecutar) {
-            return interaction.reply({ content: 'Subcomando no reconocido.', ephemeral: true });
+            return interaction.reply({ content: 'Subcomando no reconocido.', flags: MessageFlagsBitField.Flags.Ephemeral });
         }
         return ejecutar(interaction);
     },

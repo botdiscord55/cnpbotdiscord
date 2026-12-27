@@ -14,7 +14,11 @@ function denyContainer(texto) {
 
 async function deny(interaction, key, texto = 'Solo los **Agentes de la CNP** pueden ver estos registros.', motivo = 'no tiene el rol de Agente CNP') {
     logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: resolveActionNombre(interaction, key), motivo });
-    return interaction.reply({ components: [denyContainer(texto)], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+    return interaction.reply({
+        components: [denyContainer(texto)],
+        flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+        allowedMentions: { parse: [] },
+    });
 }
 
 async function denyInstr(interaction, key) {
@@ -32,7 +36,11 @@ function parseNav(customId) {
 
 async function show(interaction, build) {
     const { container } = build();
-    await interaction.update({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+    await interaction.update({
+        components: [container],
+        flags: MessageFlagsBitField.Flags.IsComponentsV2,
+        allowedMentions: { parse: [] },
+    });
     track(interaction.client, interaction.message, () => ({ components: [build().container] }));
     programarBorrado(interaction.message);
 }

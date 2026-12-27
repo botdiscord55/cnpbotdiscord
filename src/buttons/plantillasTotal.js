@@ -1,10 +1,14 @@
 const { esInstructor, exportarVertotalCSV, exportarVertotalJSON } = require('../utils/plantillasCard');
 const { logAction, resolveActionNombre } = require('../utils/actionLog');
 const { programarBorrado } = require('../utils/tempMsg');
+const { MessageFlagsBitField } = require('discord.js');
 
 function deny(interaction, key) {
     logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: resolveActionNombre(interaction, key), motivo: 'no tiene permiso de instructor' });
-    return interaction.reply({ content: `<:${process.env.emoji_redtick}> Solo los **instructores** pueden usar este comando.`, ephemeral: true });
+    return interaction.reply({
+        content: `<:${process.env.emoji_redtick}> Solo los **instructores** pueden usar este comando.`,
+        flags: MessageFlagsBitField.Flags.Ephemeral,
+    });
 }
 
 function fechaArchivo() {
@@ -23,7 +27,7 @@ module.exports = [
             await interaction.reply({
                 content: `\`${nombre}\``,
                 files: [{ attachment: Buffer.from(exportarVertotalCSV(), 'utf8'), name: nombre }],
-                ephemeral: true,
+                flags: MessageFlagsBitField.Flags.Ephemeral,
             });
             programarBorrado(await interaction.fetchReply());
         },
@@ -36,7 +40,7 @@ module.exports = [
             await interaction.reply({
                 content: `\`${nombre}\``,
                 files: [{ attachment: Buffer.from(exportarVertotalJSON(), 'utf8'), name: nombre }],
-                ephemeral: true,
+                flags: MessageFlagsBitField.Flags.Ephemeral,
             });
             programarBorrado(await interaction.fetchReply());
         },

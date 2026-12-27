@@ -12,13 +12,13 @@ const {
 const path = require('path');
 const { createOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
-const { envGuild, varianteDeRol } = require('../utils/servidores');
+const { envGuild, rolesDe, varianteDeRol } = require('../utils/servidores');
+const { esDuenio, tienePermisoRol } = require('../utils/permisos');
+const { fechaHoraMadrid } = require('../utils/tiempoMadrid');
 
-function hasPermission(member, guildId) {
-    if (member.id === process.env.userid_noafc) return true;
-    const rolesPermitidos = (envGuild({ guildId }, 'rolaceptar_oposiciones') || '').split(',').filter(Boolean);
-    if (rolesPermitidos.length === 0) return true;
-    return rolesPermitidos.some(r => member.roles.cache.has(r));
+async function hasPermission(interaction) {
+    if (esDuenio(interaction)) return true;
+    return tienePermisoRol(interaction, 'rolaceptar_oposiciones');
 }
 
 module.exports = [
@@ -27,15 +27,14 @@ module.exports = [
         execute: async (interaction) => {
             await interaction.deferUpdate();
 
-            const member = await interaction.guild.members.fetch(interaction.user.id);
-            if (!hasPermission(member, interaction.guildId)) {
+            if (!(await hasPermission(interaction))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'aceptar la solicitud de oposición', motivo: 'no tienes permiso' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para realizar esta acción.`)
                     );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             const parts = interaction.customId.replace('aceptar_oposicion|', '').split('|');
@@ -44,8 +43,7 @@ module.exports = [
             const hora = parts[2];
 
             const now = new Date();
-            const time = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false });
-            const date = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+            const { fecha: date, hora: time } = fechaHoraMadrid(now);
 
             const code = createOposicion({
                 guildId: interaction.guildId,
@@ -64,10 +62,17 @@ module.exports = [
                     { name: 'Solicitante', value: `<@${userId}>`, inline: true },
                     { name: 'Aceptada', value: `${date} a las ${time}`, inline: true }
                 );
-            await interaction.editReply({ embeds: [acceptedEmbed], components: [] });
+            await interaction.editReply({
+                embeds: [acceptedEmbed],
+                components: [],
+                allowedMentions: { parse: [] },
+            });
 
             try {
-                const canalOposicion = await interaction.client.channels.fetch(envGuild(interaction, 'canaloposicion_pendiente'));
+                const canalId = envGuild(interaction, 'canaloposicion_pendiente');
+                if (!canalId) throw new Error('canal de oposiciones no configurado');
+                const canalOposicion = await interaction.client.channels.fetch(canalId);
+                if (!canalOposicion) throw new Error('canal de oposiciones no encontrado');
 
                 try {
                     let lastId;
@@ -77,6 +82,9 @@ module.exports = [
                         const messages = await canalOposicion.messages.fetch(options);
                         if (messages.size === 0) break;
                         for (const [, msg] of messages) {
+                            // Solo se borran mensajes del propio bot en este canal.
+                            if (msg.author && msg.author.id !== interaction.client.user.id) continue;
+                            if (msg.id === interaction.message?.id) continue;
                             try { await msg.delete(); } catch {}
                         }
                         lastId = messages.last().id;
@@ -88,10 +96,18 @@ module.exports = [
                 const attachment = new AttachmentBuilder(imagePath, { name: 'convocatoria.png' });
 
                 const rolOpositor = varianteDeRol(interaction, 'rolplantilla_aceptada', 0);
-                const mentions = [`<@&${rolOpositor}>`, `<@&${envGuild(interaction, 'rolagente_cnp')}>`];
-                if (envGuild(interaction, 'rolinstructores')) mentions.push(`<@&${envGuild(interaction, 'rolinstructores')}>`);
+                const mencionIds = [];
+                if (rolOpositor) mencionIds.push(rolOpositor);
+                const rolAgente = envGuild(interaction, 'rolagente_cnp');
+                const rolInstructor = envGuild(interaction, 'rolinstructores');
+                if (rolAgente) mencionIds.push(rolAgente);
+                if (rolInstructor) mencionIds.push(rolInstructor);
+                const mentions = mencionIds.map(id => `<@&${id}>`);
 
-                await canalOposicion.send({ content: mentions.join(' ') });
+                await canalOposicion.send({
+                    content: mentions.join(' '),
+                    allowedMentions: { parse: [], roles: mencionIds },
+                });
 
                 const container = new ContainerBuilder()
                     .setAccentColor(0x2b2d31)
@@ -166,6 +182,7 @@ module.exports = [
                     components: [container],
                     files: [attachment],
                     flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                    allowedMentions: { parse: [], roles: mencionIds },
                 });
 
                 try {
@@ -197,7 +214,11 @@ module.exports = [
                                 `-# Usa \`/oposicion estado codigo: ${code}\` para iniciar tu oposición.`
                             )
                         );
-                    await user.send({ components: [dmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                    await user.send({
+                        components: [dmContainer],
+                        flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                        allowedMentions: { parse: [] },
+                    });
                     console.log(`[DM] Enviado a ${user.tag} (${userId})`);
                 } catch (dmError) {
                     console.error(`[DM] Error al enviar a ${userId}:`, dmError.message);
@@ -212,22 +233,20 @@ module.exports = [
         execute: async (interaction) => {
             await interaction.deferUpdate();
 
-            const member = await interaction.guild.members.fetch(interaction.user.id);
-            if (!hasPermission(member, interaction.guildId)) {
+            if (!(await hasPermission(interaction))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'denegar la solicitud de oposición', motivo: 'no tienes permiso' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para realizar esta acción.`)
                     );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
             const userId = interaction.customId.replace('denegar_oposicion_', '');
 
             const now = new Date();
-            const time = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false });
-            const date = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+            const { fecha: date, hora: time } = fechaHoraMadrid(now);
 
             const deniedEmbed = new EmbedBuilder()
                 .setColor(0xed4245)
@@ -236,7 +255,11 @@ module.exports = [
                     { name: 'Solicitante', value: `<@${userId}>`, inline: true },
                     { name: 'Denegada', value: `${date} a las ${time}`, inline: true }
                 );
-            await interaction.editReply({ embeds: [deniedEmbed], components: [] });
+            await interaction.editReply({
+                embeds: [deniedEmbed],
+                components: [],
+                allowedMentions: { parse: [] },
+            });
         },
     },
 ];

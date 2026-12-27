@@ -1520,14 +1520,14 @@
       ],
       "botones": [
         {
-          "label": "Autorizar veto",
+          "label": "Autorizar",
           "style": "peligro",
           "emoji": "❌",
           "url": "",
           "disabled": false
         },
         {
-          "label": "Denegar veto",
+          "label": "Denegar",
           "style": "exito",
           "emoji": "✅",
           "url": "",

@@ -6,6 +6,7 @@ const {
 } = require('discord.js');
 const { logAction } = require('../utils/actionLog');
 const { envGuild, tieneRol, varianteDeRol } = require('../utils/servidores');
+const { esSuperior } = require('../utils/permisos');
 
 // Roles que se pueden otorgar o revocar con estos comandos.
 const ROLES = [
@@ -28,15 +29,6 @@ function respuesta(interaction, texto, color) {
     return interaction.editReply({ components: [tarjeta(texto, color)], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
 }
 
-async function puedeUsar(interaction) {
-    if (interaction.user.id === process.env.duenio_delbot) return true;
-    if (interaction.user.id === process.env.userid_noafc) return true;
-    const rolPermitido = envGuild(interaction, 'rolsuperioresacademia');
-    if (!rolPermitido) return true;
-    const member = await interaction.guild.members.fetch(interaction.user.id);
-    return member.roles.cache.has(rolPermitido);
-}
-
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('otorgar')
@@ -56,7 +48,7 @@ module.exports = {
     execute: async (interaction) => {
         await interaction.deferReply({ flags: MessageFlagsBitField.Flags.Ephemeral });
 
-        if (!(await puedeUsar(interaction))) {
+        if (!(await esSuperior(interaction))) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/otorgar rol', motivo: 'no tienes permiso' });
             return respuesta(interaction, `> <:${process.env.emoji_redtick}> No tienes permiso para otorgar roles.`, 0xed4245);
         }

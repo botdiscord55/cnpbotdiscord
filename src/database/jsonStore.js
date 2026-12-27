@@ -54,6 +54,7 @@ function escribirAtomico(archivo, contenido) {
             return true;
         } catch (e) {
             if (intento === 2) break;
+            try { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40 * (intento + 1)); } catch {}
         }
     }
     try {
@@ -69,8 +70,26 @@ function escribirAtomico(archivo, contenido) {
 
 function createStore(archivo, opciones = {}) {
     const { crearSiFalta = false } = opciones;
+    let cache = null;
+    let firmaCache = '';
+
+    function firmaActual() {
+        try {
+            const st = fs.statSync(archivo);
+            return `${st.mtimeMs}:${st.size}`;
+        } catch {
+            return '';
+        }
+    }
+
+    function clonar(datos) {
+        return typeof structuredClone === 'function' ? structuredClone(datos) : JSON.parse(JSON.stringify(datos));
+    }
 
     function leer() {
+        const firma = firmaActual();
+        if (cache && firma && firma === firmaCache) return clonar(cache);
+
         let texto;
         try {
             texto = fs.readFileSync(archivo, 'utf8');
@@ -79,18 +98,28 @@ function createStore(archivo, opciones = {}) {
                 if (crearSiFalta) {
                     try { escribirAtomico(archivo, '{}\n'); } catch {}
                 }
+                cache = {};
+                firmaCache = firmaActual();
                 return {};
             }
             console.error(`[BD] No se pudo abrir ${path.basename(archivo)}: ${e.message}`);
             return {};
         }
-        if (!texto.trim()) return {};
+        if (!texto.trim()) {
+            cache = {};
+            firmaCache = firma;
+            return {};
+        }
         try {
             const datos = JSON.parse(texto);
             if (!esObjeto(datos)) throw new Error('el contenido no es un objeto');
-            return datos;
+            cache = datos;
+            firmaCache = firma;
+            return clonar(datos);
         } catch (e) {
             apartarCorrupto(archivo, e.message);
+            cache = {};
+            firmaCache = firmaActual();
             return {};
         }
     }
@@ -101,7 +130,12 @@ function createStore(archivo, opciones = {}) {
             return false;
         }
         guardarCopia(archivo);
-        return escribirAtomico(archivo, JSON.stringify(datos, null, 2));
+        const ok = escribirAtomico(archivo, JSON.stringify(datos, null, 2));
+        if (ok) {
+            cache = clonar(datos);
+            firmaCache = firmaActual();
+        }
+        return ok;
     }
 
     return { archivo, leer, escribir };

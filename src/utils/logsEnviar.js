@@ -1,7 +1,9 @@
 const { logAction } = require('./actionLog');
 
-// Canal por defecto para los logs de prueba (se puede cambiar con /logsenviar <id>).
-const CANAL_LOGS_TEST = '1581426861806846063';
+// Canal por defecto para los logs de prueba (se puede cambiar con logsenviar <id>).
+// Nunca debe caer en el canal real de logs (canallogs) salvo que se indique a mano.
+const CANAL_LOGS_TEST_DEFECTO = '1581426861806846063';
+const CANAL_LOGS_TEST = process.env.canal_logs_test || CANAL_LOGS_TEST_DEFECTO;
 
 // Todos los tipos de log del bot, con datos de ejemplo, para revisarlos en un canal.
 function ejemplos() {
@@ -29,10 +31,14 @@ async function enviarLogsTest(client, canalId = CANAL_LOGS_TEST) {
     const userId = process.env.duenio_delbot;
     const ctx = { client, user: { id: userId, tag: 'Consola' }, channelId: canalId, test: true };
     const lista = ejemplos();
+    let enviados = 0;
+    const fallidos = [];
     for (const ejemplo of lista) {
-        await logAction(ctx, { ...ejemplo, userId, canalId });
+        const ok = await logAction(ctx, { ...ejemplo, userId, canalId });
+        if (ok) enviados++;
+        else fallidos.push(ejemplo.nombre || ejemplo.tipo || '?');
     }
-    return lista.length;
+    return { total: lista.length, enviados, fallidos };
 }
 
-module.exports = { enviarLogsTest, CANAL_LOGS_TEST };
+module.exports = { enviarLogsTest, CANAL_LOGS_TEST, CANAL_LOGS_TEST_DEFECTO };

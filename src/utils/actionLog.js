@@ -2,7 +2,7 @@ const { EmbedBuilder, MessageFlagsBitField } = require('discord.js');
 const { getPlantilla } = require('../database/plantillas');
 const { getVeto, getVetoByUser } = require('../database/vetos');
 const { textoMensaje } = require('./limpiarTest');
-const { esTestMsg } = require('../database/testmsgs');
+const { esTestMsg, registrarTestMsg } = require('../database/testmsgs');
 const { footerTexto } = require('./fechaHora');
 
 const ESTADO_EMOJI = {
@@ -314,7 +314,7 @@ async function logAction(ctx, opts = {}) {
         const userId = optUserId || (user && user.id);
         const client = ctx && ctx.client;
 
-        if (!client || !userId || !process.env.canallogs) return;
+        if (!client || !userId || !process.env.canallogs) return false;
 
         const emoji = ESTADO_EMOJI[estado] || ESTADO_EMOJI.ok;
         const esComando = tipo !== 'accion';
@@ -409,13 +409,20 @@ async function logAction(ctx, opts = {}) {
 
         const channel = await client.channels.fetch(destino);
         const silencioso = esTestDeCtx(ctx);
-        await channel.send({
+        const enviado = await channel.send({
             ...(esFallo && avisoAdmin && !silencioso ? { content: avisoAdmin } : {}),
             embeds: [embed],
             ...(silencioso ? { flags: MessageFlagsBitField.Flags.SuppressNotifications } : {}),
+            allowedMentions: {
+                parse: [],
+                ...(esFallo && avisoAdmin && !silencioso && admin ? { users: [admin] } : {}),
+            },
         });
+        if (silencioso && enviado && enviado.id) registrarTestMsg(enviado.id, destino, 'log');
+        return true;
     } catch (e) {
         console.error('[actionLog]', e.message);
+        return false;
     }
 }
 

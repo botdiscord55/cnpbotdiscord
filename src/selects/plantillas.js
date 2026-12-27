@@ -18,12 +18,20 @@ module.exports = [
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Solo los **Agentes de la CNP** pueden ver estos registros.`)
                     );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true });
+                return interaction.reply({
+                    components: [errorContainer],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    allowedMentions: { parse: [] },
+                });
             }
 
             const build = () => buildRegistrosCard(userId, period, 0);
             const { container } = build();
-            await interaction.update({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            await interaction.update({
+                components: [container],
+                flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                allowedMentions: { parse: [] },
+            });
             track(interaction.client, interaction.message, () => ({ components: [build().container] }));
             programarBorrado(interaction.message);
         },

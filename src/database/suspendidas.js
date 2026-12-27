@@ -32,4 +32,20 @@ function resetSuspendidas(userId) {
     saveDB(db);
 }
 
-module.exports = { getSuspendidas, addSuspendida, resetSuspendidas };
+function setSuspendidas(userId, count) {
+    const db = loadDB();
+    const n = Math.max(0, Math.min(2, parseInt(count, 10) || 0));
+    if (n === 0) {
+        delete db[userId];
+        saveDB(db);
+        return { count: 0, fechas: [] };
+    }
+    const prev = db[userId] || { count: 0, fechas: [] };
+    const fechas = Array.isArray(prev.fechas) ? prev.fechas.slice(0, n) : [];
+    while (fechas.length < n) fechas.push(new Date().toISOString());
+    db[userId] = { count: n, fechas };
+    saveDB(db);
+    return db[userId];
+}
+
+module.exports = { getSuspendidas, addSuspendida, resetSuspendidas, setSuspendidas };

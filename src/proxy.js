@@ -1,9 +1,10 @@
-const relayEnv = process.env.DISCORD_RELAY;
-// DISCORD_RELAY=none desactiva el relay (conexión directa a Discord)
-const relayBase = relayEnv === 'none'
-  ? null
-  : relayEnv || 'https://tiny-silence-47c5.killermenlol001.workers.dev';
-const relayKey = process.env.DISCORD_RELAY_KEY || 'enp-cnp-7d4f1a';
+const relayEnv = (process.env.DISCORD_RELAY || '').trim();
+// DISCORD_RELAY vacío o "none" desactiva el relay (conexión directa a Discord).
+const relayBase = !relayEnv || relayEnv.toLowerCase() === 'none' ? null : relayEnv;
+const relayKey = (process.env.DISCORD_RELAY_KEY || '').trim();
+if (relayBase && !relayKey) {
+  throw new Error('[Relay] DISCORD_RELAY está configurado pero falta DISCORD_RELAY_KEY en el entorno.');
+}
 const proxyUrl =
   process.env.DISCORD_PROXY ||
   process.env.HTTPS_PROXY ||

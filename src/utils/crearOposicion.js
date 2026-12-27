@@ -9,20 +9,34 @@ const {
     AttachmentBuilder,
 } = require('discord.js');
 const path = require('path');
-const { createOposicion, getOposicion } = require('../database/oposiciones');
-const { idsDeRol } = require('../utils/servidores');
+const { createOposicion, getOposicion, deleteOposicion } = require('../database/oposiciones');
+const { envGuild, varianteDeRol } = require('../utils/servidores');
 
-async function publicarConvocatoria(client, { code, userId, userTag, fecha, hora, aceptadoPor, aceptadoPorTag }) {
+async function publicarConvocatoria(client, { code, userId, userTag, fecha, hora, aceptadoPor, aceptadoPorTag, guildId }) {
     if (getOposicion(code)) {
         return { ok: false, error: `Ya existe una oposición con el código ${code}.` };
     }
 
-    const created = createOposicion({ code, userId, userTag, fecha, hora, aceptadoPor, aceptadoPorTag });
+    const guildResuelto = guildId
+        || process.env.GUILD_ID
+        || (client.guilds.cache.first() && client.guilds.cache.first().id)
+        || null;
+    const ctx = { guildId: guildResuelto };
+
+    let canalOposicion = null;
+    try {
+        const canalId = envGuild(ctx, 'canaloposicion_pendiente');
+        if (!canalId) throw new Error('canal de oposiciones no configurado');
+        canalOposicion = await client.channels.fetch(canalId);
+        if (!canalOposicion) throw new Error('canal de oposiciones no encontrado');
+    } catch (e) {
+        return { ok: false, error: `No se pudo acceder al canal de oposiciones: ${e.message}` };
+    }
+
+    const created = createOposicion({ code, guildId: guildResuelto, userId, userTag, fecha, hora, aceptadoPor, aceptadoPorTag });
     if (!created) {
         return { ok: false, error: `No se pudo crear la oposición ${code}.` };
     }
-
-    const canalOposicion = await client.channels.fetch(process.env.canaloposicion_pendiente);
 
     try {
         let lastId;
@@ -32,6 +46,8 @@ async function publicarConvocatoria(client, { code, userId, userTag, fecha, hora
             const messages = await canalOposicion.messages.fetch(options);
             if (messages.size === 0) break;
             for (const [, msg] of messages) {
+                // Solo se borran mensajes del propio bot en este canal.
+                if (!msg.author || msg.author.id !== client.user.id) continue;
                 try { await msg.delete(); } catch {}
             }
             lastId = messages.last().id;
@@ -42,11 +58,21 @@ async function publicarConvocatoria(client, { code, userId, userTag, fecha, hora
     const imagePath = path.join(__dirname, '..', '..', 'convocatoriasimagen.png');
     const attachment = new AttachmentBuilder(imagePath, { name: 'convocatoria.png' });
 
-    const rolOpositor = idsDeRol(process.env.rolplantilla_aceptada)[0];
-    const mentions = [`<@&${rolOpositor}>`, `<@&${process.env.rolagente_cnp}>`];
-    if (process.env.rolinstructores) mentions.push(`<@&${process.env.rolinstructores}>`);
+    const rolOpositor = varianteDeRol(ctx, 'rolplantilla_aceptada', 0);
+    const rolAgente = envGuild(ctx, 'rolagente_cnp');
+    const rolInstructor = envGuild(ctx, 'rolinstructores');
+    const mencionIds = [rolOpositor, rolAgente, rolInstructor].filter(Boolean);
+    const mentions = mencionIds.map(id => `<@&${id}>`);
 
-    await canalOposicion.send({ content: mentions.join(' ') });
+    try {
+        await canalOposicion.send({
+            content: mentions.join(' '),
+            allowedMentions: { parse: [], roles: mencionIds },
+        });
+    } catch (e) {
+        deleteOposicion(code);
+        return { ok: false, error: `No se pudo publicar la convocatoria: ${e.message}` };
+    }
 
     const container = new ContainerBuilder()
         .setAccentColor(0x2b2d31)
@@ -79,7 +105,7 @@ async function publicarConvocatoria(client, { code, userId, userTag, fecha, hora
         )
         .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(
-                `- Para obtener una **calificación extraordinaria**, deberá estudiar todo el temario que se encuentra en <#${process.env.canalmaterial_estudio}>.`
+                `- Para obtener una **calificación extraordinaria**, deberá estudiar todo el temario que se encuentra en <#${envGuild(ctx, 'canalmaterial_estudio')}>.`
             )
         )
         .addSeparatorComponents(
@@ -103,8 +129,8 @@ async function publicarConvocatoria(client, { code, userId, userTag, fecha, hora
             new TextDisplayBuilder().setContent(
                 '**CONFIRMACIÓN DE ASISTENCIA:**\n\n' +
                 `> • Los opositores <@&${rolOpositor}> que asistan reaccionen a: 🖐️\n` +
-                `> • Los instructores <@&${process.env.rolinstructores}> que asistan reaccionen a: 👮\n` +
-                `> • Los que no sean opositores <@&${process.env.rolagente_cnp}> que asistan reaccionen a: 🚓\n` +
+                `> • Los instructores <@&${rolInstructor}> que asistan reaccionen a: 👮\n` +
+                `> • Los que no sean opositores <@&${rolAgente}> que asistan reaccionen a: 🚓\n` +
                 '-# Quien reaccione como asistente y no asista, perderá su rol de Plantilla Aceptada.'
             )
         )
@@ -117,11 +143,18 @@ async function publicarConvocatoria(client, { code, userId, userTag, fecha, hora
             )
         );
 
-    const sentMsg = await canalOposicion.send({
-        components: [container],
-        files: [attachment],
-        flags: MessageFlagsBitField.Flags.IsComponentsV2,
-    });
+    let sentMsg;
+    try {
+        sentMsg = await canalOposicion.send({
+            components: [container],
+            files: [attachment],
+            flags: MessageFlagsBitField.Flags.IsComponentsV2,
+            allowedMentions: { parse: [], roles: mencionIds },
+        });
+    } catch (e) {
+        deleteOposicion(code);
+        return { ok: false, error: `No se pudo publicar la convocatoria: ${e.message}` };
+    }
 
     try {
         await sentMsg.react('🖐️');

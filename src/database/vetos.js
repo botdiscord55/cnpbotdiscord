@@ -1,5 +1,6 @@
 const path = require('path');
 const { createStore } = require('./jsonStore');
+const { gravedadDe } = require('../utils/vetoGravedad');
 
 const DB_PATH = path.join(__dirname, 'vetos.json');
 const store = createStore(DB_PATH);
@@ -64,10 +65,14 @@ function nuevoId(db) {
 function createVeto(data) {
     const db = loadDB();
     const id = nuevoId(db);
+    const gravedad = data.gravedad === 'rojo' || data.gravedad === 'verde'
+        ? data.gravedad
+        : gravedadDe(null, data.motivo);
     db[id] = {
         id,
         userId: data.userId,
         motivo: data.motivo,
+        gravedad,
         estado: 'activo',
         creadoPor: data.creadoPor,
         creadoPorTag: data.creadoPorTag,
@@ -76,6 +81,7 @@ function createVeto(data) {
         revisadoPor: null,
         fechaRevision: null,
     };
+    if (data.guildId) db[id].guildId = data.guildId;
     if (data.test === true) db[id].test = true;
     if (data.duracion) db[id].duracion = data.duracion;
     saveDB(db);

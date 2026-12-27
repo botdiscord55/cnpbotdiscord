@@ -6,6 +6,7 @@ const {
 } = require('discord.js');
 const { createVeto, updateVeto, getVetoByUser, deleteVeto } = require('../database/vetos');
 const { registrarTestMsg } = require('../database/testmsgs');
+const { colorDe, gravedadDe, lineaPrioridad } = require('./vetoGravedad');
 
 function parseDias(dias) {
     const num = parseInt(dias, 10);
@@ -25,9 +26,11 @@ async function crearVetoTest(client, targetUserId, dias = 1) {
         userId: targetUserId,
         motivo: motivoTest,
         duracion: dur.ms ? `${dias}d` : null,
+        gravedad: gravedadDe(null, motivoTest),
         creadoPor: '0',
         creadoPorTag: 'Consola',
         creadoPorNickname: 'Consola',
+        guildId: process.env.GUILD_ID,
         test: true,
     });
 
@@ -36,10 +39,11 @@ async function crearVetoTest(client, targetUserId, dias = 1) {
     }
 
     const embed = new EmbedBuilder()
-        .setColor(0xfee75c)
-        .setTitle(`VETO ACADÉMICO — ${vetoId}`)
+        .setColor(colorDe(null, motivoTest))
+        .setTitle(`🧪 TEST — VETO ACADÉMICO — ${vetoId}`)
         .setDescription(
             `> **Usuario:** <@${targetUserId}>\n` +
+            `${lineaPrioridad(null, motivoTest)}` +
             `> **Duración:** ${dur.label}\n` +
             `> **Motivo:** ${motivoTest}\n` +
             `> **Aplicado por:** <@${process.env.duenio_delbot}>`
@@ -59,7 +63,7 @@ async function crearVetoTest(client, targetUserId, dias = 1) {
     );
 
     const canalVetos = await client.channels.fetch(process.env.canalregistros_vetos);
-    const enviado = await canalVetos.send({ embeds: [embed], components: [row], allowed_mentions: { parse: [] } });
+    const enviado = await canalVetos.send({ embeds: [embed], components: [row], allowedMentions: { parse: [] } });
     registrarTestMsg(enviado && enviado.id, canalVetos.id, 'veto');
 
     return vetoId;

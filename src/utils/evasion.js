@@ -15,6 +15,7 @@ const { registrarTestMsg } = require('../database/testmsgs');
 const { checkRole } = require('../buttons/veto');
 const { logAction } = require('./actionLog');
 const { envGuild, rolesDe } = require('./servidores');
+const { colorDe, lineaPrioridad } = require('./vetoGravedad');
 
 const SEG = 1000;
 const MIN = 60 * SEG;
@@ -156,8 +157,7 @@ async function restaurarMiembro(member, snapshot) {
 
 async function imponerVetoVigente(member, veto) {
     const detalles = [];
-    const vetoRoleId = envGuild(member, 'rolveto_academico');
-    if (vetoRoleId) {
+    for (const vetoRoleId of rolesDe(member, 'rolveto_academico')) {
         try {
             if (!member.roles.cache.has(vetoRoleId)) {
                 await member.roles.add(vetoRoleId);
@@ -178,18 +178,26 @@ async function imponerVetoVigente(member, veto) {
 
 async function avisarVetoVigente(client, member, veto, detalles) {
     try {
-        const canal = await client.channels.fetch(envGuild(member, 'canalregistros_vetos'));
+        const canalId = envGuild(member, 'canalregistros_vetos');
+        if (!canalId) throw new Error('canal de vetos no configurado');
+        const canal = await client.channels.fetch(canalId);
+        if (!canal) throw new Error('canal de vetos no encontrado');
         const container = new ContainerBuilder()
-            .setAccentColor(0xfee75c)
+            .setAccentColor(colorDe(veto))
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
                     `### ${process.env.emoji_oposiciones} VETO VIGENTE REIMPUESO — \`${veto.id}\`\n` +
                     `> **Usuario:** <@${member.id}>\n` +
+                    `${lineaPrioridad(veto)}` +
                     `> **Motivo:** ${veto.motivo}\n` +
                     `> **Reimpuesto al reentrar:** ${detalles.length ? detalles.join(' · ') : 'ya lo tenía todo aplicado'}`
                 )
             );
-        await canal.send({ components: [container], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.SuppressNotifications });
+        await canal.send({
+            components: [container],
+            flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.SuppressNotifications,
+            allowedMentions: { parse: [], users: [member.id] },
+        });
     } catch {}
 }
 
@@ -215,10 +223,11 @@ function tarjetaEvasion({ userId, nick, rolesRestaurados, rolesTotales, esTest, 
         `${mencionRol(rolEvadido || rolDenegada2)} o ${mencionRol(rolVeto)}.`;
 
     const embed = new EmbedBuilder()
-        .setColor(0xed4245)
+        .setColor(colorDe(null, MOTIVO_EVASION))
         .setTitle('Evasión detectada')
         .setDescription(
             `${restaur}\n` +
+            `${lineaPrioridad(null, MOTIVO_EVASION)}` +
             `Se restauraron ${rolesRestaurados.length}/${total} role(s): ` +
             `${rolesRestaurados.length ? rolesRestaurados.join(', ') : 'ninguno'}.`
         );
@@ -242,12 +251,15 @@ function tarjetaEvasion({ userId, nick, rolesRestaurados, rolesTotales, esTest, 
 }
 
 async function enviarTarjetaEvasion(client, { userId, nick, rolesRestaurados, rolesTotales, esTest, guildId, rolEvadido }) {
-    const canal = await client.channels.fetch(envGuild({ guildId }, 'canalregistros_vetos'));
+    const canalId = envGuild({ guildId }, 'canalregistros_vetos');
+    if (!canalId) throw new Error('canal de vetos no configurado');
+    const canal = await client.channels.fetch(canalId);
+    if (!canal) throw new Error('canal de vetos no encontrado');
     const { embed, rows } = tarjetaEvasion({ userId, nick, rolesRestaurados, rolesTotales, esTest, guildId, rolEvadido });
     const enviado = await canal.send({
         embeds: [embed],
         components: rows,
-        ...(esTest ? { allowed_mentions: { parse: [] } } : {}),
+        allowedMentions: { parse: [], ...(esTest ? {} : { users: [userId] }) },
     });
     if (esTest) registrarTestMsg(enviado && enviado.id, canal.id, 'evasion');
     return enviado;
@@ -265,7 +277,11 @@ function errorContainer(text) {
 
 async function responderError(interaction, texto, motivoLog, nombreLog) {
     logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: nombreLog, motivo: motivoLog });
-    const payload = { components: [errorContainer(texto)], flags: MessageFlagsBitField.Flags.IsComponentsV2, ephemeral: true };
+    const payload = {
+        components: [errorContainer(texto)],
+        flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+        allowedMentions: { parse: [] },
+    };
     if (interaction.replied || interaction.deferred) return interaction.followUp(payload).catch(() => {});
     return interaction.reply(payload).catch(() => {});
 }
@@ -292,9 +308,11 @@ async function aplicarVetoMenu(interaction, suffix, dur, { nombreLog = 'elegir l
     const vetoId = createVeto({
         userId,
         motivo: MOTIVO_EVASION,
+        gravedad: 'rojo',
         creadoPor: interaction.user.id,
         creadoPorTag: interaction.user.tag,
         creadoPorNickname: nickname,
+        guildId: interaction.guildId,
         ...(esTest ? { test: true } : {}),
     });
     updateVeto(vetoId, {
@@ -310,17 +328,19 @@ async function aplicarVetoMenu(interaction, suffix, dur, { nombreLog = 'elegir l
     const detalles = [];
     if (!esTest) {
         const target = await interaction.guild.members.fetch(userId).catch(() => null);
-        const vetoRoleId = envGuild(interaction, 'rolveto_academico');
-        if (target && vetoRoleId) {
-            try {
-                if (!target.roles.cache.has(vetoRoleId)) {
-                    await target.roles.add(vetoRoleId);
-                    detalles.push('rol de veto');
-                } else {
-                    detalles.push('rol de veto (ya lo tenía)');
+        const rolesVeto = rolesDe(interaction, 'rolveto_academico');
+        if (target && rolesVeto.length) {
+            for (const vetoRoleId of rolesVeto) {
+                try {
+                    if (!target.roles.cache.has(vetoRoleId)) {
+                        await target.roles.add(vetoRoleId);
+                        detalles.push('rol de veto');
+                    } else {
+                        detalles.push('rol de veto (ya lo tenía)');
+                    }
+                } catch (e) {
+                    detalles.push(`rol de veto: NO aplicado (${e.message})`);
                 }
-            } catch (e) {
-                detalles.push(`rol de veto: NO aplicado (${e.message})`);
             }
         } else if (!target) {
             detalles.push('no está en el servidor: rol y mute se impondrán al volver');
@@ -337,7 +357,7 @@ async function aplicarVetoMenu(interaction, suffix, dur, { nombreLog = 'elegir l
         try {
             const dm = await target.createDM();
             const dmContainer = new ContainerBuilder()
-                .setAccentColor(0xed4245)
+                .setAccentColor(colorDe(null, MOTIVO_EVASION))
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} VETO ACADÉMICO POR EVASIÓN`)
                 )
@@ -347,23 +367,25 @@ async function aplicarVetoMenu(interaction, suffix, dur, { nombreLog = 'elegir l
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
                         `Has sido vetado de la academia del **Cuerpo Nacional de Policía de Andalucía:RP**\n` +
+                        `${lineaPrioridad(null, MOTIVO_EVASION)}` +
                         `> **Duración:** ${dur.label}\n` +
                         `> **Motivo:** ${MOTIVO_EVASION}\n` +
                         `> **Fecha:** <t:${Math.floor(Date.now() / 1000)}:F>\n` +
                         '-# Estás bloqueado para escribir (mute) y con el rol de veto hasta cumplir el plazo.'
                     )
                 );
-            await dm.send({ components: [dmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            await dm.send({ components: [dmContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2, allowedMentions: { parse: [] } });
         } catch {}
     }
 
     // Tarjeta de confirmación (edición de la tarjeta original)
     const duracionRestante = dur.label;
     const embed = new EmbedBuilder()
-        .setColor(esTest ? 0xfee75c : 0x81c784)
+        .setColor(colorDe(null, MOTIVO_EVASION))
         .setTitle(`${esTest ? '🧪 TEST — ' : ''}VETO CONFIRMADO — ${vetoId}`)
         .setDescription(
             `> **Usuario:** <@${userId}>\n` +
+            `${lineaPrioridad(null, MOTIVO_EVASION)}` +
             `> **Duración:** ${duracionRestante}\n` +
             `> **Termina:** <t:${Math.floor((ahora + dur.ms) / 1000)}:R>\n` +
             `> **Motivo:** ${MOTIVO_EVASION}\n` +
@@ -388,7 +410,7 @@ async function aplicarVetoMenu(interaction, suffix, dur, { nombreLog = 'elegir l
     const payload = {
         embeds: [embed],
         components: rows,
-        ...(esTest ? { allowed_mentions: { parse: [] } } : {}),
+        allowedMentions: { parse: [], ...(esTest ? {} : { users: [userId, interaction.user.id] }) },
     };
     try {
         await interaction.editReply(payload);
