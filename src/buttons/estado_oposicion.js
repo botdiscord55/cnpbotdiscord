@@ -271,37 +271,37 @@ module.exports = [
     {
         customId: 'finalizar_oposicion_',
         execute: async (interaction) => {
+            const replyError = (contenido) => {
+                const errorContainer = new ContainerBuilder()
+                    .setAccentColor(0xed4245)
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> ${contenido}`)
+                    );
+                return interaction.followUp({
+                    components: [errorContainer],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                });
+            };
+
+            // ACK inmediato: publicar el cierre y limpiar el canal puede superar los 3 s.
+            await interaction.deferUpdate();
+
             const code = interaction.customId.replace('finalizar_oposicion_', '');
             const oposicion = getOposicion(code);
 
             if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'finalizar la convocatoria', motivo: 'oposición no encontrada' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Oposición no encontrada.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return replyError('Oposición no encontrada.');
             }
 
             if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'finalizar la convocatoria', motivo: 'este código no te pertenece' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Este código no te pertenece.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return replyError('Este código no te pertenece.');
             }
 
             if (oposicion.estado !== 'en_curso') {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'finalizar la convocatoria', motivo: 'esta oposición no está en curso' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta oposición no está en curso.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return replyError('Esta oposición no está en curso.');
             }
 
             let canalOposicion = null;
@@ -311,27 +311,11 @@ module.exports = [
             } catch {}
             if (!canalOposicion) {
                 logAction(interaction, { tipo: 'accion', estado: 'error', nombre: 'finalizar la convocatoria', motivo: 'canal de oposiciones no disponible' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo acceder al canal de oposiciones.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return replyError('No se pudo acceder al canal de oposiciones.');
             }
 
             const now = new Date();
             const { fecha: fechaFinal, hora: horaFinal } = fechaHoraMadrid(now);
-
-            updateOposicion(code, { estado: 'finalizada', fecha: fechaFinal, hora: horaFinal, fechaFin: now.toISOString() });
-            const updated = getOposicion(code);
-
-            try {
-                const messages = await canalOposicion.messages.fetch({ limit: 100 });
-                for (const [, msg] of messages) {
-                    if (!msg.author || msg.author.id !== interaction.client.user.id) continue;
-                    try { await msg.delete(); } catch {}
-                }
-            } catch {}
 
             const finalContainer = new ContainerBuilder()
                 .setAccentColor(0x2b2d31)
@@ -343,14 +327,34 @@ module.exports = [
                         `La convocatoria del **${fechaFinal}** ha finalizado a las **${horaFinal}**. ¡Le invitamos a opositar en la siguiente!`
                     )
                 );
-            await canalOposicion.send({
-                components: [finalContainer],
-                flags: MessageFlagsBitField.Flags.IsComponentsV2,
-                allowedMentions: { parse: [] },
-            });
+
+            let finalMsg = null;
+            try {
+                finalMsg = await canalOposicion.send({
+                    components: [finalContainer],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                    allowedMentions: { parse: [] },
+                });
+            } catch (e) {
+                console.error('[Oposiciones] No se pudo publicar el cierre:', e && e.message ? e.message : e);
+                logAction(interaction, { tipo: 'accion', estado: 'error', nombre: 'finalizar la convocatoria', motivo: 'no se pudo publicar el cierre en el canal' });
+                return replyError('No se pudo publicar el aviso de finalización. La oposición sigue en curso.');
+            }
+
+            updateOposicion(code, { estado: 'finalizada', fecha: fechaFinal, hora: horaFinal, fechaFin: now.toISOString() });
+            const updated = getOposicion(code);
+
+            try {
+                const messages = await canalOposicion.messages.fetch({ limit: 100 });
+                for (const [, msg] of messages) {
+                    if (finalMsg && msg.id === finalMsg.id) continue;
+                    if (!msg.author || msg.author.id !== interaction.client.user.id) continue;
+                    try { await msg.delete(); } catch {}
+                }
+            } catch {}
 
             const { embed, rows } = buildEstadoCard(code, updated);
-            await interaction.update({ embeds: [embed], components: rows, allowedMentions: { parse: [] } });
+            await interaction.editReply({ embeds: [embed], components: rows, allowedMentions: { parse: [] } });
         },
     },
     {
