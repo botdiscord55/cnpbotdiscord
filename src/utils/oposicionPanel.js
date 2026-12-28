@@ -207,7 +207,7 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
 
     let textoOpositores = `> 🖐️ **Opositores (${opositores.length})** — Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes}\n`;
     if (!opositores.length) {
-        textoOpositores += '> Añádelos con `/oposicion anadir` o con el botón **Unirse a la convocatoria**.';
+        textoOpositores += '> Agrégalos con `/oposicion agregar` o con el botón **Unirse a la convocatoria**.';
     } else {
         for (const o of opositores.slice(0, 20)) {
             const nota = o.nota ? ` · Nota: ${recortar(o.nota, 30)}` : '';

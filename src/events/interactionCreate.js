@@ -27,9 +27,9 @@ function commandExtra(interaction) {
         }
         if (interaction.commandName === 'oposicion') {
             const sub = interaction.options.getSubcommand(false);
-            if (sub === 'anadir') {
+            if (sub === 'agregar') {
                 const u = interaction.options.getUser('usuario');
-                return u ? `añade a <@${u.id}>` : '';
+                return u ? `agrega a <@${u.id}>` : '';
             }
             if (sub === 'estado') {
                 const c = interaction.options.getString('codigo');
