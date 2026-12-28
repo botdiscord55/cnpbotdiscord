@@ -4,6 +4,7 @@ const partes = [
     require('./solicitar'),
     require('./resultado'),
     require('./estado'),
+    require('./anadir'),
     require('./ver'),
     require('./eliminar'),
 ];

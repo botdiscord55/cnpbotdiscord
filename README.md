@@ -33,9 +33,11 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 - `/oposicion solicitar`: pide una convocatoria (fecha y hora).
 - Botones para que superiores acepten o denieguen la solicitud.
 - Publicación de la convocatoria con imagen, menciones a roles implicados y reacciones de confirmación de asistencia.
-- `/oposicion estado`: consulta el estado de una oposición (pendiente, en curso, finalizada o cancelada).
-- Botones para iniciar, finalizar, cancelar, descargar la lista de asistentes, desactivar o reactivar inscripciones.
-- `/oposicion resultado`: registra aprobado o suspendido (hasta 2/2), actualiza roles y lleva el control de suspendidas.
+- `/oposicion estado`: panel de la oposición (pendiente, en curso, finalizada o cancelada) con encargado, instructores asistentes, resultados/notas por opositor y PDFs de notas (máx. 15 MB).
+- Botones para iniciar, finalizar, cancelar, descargar la lista de asistentes, desactivar o reactivar inscripciones, exportar CSV y reenviar el registro.
+- `/oposicion anadir`: añade un opositor a la convocatoria en curso.
+- `/oposicion resultado`: registra aprobado o suspendido (hasta 2/2), actualiza roles y lo refleja en la convocatoria en curso; lleva el control de suspendidas.
+- Al finalizar (manual o automáticamente) se envía al canal de registros un resumen con CSV compatible con Excel y los PDFs adjuntos.
 - `/oposicion ver`: listado paginado de oposiciones activas (solo superiores).
 - `/oposicion eliminar`: elimina una oposición registrada (solo superiores).
 - Cierre automático de convocatorias vencidas (`oposicionesSweep`).
@@ -57,7 +59,8 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 |---|---|---|
 | `/enviar plantilla` | Rellena y envía la plantilla de ingreso | Usuario sin plantilla aceptada, en el canal configurado |
 | `/oposicion solicitar` | Solicita una convocatoria | Usuarios |
-| `/oposicion estado` | Consulta una oposición por código | Solicitante o instructores |
+| `/oposicion estado` | Panel de gestión de una oposición por código | Solicitante, instructores o superiores |
+| `/oposicion anadir` | Añade un opositor a la convocatoria en curso | Solicitante, instructores o superiores |
 | `/oposicion resultado` | Apunta aprobado/suspendido | Superiores |
 | `/oposicion ver` | Lista oposiciones activas | Superiores |
 | `/oposicion eliminar` | Borra una oposición | Superiores |
@@ -162,6 +165,7 @@ Crea un archivo `.env` en la raíz con las variables que necesites. Los valores 
 | `canalregistro_plantillaenviar` | Canal de registro de plantillas |
 | `canalresultados_plantillasenviadas` | Canal de resultados de plantillas |
 | `canalresultado_oposiciones` | Canal de resultados de oposiciones |
+| `canalregistro_oposiciones` | Canal de registros finales de oposiciones (por defecto `1360906841017680063`) |
 | `canalmaterial_estudio` | Canal de material de estudio |
 | `canaloposiciones` | Canal de oposiciones |
 | `canaloposicion_pendiente` | Canal de convocatorias pendientes |

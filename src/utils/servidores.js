@@ -14,6 +14,7 @@ const PRINCIPAL = {
     canaloposicion_pendiente: '952486134443814969',
     canalsolicitud_oposicion: '1181910515430215680',
     canalresultado_oposiciones: '1360906978133803090',
+    canalregistro_oposiciones: '1360906841017680063',
     canalregistro_ck: '1155880256943698021',
     canalregistros_vetos: '1167940612784406609',
     rolen_oposiciones: '1080858122006048838',

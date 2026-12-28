@@ -1,0 +1,108 @@
+const {
+    MessageFlagsBitField,
+    ModalBuilder,
+    LabelBuilder,
+    StringSelectMenuBuilder,
+    TextInputBuilder,
+    TextInputStyle,
+} = require('discord.js');
+const { getOposicion } = require('../database/oposiciones');
+const { guildDeOposicion } = require('../utils/servidores');
+const { normalizarOposicion, listaOpositores, esGestorOposicion, cardTexto, recortar, emoji } = require('../utils/oposicionPanel');
+const { logAction } = require('../utils/actionLog');
+
+function opcionesResultado(actual) {
+    const base = [
+        { label: 'Sin resultado', value: 'pendiente' },
+        { label: 'Aprobado', value: 'aprobado' },
+        { label: 'Suspendido', value: 'suspendido' },
+    ];
+    return base.map(o => ({ ...o, default: o.value === actual }));
+}
+
+module.exports = [
+    {
+        customId: 'opos_res_sel_',
+        execute: async (interaction) => {
+            const code = interaction.customId.slice('opos_res_sel_'.length);
+            const op = getOposicion(code);
+            if (!op || guildDeOposicion(op) !== interaction.guildId) {
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: 'oposición no encontrada' });
+                return interaction.reply({
+                    components: [cardTexto(`> ${emoji('emoji_redtick', '⛔')} Oposición no encontrada.`)],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    allowedMentions: { parse: [] },
+                });
+            }
+            if (!(await esGestorOposicion(interaction, op))) {
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: 'no tiene permiso' });
+                return interaction.reply({
+                    components: [cardTexto(`> ${emoji('emoji_redtick', '⛔')} Solo instructores, superiores o quien solicitó la convocatoria pueden editar resultados.`)],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    allowedMentions: { parse: [] },
+                });
+            }
+            if (op.estado === 'cancelada') {
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: 'la oposición está cancelada' });
+                return interaction.reply({
+                    components: [cardTexto(`> ${emoji('emoji_redtick', '⛔')} La convocatoria está cancelada y no se puede editar.`)],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    allowedMentions: { parse: [] },
+                });
+            }
+
+            const userId = String((interaction.values && interaction.values[0]) || '');
+            const opositores = listaOpositores(op);
+            const opositor = opositores.find(o => o.id === userId);
+            if (!opositor) {
+                return interaction.reply({
+                    components: [cardTexto(`> ${emoji('emoji_redtick', '⛔')} Ese usuario no está en la lista de opositores de la convocatoria.`)],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    allowedMentions: { parse: [] },
+                });
+            }
+
+            const actual = normalizarOposicion(op).resultados[userId] || {};
+            const actualResultado = actual.resultado || 'pendiente';
+
+            const modal = new ModalBuilder()
+                .setCustomId(`modal_opos_resultado_${code}_${userId}`)
+                .setTitle(`Resultado · ${recortar(opositor.nombre || userId, 32)}`)
+                .addLabelComponents(
+                    new LabelBuilder()
+                        .setLabel('Resultado')
+                        .setDescription('Marca cómo le fue al opositor')
+                        .setStringSelectMenuComponent(
+                            new StringSelectMenuBuilder()
+                                .setCustomId('resultado')
+                                .setRequired(true)
+                                .addOptions(opcionesResultado(actualResultado))
+                        ),
+                    new LabelBuilder()
+                        .setLabel('Nota (opcional)')
+                        .setTextInputComponent(
+                            new TextInputBuilder()
+                                .setCustomId('nota')
+                                .setStyle(TextInputStyle.Short)
+                                .setRequired(false)
+                                .setMaxLength(50)
+                                .setValue(actual.nota || '')
+                                .setPlaceholder('Ej.: 7,5 o Apto')
+                        ),
+                    new LabelBuilder()
+                        .setLabel('Observaciones (opcional)')
+                        .setTextInputComponent(
+                            new TextInputBuilder()
+                                .setCustomId('observaciones')
+                                .setStyle(TextInputStyle.Paragraph)
+                                .setRequired(false)
+                                .setMaxLength(300)
+                                .setValue(actual.observaciones || '')
+                                .setPlaceholder('Algo que quieras anotar sobre esta persona')
+                        )
+                );
+
+            await interaction.showModal(modal);
+        },
+    },
+];

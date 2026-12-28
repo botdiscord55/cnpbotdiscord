@@ -37,6 +37,12 @@ function createOposicion(data) {
         aceptadoPorTag: data.aceptadoPorTag,
         fechaCreacion: new Date().toISOString(),
         fechaInicio: null,
+        encargado: null,
+        instructoresAsistentes: null,
+        resultados: {},
+        agregados: [],
+        adjuntos: [],
+        registroEnviado: false,
     };
     saveDB(db);
     return code;

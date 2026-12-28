@@ -25,6 +25,17 @@ function commandExtra(interaction) {
             const r = interaction.options.getString('resultado');
             if (u && r) return `<@${u.id}>: **${r}**`;
         }
+        if (interaction.commandName === 'oposicion') {
+            const sub = interaction.options.getSubcommand(false);
+            if (sub === 'anadir') {
+                const u = interaction.options.getUser('usuario');
+                return u ? `añade a <@${u.id}>` : '';
+            }
+            if (sub === 'estado') {
+                const c = interaction.options.getString('codigo');
+                return c ? `código: ${c.toUpperCase()}` : '';
+            }
+        }
         if (interaction.commandName === 'plantilla') {
             const objetivo = interaction.options.getString('objetivo');
             if (objetivo) {

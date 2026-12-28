@@ -15,8 +15,9 @@ const {
 const { getOposicion, updateOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
 const { envGuild, guildDeOposicion } = require('../utils/servidores');
-const { esInstructor } = require('../utils/plantillasCard');
 const { fechaHoraMadrid, formatearFechaHoraMadrid } = require('../utils/tiempoMadrid');
+const { buildOposicionPanel, esGestorOposicion } = require('../utils/oposicionPanel');
+const { enviarRegistroOposicion } = require('../utils/registroOposicion');
 
 function tickEmoji(key) {
     const raw = process.env[key];
@@ -26,6 +27,11 @@ function tickEmoji(key) {
 
 function fmtFecha(valor) {
     return formatearFechaHoraMadrid(valor);
+}
+
+function nombreUsuario(guild, user) {
+    const m = guild && guild.members && guild.members.cache ? guild.members.cache.get(user.id) : null;
+    return (m && m.nickname) || user.globalName || user.username || user.id;
 }
 
 function buildEstadoCard(code, oposicion) {
@@ -119,7 +125,7 @@ module.exports = [
                 return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
-            if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
+            if (!(await esGestorOposicion(interaction, oposicion))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'iniciar la convocatoria', motivo: 'este código no te pertenece' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
@@ -171,21 +177,21 @@ module.exports = [
                             if (oReact) {
                                 const users = await oReact.users.fetch();
                                 users.forEach(u => {
-                                    if (!u.bot) participantes.push({ id: u.id, username: u.username, apodo: u.tag, tipo: 'Opositor' });
+                                    if (!u.bot) participantes.push({ id: u.id, username: u.username, apodo: nombreUsuario(interaction.guild, u), tipo: 'Opositor' });
                                 });
                                 votos.opositores = users.filter(u => !u.bot).size;
                             }
                             if (iReact) {
                                 const users = await iReact.users.fetch();
                                 users.forEach(u => {
-                                    if (!u.bot) participantes.push({ id: u.id, username: u.username, apodo: u.tag, tipo: 'Instructor' });
+                                    if (!u.bot) participantes.push({ id: u.id, username: u.username, apodo: nombreUsuario(interaction.guild, u), tipo: 'Instructor' });
                                 });
                                 votos.instructores = users.filter(u => !u.bot).size;
                             }
                             if (obReact) {
                                 const users = await obReact.users.fetch();
                                 users.forEach(u => {
-                                    if (!u.bot) participantes.push({ id: u.id, username: u.username, apodo: u.tag, tipo: 'Observador' });
+                                    if (!u.bot) participantes.push({ id: u.id, username: u.username, apodo: nombreUsuario(interaction.guild, u), tipo: 'Observador' });
                                 });
                                 votos.observadores = users.filter(u => !u.bot).size;
                             }
@@ -243,6 +249,12 @@ module.exports = [
                 });
 
                 try {
+                    await enviarRegistroOposicion(interaction.client, code, getOposicion(code));
+                } catch (e) {
+                    console.error('[Oposiciones] No se pudo enviar el registro automático:', e && e.message ? e.message : e);
+                }
+
+                try {
                     const finContainer = new ContainerBuilder()
                         .setAccentColor(0x2b2d31)
                         .addTextDisplayComponents(
@@ -264,8 +276,12 @@ module.exports = [
                 try { await interaction.message.edit({ embeds: [], components: [] }); } catch {}
             }, 6 * 60 * 60 * 1000);
 
-            const { embed, rows } = buildEstadoCard(code, updated);
-            await interaction.editReply({ embeds: [embed], components: rows });
+            const final = getOposicion(code) || updated;
+            await interaction.editReply({
+                components: [buildOposicionPanel(code, final, { puedeGestionar: true })],
+                flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                allowedMentions: { parse: [] },
+            });
         },
     },
     {
@@ -294,7 +310,7 @@ module.exports = [
                 return replyError('Oposición no encontrada.');
             }
 
-            if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
+            if (!(await esGestorOposicion(interaction, oposicion))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'finalizar la convocatoria', motivo: 'este código no te pertenece' });
                 return replyError('Este código no te pertenece.');
             }
@@ -342,6 +358,15 @@ module.exports = [
             }
 
             updateOposicion(code, { estado: 'finalizada', fecha: fechaFinal, hora: horaFinal, fechaFin: now.toISOString() });
+            try {
+                const r = await enviarRegistroOposicion(interaction.client, code, getOposicion(code));
+                if (!r.ok) {
+                    logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'enviar el registro de la convocatoria', motivo: r.error || 'no se pudo enviar el registro' });
+                }
+            } catch (e) {
+                console.error('[Oposiciones] No se pudo enviar el registro:', e && e.message ? e.message : e);
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'enviar el registro de la convocatoria', motivo: 'error al enviar el registro' });
+            }
             const updated = getOposicion(code);
 
             try {
@@ -353,8 +378,11 @@ module.exports = [
                 }
             } catch {}
 
-            const { embed, rows } = buildEstadoCard(code, updated);
-            await interaction.editReply({ embeds: [embed], components: rows, allowedMentions: { parse: [] } });
+            await interaction.editReply({
+                components: [buildOposicionPanel(code, updated, { puedeGestionar: true })],
+                flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                allowedMentions: { parse: [] },
+            });
         },
     },
     {
@@ -373,7 +401,7 @@ module.exports = [
                 return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
-            if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
+            if (!(await esGestorOposicion(interaction, oposicion))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'cancelar la oposición', motivo: 'este código no te pertenece' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
@@ -506,7 +534,7 @@ module.exports = [
                 return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
-            if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
+            if (!(await esGestorOposicion(interaction, oposicion))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'desactivar las inscripciones', motivo: 'este código no te pertenece' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
@@ -568,7 +596,7 @@ module.exports = [
                 return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
             }
 
-            if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
+            if (!(await esGestorOposicion(interaction, oposicion))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'reactivar las inscripciones', motivo: 'este código no te pertenece' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)

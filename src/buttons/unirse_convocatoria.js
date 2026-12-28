@@ -126,8 +126,19 @@ module.exports = [
             const unidos = oposicion.unidos || [];
             if (!unidos.includes(interaction.user.id)) {
                 unidos.push(interaction.user.id);
-                updateOposicion(code, { unidos });
             }
+            const participantes = Array.isArray(oposicion.participantes) ? oposicion.participantes : [];
+            const yaApuntado = participantes.some(p => p && String(p.id) === String(interaction.user.id));
+            if (!yaApuntado) {
+                participantes.push({
+                    id: interaction.user.id,
+                    username: interaction.user.username,
+                    apodo: member.nickname || interaction.user.globalName || interaction.user.username,
+                    tipo: 'Opositor',
+                    seUnio: true,
+                });
+            }
+            updateOposicion(code, { unidos, participantes });
 
             const container = new ContainerBuilder()
                 .setAccentColor(0x81c784)

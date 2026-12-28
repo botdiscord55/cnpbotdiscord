@@ -8,6 +8,7 @@ const {
 const { loadDB, updateOposicion, getOposicion, deleteOposicion } = require('../database/oposiciones');
 const { envGuild, guildDeOposicion } = require('./servidores');
 const { fechaHoraMadrid, madridLocalAUtc } = require('./tiempoMadrid');
+const { enviarRegistroOposicion } = require('./registroOposicion');
 
 const GRACIA_MS = 6 * 60 * 60 * 1000;
 const SIN_FECHA_MS = 7 * 24 * 60 * 60 * 1000;
@@ -118,6 +119,12 @@ async function cerrarVencidas(client) {
                 fechaFin: ahoraFin.toISOString(),
                 motivoFinalizacion: v.motivoBD,
             });
+            try {
+                const reg = await enviarRegistroOposicion(client, op.code, getOposicion(op.code));
+                if (!reg.ok) console.log(`[Oposiciones] ⚠ Registro de ${op.code} no enviado: ${reg.error}`);
+            } catch (e) {
+                console.log(`[Oposiciones] ⚠ Error al enviar el registro de ${op.code}: ${e && e.message ? e.message : e}`);
+            }
             const enviado = await avisar(
                 client,
                 guildId,
@@ -170,6 +177,12 @@ async function cerrarOposicionManual(client, code) {
             hora,
             fechaFin: ahora.toISOString(),
         });
+        try {
+            const reg = await enviarRegistroOposicion(client, code, getOposicion(code));
+            if (!reg.ok) console.log(`[Oposiciones] ⚠ Registro de ${code} no enviado: ${reg.error}`);
+        } catch (e) {
+            console.log(`[Oposiciones] ⚠ Error al enviar el registro de ${code}: ${e && e.message ? e.message : e}`);
+        }
         await limpiarCanal(client, guildId);
         await avisar(
             client,

@@ -7,9 +7,29 @@ const {
     MessageFlagsBitField,
 } = require('discord.js');
 const { getSuspendidas, setSuspendidas, resetSuspendidas } = require('../database/suspendidas');
+const { loadDB, updateOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
-const { envGuild, rolesDe } = require('../utils/servidores');
+const { envGuild, rolesDe, guildDeOposicion } = require('../utils/servidores');
 const { esSuperior } = require('../utils/permisos');
+
+// Refleja el resultado en la convocatoria en curso del servidor, si existe.
+function registrarResultadoEnOposicionActiva(interaction, userId, resultado) {
+    try {
+        const db = loadDB();
+        const activa = Object.values(db)
+            .filter(o => o && guildDeOposicion(o) === interaction.guildId && o.estado === 'en_curso')
+            .sort((a, b) => new Date(b.fechaInicio || 0) - new Date(a.fechaInicio || 0))[0];
+        if (!activa) return;
+        const resultados = { ...(activa.resultados || {}) };
+        resultados[String(userId)] = {
+            ...(resultados[String(userId)] || {}),
+            resultado,
+            actualizadoPor: interaction.user.id,
+            actualizadoEn: new Date().toISOString(),
+        };
+        updateOposicion(activa.code, { resultados });
+    } catch {}
+}
 
 module.exports = {
     subcommand: 'resultado',
@@ -115,6 +135,7 @@ module.exports = {
             }
 
             resetSuspendidas(targetUser.id);
+            registrarResultadoEnOposicionActiva(interaction, targetUser.id, 'aprobado');
 
             const currentNick = member.nickname || targetUser.username;
             const nombrePersonaje = currentNick.includes('|') ? currentNick.split('|').slice(1).join('|').trim() : currentNick;
@@ -161,6 +182,7 @@ module.exports = {
             const teniaSuspendida1 = tieneAlguno(idsSuspendida1);
             const count = Math.min(2, Math.max(prevCount + 1, teniaSuspendida1 ? 2 : 1));
             setSuspendidas(targetUser.id, count);
+            registrarResultadoEnOposicionActiva(interaction, targetUser.id, 'suspendido');
 
             for (const roleId of idsEnOposiciones) {
                 if (member.roles.cache.has(roleId)) {
