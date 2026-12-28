@@ -16,7 +16,8 @@ const { logAction } = require('../utils/actionLog');
 const { esTestMsg } = require('../database/testmsgs');
 const { envGuild, rolesDe } = require('../utils/servidores');
 
-const { buildPlantillaCard, esInstructor } = require('../utils/plantillaCard');
+const { buildPlantillaCard } = require('../utils/plantillaCard');
+const { esInstructor } = require('../utils/plantillasCard');
 
 async function tryRecoverPlantilla(interaction, plantillaId) {
     try {
