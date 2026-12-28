@@ -15,7 +15,6 @@ const { evaluarPlantilla } = require('../utils/evaluator');
 const { createVeto, deleteVeto } = require('../database/vetos');
 const { logAction } = require('../utils/actionLog');
 const { envGuild, tieneRol, rolesDe } = require('../utils/servidores');
-const { actualizarPanel } = require('../utils/panelResultados');
 const { colorDe } = require('../utils/vetoGravedad');
 
 const EMOJI_MAP = {
@@ -438,6 +437,5 @@ module.exports = {
             flags: MessageFlagsBitField.Flags.IsComponentsV2,
             allowedMentions: { parse: [] },
         });
-        await actualizarPanel(interaction.client, interaction);
     },
 };

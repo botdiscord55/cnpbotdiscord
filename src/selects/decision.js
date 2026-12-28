@@ -17,7 +17,6 @@ const { esDuenio, tienePermisoRol } = require('../utils/permisos');
 
 const { buildPlantillaCard } = require('../utils/plantillaCard');
 const { nuevoCodigoReconocimiento, lineaReconocimiento } = require('../utils/reconocimiento');
-const { actualizarPanel } = require('../utils/panelResultados');
 
 module.exports = [
     {
@@ -131,8 +130,6 @@ module.exports = [
                     flags: MessageFlagsBitField.Flags.IsComponentsV2,
                     allowedMentions: { parse: [] },
                 });
-
-                if (!esTest) await actualizarPanel(interaction.client, interaction);
 
                 if (!esTest) {
                     try {
