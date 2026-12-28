@@ -43,7 +43,7 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 ### CK, roles y administración
 - `/tramitar ck`: tramita el Character Kill de un usuario y actualiza roles/apodo.
 - `/otorgar rol` y `/revocar rol`: gestionan roles de plantilla u oposición configurados.
-- `!plantillas ver [@usuario]`, `!plantillas vertotal`: consulta de plantillas por instructores.
+- `/plantilla ver`: consulta de plantillas por instructores (usuario obligatorio o `todo`).
 - `!cambiarapodo @usuario <apodo>`: cambio de apodo por superiores/instructores.
 - `!comandos`: envía por MD la lista de comandos disponibles.
 - Logs de auditoría de comandos, acciones y errores en el canal de logs.
@@ -65,12 +65,12 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 | `/otorgar rol` | Concede un rol de plantilla/oposición | Superiores |
 | `/revocar rol` | Retira un rol de plantilla/oposición | Superiores |
 | `/tramitar ck` | Tramita el CK de un usuario | Superiores |
+| `/plantilla ver` | Plantillas de un usuario o `todo` (obligatorio: usuario o `todo`) | Instructores |
 
 ### Comandos por prefijo (`!`)
-- `!plantillas ver [@usuario]`
-- `!plantillas vertotal`
 - `!cambiarapodo @usuario <apodo>`
 - `!comandos`
+- `!plantillas ...` responde con el aviso de usar `/plantilla ver`
 
 ---
 
@@ -118,7 +118,7 @@ node src/index.js             # inicia el bot
 
 También puedes usar `npm start` (ejecuta `index.js` en la raíz, que carga `src/index.js`) o el script `Iniciar Bot CNP.bat` de Windows.
 
-> `deploy-commands.js` borra los comandos globales y los comandos antiguos del servidor `GUILD_ID`, publica los comandos actuales en ese servidor y sincroniza `/veto` en `GUILD_PRINCIPAL` sin borrar los demás comandos del servidor principal. Requiere `DISCORD_TOKEN`, `CLIENT_ID` y `GUILD_ID`.
+> `deploy-commands.js` borra los comandos globales y los comandos antiguos del servidor `GUILD_ID`, publica los comandos actuales en ese servidor y sincroniza `/veto` y `/plantilla` en `GUILD_PRINCIPAL` sin borrar los demás comandos del servidor principal. Requiere `DISCORD_TOKEN`, `CLIENT_ID` y `GUILD_ID`.
 
 ---
 

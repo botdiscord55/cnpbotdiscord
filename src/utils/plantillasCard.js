@@ -200,7 +200,7 @@ function buildPlantillasCard(targetUserId, opts = {}) {
 
         const hint = opts.instructor
             ? '-# Cuando reclames, aceptes o deniegues una plantilla, aparecerá aquí tu registro de actividad.'
-            : '-# Si querías ver a otro usuario: `!plantillas ver @usuario` (o su ID de Discord).';
+            : '-# Para ver a otro usuario: `/plantilla ver usuario:@usuario`.';
 
         const container = new ContainerBuilder()
             .setAccentColor(0xfee75c)

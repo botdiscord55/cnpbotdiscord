@@ -49,20 +49,21 @@ const rest = new REST({ version: '10' }).setToken(DISCORD_TOKEN);
 
         console.log(`${data.length} comandos desplegados correctamente.`);
 
-        // El servidor principal debe tener /veto aunque los comandos se desplieguen
-        // en el servidor de pruebas. Se fusiona con los comandos actuales para no
-        // borrar los que ya existan allí.
-        const vetoCommand = commands.find(c => c.name === 'veto');
-        if (vetoCommand && GUILD_PRINCIPAL && GUILD_PRINCIPAL !== GUILD_ID) {
+        // El servidor principal debe tener /veto y /plantilla aunque los comandos
+        // se desplieguen en el servidor de pruebas. Se fusiona con los comandos
+        // actuales para no borrar los que ya existan allí.
+        const sincronizar = commands.filter(c => c.name === 'veto' || c.name === 'plantilla');
+        if (sincronizar.length && GUILD_PRINCIPAL && GUILD_PRINCIPAL !== GUILD_ID) {
+            const nombres = new Set(sincronizar.map(c => c.name));
             const actuales = await rest.get(
                 Routes.applicationGuildCommands(CLIENT_ID, GUILD_PRINCIPAL),
             );
-            const otros = actuales.filter(c => c.name !== 'veto');
+            const otros = actuales.filter(c => !nombres.has(c.name));
             await rest.put(
                 Routes.applicationGuildCommands(CLIENT_ID, GUILD_PRINCIPAL),
-                { body: [...otros, vetoCommand] },
+                { body: [...otros, ...sincronizar] },
             );
-            console.log('Comando /veto sincronizado en el servidor principal.');
+            console.log(`Comandos ${sincronizar.map(c => '/' + c.name).join(', ')} sincronizados en el servidor principal.`);
         }
     } catch (error) {
         console.error(error);

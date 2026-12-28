@@ -25,6 +25,12 @@ function commandExtra(interaction) {
             const r = interaction.options.getString('resultado');
             if (u && r) return `<@${u.id}>: **${r}**`;
         }
+        if (interaction.commandName === 'plantilla') {
+            const u = interaction.options.getUser('usuario');
+            const todo = interaction.options.getString('todo');
+            if (u) return `usuario: <@${u.id}>`;
+            if (todo) return 'todo';
+        }
     } catch {}
     return '';
 }
