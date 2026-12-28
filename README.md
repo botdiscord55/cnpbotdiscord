@@ -43,7 +43,7 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 ### CK, roles y administración
 - `/tramitar ck`: tramita el Character Kill de un usuario y actualiza roles/apodo.
 - `/otorgar rol` y `/revocar rol`: gestionan roles de plantilla u oposición configurados.
-- `/plantilla ver`: consulta de plantillas por instructores (usuario obligatorio o `todo`).
+- `/plantilla ver`: consulta de plantillas por instructores con autocompletado (elige un usuario o `todo`).
 - `!cambiarapodo @usuario <apodo>`: cambio de apodo por superiores/instructores.
 - `!comandos`: envía por MD la lista de comandos disponibles.
 - Logs de auditoría de comandos, acciones y errores en el canal de logs.
@@ -65,7 +65,7 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 | `/otorgar rol` | Concede un rol de plantilla/oposición | Superiores |
 | `/revocar rol` | Retira un rol de plantilla/oposición | Superiores |
 | `/tramitar ck` | Tramita el CK de un usuario | Superiores |
-| `/plantilla ver` | Plantillas de un usuario o `todo` (obligatorio: usuario o `todo`) | Instructores |
+| `/plantilla ver` | Historial de un usuario o `todo` (opción `objetivo` obligatoria con autocompletado) | Instructores |
 
 ### Comandos por prefijo (`!`)
 - `!cambiarapodo @usuario <apodo>`
@@ -112,13 +112,12 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 
 ```bash
 npm install
-node src/deploy-commands.js   # registra los comandos de barra en GUILD_ID
-node src/index.js             # inicia el bot
+node src/index.js             # inicia el bot y sincroniza los comandos de barra
 ```
 
 También puedes usar `npm start` (ejecuta `index.js` en la raíz, que carga `src/index.js`) o el script `Iniciar Bot CNP.bat` de Windows.
 
-> `deploy-commands.js` borra los comandos globales y los comandos antiguos del servidor `GUILD_ID`, publica los comandos actuales en ese servidor y sincroniza `/veto` y `/plantilla` en `GUILD_PRINCIPAL` sin borrar los demás comandos del servidor principal. Requiere `DISCORD_TOKEN`, `CLIENT_ID` y `GUILD_ID`.
+> Al arrancar, el bot sincroniza automáticamente los comandos de barra en `GUILD_ID` y `/veto` y `/plantilla` en `GUILD_PRINCIPAL` sin borrar los demás comandos del servidor principal. `node src/deploy-commands.js` sigue disponible para forzar el despliegue y limpiar los comandos globales. Requiere `DISCORD_TOKEN`, `CLIENT_ID` y `GUILD_ID`.
 
 ---
 

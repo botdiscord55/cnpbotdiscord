@@ -12,7 +12,12 @@ function denyContainer(texto) {
         );
 }
 
-async function deny(interaction, key, texto = 'Solo los **Agentes de la CNP** pueden ver estos registros.', motivo = 'no tiene el rol de Agente CNP') {
+async function puedeVerRegistros(ctx) {
+    if (await esInstructor(ctx)) return true;
+    return esAgenteCnp(ctx);
+}
+
+async function deny(interaction, key, texto = 'Solo los **Agentes de la CNP** o **instructores** pueden ver estos registros.', motivo = 'no tiene rol de Agente CNP ni de instructor') {
     logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: resolveActionNombre(interaction, key), motivo });
     return interaction.reply({
         components: [denyContainer(texto)],
@@ -50,7 +55,7 @@ module.exports = [
         customId: 'plantillas_reg_',
         execute: async (interaction) => {
             const userId = interaction.customId.replace('plantillas_reg_', '');
-            if (!(await esAgenteCnp(interaction))) return deny(interaction, 'plantillas_reg_');
+            if (!(await puedeVerRegistros(interaction))) return deny(interaction, 'plantillas_reg_');
 
             await show(interaction, () => buildRegistrosCard(userId, 'total', 0));
         },
@@ -59,7 +64,7 @@ module.exports = [
         customId: 'plantillas_nav_',
         execute: async (interaction) => {
             const { userId, period, page } = parseNav(interaction.customId);
-            if (!(await esAgenteCnp(interaction))) return deny(interaction, 'plantillas_nav_');
+            if (!(await puedeVerRegistros(interaction))) return deny(interaction, 'plantillas_nav_');
 
             await show(interaction, () => buildRegistrosCard(userId, period, page));
         },
@@ -68,7 +73,7 @@ module.exports = [
         customId: 'plantillas_back_',
         execute: async (interaction) => {
             const userId = interaction.customId.replace('plantillas_back_', '');
-            if (!(await esAgenteCnp(interaction))) return deny(interaction, 'plantillas_back_');
+            if (!(await puedeVerRegistros(interaction))) return deny(interaction, 'plantillas_back_');
 
             await show(interaction, () => buildPlantillasCard(userId, { instructor: userId === interaction.user.id }));
         },

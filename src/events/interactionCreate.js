@@ -26,6 +26,15 @@ function commandExtra(interaction) {
             if (u && r) return `<@${u.id}>: **${r}**`;
         }
         if (interaction.commandName === 'plantilla') {
+            const objetivo = interaction.options.getString('objetivo');
+            if (objetivo) {
+                const limpio = objetivo.trim();
+                if (/^todo$/i.test(limpio)) return 'todo';
+                const m = limpio.match(/^<@!?(\d+)>$/);
+                if (m) return `usuario: <@${m[1]}>`;
+                if (/^\d{15,21}$/.test(limpio)) return `usuario: <@${limpio}>`;
+                return `objetivo: ${limpio}`;
+            }
             const u = interaction.options.getUser('usuario');
             const todo = interaction.options.getString('todo');
             if (u) return `usuario: <@${u.id}>`;
@@ -38,6 +47,18 @@ function commandExtra(interaction) {
 module.exports = {
     name: Events.InteractionCreate,
     async execute(interaction) {
+        if (interaction.isAutocomplete()) {
+            const command = interaction.client.commands.get(interaction.commandName);
+            if (!command || typeof command.autocomplete !== 'function') return;
+            try {
+                await command.autocomplete(interaction);
+            } catch (error) {
+                console.error(error);
+                await interaction.respond([]).catch(() => {});
+            }
+            return;
+        }
+
         if (interaction.isChatInputCommand()) {
             const command = interaction.client.commands.get(interaction.commandName);
             if (!command) return;

@@ -134,6 +134,9 @@ async function loginConReintentos() {
         }
     }
 }
+// Actualiza los comandos de barra al arrancar (sin bloquear el login).
+const { sincronizarAlArrancar } = require('./utils/registrarComandos');
+sincronizarAlArrancar();
 loginConReintentos();
 
 const { initConsole } = require('./console');

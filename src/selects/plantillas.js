@@ -1,5 +1,5 @@
 const { ContainerBuilder, TextDisplayBuilder, MessageFlagsBitField } = require('discord.js');
-const { buildRegistrosCard, esAgenteCnp } = require('../utils/plantillasCard');
+const { buildRegistrosCard, esAgenteCnp, esInstructor } = require('../utils/plantillasCard');
 const { track } = require('../utils/plantillasLive');
 const { programarBorrado } = require('../utils/tempMsg');
 const { logAction, resolveActionNombre } = require('../utils/actionLog');
@@ -11,12 +11,12 @@ module.exports = [
             const userId = interaction.customId.replace('plantillas_period_', '');
             const period = interaction.values[0];
 
-            if (!(await esAgenteCnp(interaction))) {
-                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: resolveActionNombre(interaction, 'plantillas_period_'), motivo: 'no tiene el rol de Agente CNP' });
+            if (!(await esAgenteCnp(interaction)) && !(await esInstructor(interaction))) {
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: resolveActionNombre(interaction, 'plantillas_period_'), motivo: 'no tiene rol de Agente CNP ni de instructor' });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Solo los **Agentes de la CNP** pueden ver estos registros.`)
+                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Solo los **Agentes de la CNP** o **instructores** pueden ver estos registros.`)
                     );
                 return interaction.reply({
                     components: [errorContainer],
