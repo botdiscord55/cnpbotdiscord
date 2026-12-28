@@ -16,6 +16,7 @@ const { envGuild, rolesDe } = require('../utils/servidores');
 const { esDuenio, tienePermisoRol } = require('../utils/permisos');
 
 const { buildPlantillaCard } = require('../utils/plantillaCard');
+const { nuevoCodigoReconocimiento, lineaReconocimiento } = require('../utils/reconocimiento');
 
 module.exports = [
     {
@@ -103,13 +104,15 @@ module.exports = [
                     }
                 }
 
-                updatePlantilla(plantillaId, {
+                const codigoReconocimiento = plantilla.codigoReconocimiento || nuevoCodigoReconocimiento('aceptada');
+                const resuelta = updatePlantilla(plantillaId, {
                     estado: 'aceptada',
                     aceptadaPor: interaction.user.id,
                     aceptadaTag: interaction.user.tag,
                     aceptadaNickname: nickname,
                     fechaAceptacion: new Date().toISOString(),
-                });
+                    codigoReconocimiento,
+                }) || { ...plantilla, estado: 'aceptada', codigoReconocimiento };
 
                 resolverReclamacion(plantillaId, {
                     estado: 'aceptada',
@@ -118,7 +121,7 @@ module.exports = [
                     resueltaNickname: nickname,
                 });
 
-                const card = buildPlantillaCard(plantilla, {
+                const card = buildPlantillaCard(resuelta, {
                     footerText: `<:${process.env.emoji_greentick}> Solicitud Aceptada por ${nickname}`,
                     color: 0x81c784,
                 });
@@ -131,10 +134,11 @@ module.exports = [
                 if (!esTest) {
                     try {
                         const canalResultados = await interaction.client.channels.fetch(envGuild(interaction, 'canalresultados_plantillasenviadas'));
+                        const linea = lineaReconocimiento(resuelta);
                         const acceptContainer = new ContainerBuilder()
                             .setAccentColor(0x81c784)
                             .addTextDisplayComponents(
-                                new TextDisplayBuilder().setContent(`## <:${process.env.emoji_greentick}> PLANTILLA ACEPTADA\n<@${plantilla.userId}>, su plantilla para el acceso a la **Escala Básica** del **Cuerpo Nacional de Policía** ha sido aceptada.\n-# Le recomendamos revisar el <#${envGuild(interaction, 'canalmaterial_estudio')}> y <#${envGuild(interaction, 'canaloposiciones')}>. ¡Mucha suerte!`)
+                                new TextDisplayBuilder().setContent(`## <:${process.env.emoji_greentick}> PLANTILLA ACEPTADA\n<@${plantilla.userId}>, su plantilla para el acceso a la **Escala Básica** del **Cuerpo Nacional de Policía** ha sido aceptada.\n-# Le recomendamos revisar el <#${envGuild(interaction, 'canalmaterial_estudio')}> y <#${envGuild(interaction, 'canaloposiciones')}>. ¡Mucha suerte!${linea ? `\n${linea}` : ''}`)
                             );
                         await canalResultados.send({
                             components: [acceptContainer],

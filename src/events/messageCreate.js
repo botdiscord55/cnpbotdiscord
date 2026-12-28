@@ -1,7 +1,6 @@
-const { Events, EmbedBuilder, MessageFlagsBitField, PermissionsBitField } = require('discord.js');
+const { Events, EmbedBuilder, PermissionsBitField } = require('discord.js');
 const { logAction } = require('../utils/actionLog');
-const { buildPlantillasCard, buildVertotalCard, esInstructor } = require('../utils/plantillasCard');
-const { track } = require('../utils/plantillasLive');
+const { esInstructor } = require('../utils/plantillasCard');
 const { programarBorrado } = require('../utils/tempMsg');
 const { esDuenio, tienePermisoRol } = require('../utils/permisos');
 
@@ -47,74 +46,25 @@ function encolarCambioApodo(guildId, tarea) {
     })();
 }
 
-async function handlePlantillas(message, args) {
+async function handlePlantillas(message) {
     if (!(await esInstructor(message))) return;
 
     try { await message.delete(); } catch {}
 
-    const sub = (args[0] || '').toLowerCase();
-    const usage = '**Uso:** `!plantillas ver` (tu registro) · `!plantillas ver @usuario` · `!plantillas vertotal` — vertotal muestra las estadísticas globales.';
-
-    if (sub === 'vertotal') {
-        const { container, stats } = buildVertotalCard();
-        const sent = await message.channel.send({
-            components: [container],
-            flags: MessageFlagsBitField.Flags.IsComponentsV2,
-            allowedMentions: { parse: [] },
-        });
-        programarBorrado(sent);
-        logAction(message, {
-            tipo: 'comando',
-            estado: 'ok',
-            nombre: '!plantillas vertotal',
-            extra: `total: ${stats.total} · aceptadas: ${stats.counts.aceptada} · denegadas: ${stats.counts.denegada} · pendientes: ${stats.counts.pendiente}`,
-        });
-        return;
-    }
-
-    if (sub !== 'ver') {
-        logAction(message, { tipo: 'comando', estado: 'warning', nombre: '!plantillas', motivo: 'subcomando no válido' });
-        return message.channel.send({ content: usage, allowedMentions: { parse: [] } });
-    }
-
-    const mention = message.mentions.users.first();
-    const rawId = (args[1] || '').trim();
-    if (!mention && rawId && !/^\d{15,21}$/.test(rawId)) {
-        logAction(message, { tipo: 'comando', estado: 'warning', nombre: '!plantillas ver', motivo: `no se pudo reconocer al usuario "${rawId}"` });
-        return message.channel.send({
-            content: `No pude reconocer a **${rawId}**. Mencionalo con \`@usuario\` o usa su ID de Discord.\n${usage}`,
-            allowedMentions: { parse: [] },
-        });
-    }
-    const target = mention || (rawId ? { id: rawId } : { id: message.author.id });
-
-    const { container, plantillas, counts, actividad } = buildPlantillasCard(target.id, { instructor: true });
-
-    if (!plantillas.length && !actividad) {
-        logAction(message, { tipo: 'comando', estado: 'warning', nombre: '!plantillas ver', motivo: `el usuario ${target.id} no tiene plantillas registradas` });
-    }
-
-    await message.channel.send({
-        components: [container],
-        flags: MessageFlagsBitField.Flags.IsComponentsV2,
+    const sent = await message.channel.send({
+        content: '**Registro de plantillas:** `!plantillas ver` y `!plantillas vertotal` ya no se usan.\n' +
+            'Busca en el canal con **Ctrl + F** usando el **ID de reconocimiento** de cada resolución:\n' +
+            '`ACE-XXXXXX` → aceptadas · `DEN-XXXXXX` → denegadas\n' +
+            'Aparece en la tarjeta de la plantilla y en el aviso del canal de resultados.',
         allowedMentions: { parse: [] },
-    })
-        .then(sent => {
-            track(message.client, sent, () => ({ components: [buildPlantillasCard(target.id, { instructor: true }).container] }));
-            programarBorrado(sent);
-        });
-
-    if (plantillas.length || actividad) {
-        const partes = [];
-        if (plantillas.length && counts) partes.push(`aceptadas: ${counts.aceptada}, denegadas: ${counts.denegada}, pendientes: ${counts.pendiente}`);
-        if (actividad) partes.push(`gestionadas: ${actividad}`);
-        logAction(message, {
-            tipo: 'comando',
-            estado: 'ok',
-            nombre: '!plantillas ver',
-            extra: `sobre <@${target.id}> — ${partes.join(' · ')}`,
-        });
-    }
+    });
+    programarBorrado(sent);
+    logAction(message, {
+        tipo: 'comando',
+        estado: 'ok',
+        nombre: '!plantillas',
+        extra: 'aviso de búsqueda por ID de reconocimiento',
+    });
 }
 
 function buildComandosEmbed() {
@@ -123,8 +73,7 @@ function buildComandosEmbed() {
         .setColor(0x81c784)
         .addFields(
             { name: '!cambiarapodo @usuario <apodo>', value: 'Cambia el apodo de alguien.', inline: false },
-            { name: '!plantillas ver [@usuario]', value: 'Mira tus plantillas o las de la persona que menciones.', inline: false },
-            { name: '!plantillas vertotal', value: 'Números totales de plantillas. Solo instructores.', inline: false },
+            { name: 'Buscar plantillas con Ctrl + F', value: 'Usa `ACE-XXXXXX` para aceptadas o `DEN-XXXXXX` para denegadas (ID de reconocimiento en cada tarjeta y aviso de resultados).', inline: false },
             { name: '!comandos', value: 'Te manda esta lista por privado.', inline: false }
         );
 }
@@ -137,7 +86,7 @@ module.exports = {
         if (message.content.startsWith('!')) {
             const raw = message.content.slice(1).trim().split(/ +/);
             if ((raw[0] || '').toLowerCase() === 'plantillas') {
-                return handlePlantillas(message, raw.slice(1));
+                return handlePlantillas(message);
             }
         }
 

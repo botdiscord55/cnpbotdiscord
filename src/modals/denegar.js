@@ -11,6 +11,7 @@ const { logAction } = require('../utils/actionLog');
 const { envGuild, rolesDe } = require('../utils/servidores');
 
 const { buildPlantillaCard } = require('../utils/plantillaCard');
+const { nuevoCodigoReconocimiento, lineaReconocimiento } = require('../utils/reconocimiento');
 
 module.exports = [
     {
@@ -77,7 +78,8 @@ module.exports = [
                 }
             }
 
-            updatePlantilla(plantillaId, {
+            const codigoReconocimiento = plantilla.codigoReconocimiento || nuevoCodigoReconocimiento('denegada');
+            const resuelta = updatePlantilla(plantillaId, {
                 estado: 'denegada',
                 denegadaPor: interaction.user.id,
                 denegadaTag: interaction.user.tag,
@@ -85,7 +87,8 @@ module.exports = [
                 fechaDenegacion: new Date().toISOString(),
                 motivo,
                 intentos,
-            });
+                codigoReconocimiento,
+            }) || { ...plantilla, estado: 'denegada', motivo, intentos, codigoReconocimiento };
 
             resolverReclamacion(plantillaId, {
                 estado: 'denegada',
@@ -94,7 +97,7 @@ module.exports = [
                 resueltaNickname: nickname,
             });
 
-            const card = buildPlantillaCard(plantilla, {
+            const card = buildPlantillaCard(resuelta, {
                 footerText: `<:${process.env.emoji_redtick}> Solicitud Denegada por ${nickname}`,
                 motivo,
                 color: 0xed4245,
@@ -119,10 +122,11 @@ module.exports = [
                     if (!canalId) throw new Error('canal de resultados no configurado');
                     const canalResultados = await interaction.client.channels.fetch(canalId);
                     if (!canalResultados) throw new Error('canal de resultados no encontrado');
+                    const linea = lineaReconocimiento(resuelta);
                     const denyContainer = new ContainerBuilder()
                         .setAccentColor(0xed4245)
                         .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent(`## <:${process.env.emoji_redtick}> PLANTILLA DENEGADA\n<@${plantilla.userId}>, su plantilla para el acceso a la **Escala Básica** del **Cuerpo Nacional de Policía** ha sido denegada. Tras la revisión de la plantilla aplicada a la CNP, hemos observado que el candidato no ha superado satisfactoriamente todos los criterios de evaluación establecidos. Para poder continuar con el proceso, el instructor encargado de revisar la plantilla dejará una anotación detallando los principales errores detectados. Recomendamos encarecidamente revisar dichas observaciones y aplicar los consejos indicados para futuras evaluaciones. ${intentos === 1 ? '**Te queda 1 intento.**' : '**Te has quedado sin intentos (2/2). No podrás volver a enviar plantillas.**'}`)
+                            new TextDisplayBuilder().setContent(`## <:${process.env.emoji_redtick}> PLANTILLA DENEGADA\n<@${plantilla.userId}>, su plantilla para el acceso a la **Escala Básica** del **Cuerpo Nacional de Policía** ha sido denegada. Tras la revisión de la plantilla aplicada a la CNP, hemos observado que el candidato no ha superado satisfactoriamente todos los criterios de evaluación establecidos. Para poder continuar con el proceso, el instructor encargado de revisar la plantilla dejará una anotación detallando los principales errores detectados. Recomendamos encarecidamente revisar dichas observaciones y aplicar los consejos indicados para futuras evaluaciones. ${intentos === 1 ? '**Te queda 1 intento.**' : '**Te has quedado sin intentos (2/2). No podrás volver a enviar plantillas.**'}${linea ? `\n${linea}` : ''}`)
                         )
                         .addSeparatorComponents(
                             new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)
