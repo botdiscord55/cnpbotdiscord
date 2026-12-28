@@ -18,6 +18,7 @@ const { envGuild, rolesDe } = require('../utils/servidores');
 
 const { buildPlantillaCard } = require('../utils/plantillaCard');
 const { esInstructor } = require('../utils/plantillasCard');
+const { actualizarPanel } = require('../utils/panelResultados');
 
 async function tryRecoverPlantilla(interaction, plantillaId) {
     try {
@@ -189,6 +190,8 @@ module.exports = [
                         fechaRetirada: new Date().toISOString(),
                         motivo: 'Solicitante sin intentos (2/2). Retirada automáticamente.',
                     });
+
+                    if (plantilla.test !== true) await actualizarPanel(interaction.client, interaction);
 
                     const warnContainer = new ContainerBuilder()
                         .setAccentColor(0xfee75c)

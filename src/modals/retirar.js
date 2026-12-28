@@ -7,6 +7,7 @@ const { getPlantilla, updatePlantilla } = require('../database/plantillas');
 const { resolverReclamacion } = require('../database/reclamaciones');
 const { logAction } = require('../utils/actionLog');
 const { esInstructor } = require('../utils/plantillasCard');
+const { actualizarPanel } = require('../utils/panelResultados');
 
 module.exports = [
     {
@@ -64,6 +65,8 @@ module.exports = [
                 resueltaPor: interaction.user.id,
                 resueltaTag: interaction.user.tag,
             });
+
+            if (plantilla.test !== true) await actualizarPanel(interaction.client, interaction);
 
             await interaction.message.delete().catch(() => {});
 
