@@ -52,10 +52,8 @@ async function handlePlantillas(message) {
     try { await message.delete(); } catch {}
 
     const sent = await message.channel.send({
-        content: '**Registro de plantillas:** usa el comando `/plantilla ver`:\n' +
-            '• `/plantilla ver usuario:@usuario` → plantillas de esa persona\n' +
-            '• `/plantilla ver todo:Todo` → estadísticas globales\n' +
-            'También puedes buscar en el canal con **Ctrl + F** por el **ID de reconocimiento**:\n' +
+        content: '**Registro de plantillas:** `!plantillas ver` y `!plantillas vertotal` ya no se usan.\n' +
+            'Busca en el canal con **Ctrl + F** usando el **ID de reconocimiento** de cada resolución:\n' +
             '`ACE-XXXXXX` → aceptadas · `DEN-XXXXXX` → denegadas\n' +
             'Aparece en la tarjeta de la plantilla y en el aviso del canal de resultados.',
         allowedMentions: { parse: [] },
@@ -75,8 +73,6 @@ function buildComandosEmbed() {
         .setColor(0x81c784)
         .addFields(
             { name: '!cambiarapodo @usuario <apodo>', value: 'Cambia el apodo de alguien.', inline: false },
-            { name: '/plantilla ver usuario:@usuario', value: 'Mira las plantillas de esa persona. Solo instructores.', inline: false },
-            { name: '/plantilla ver todo:Todo', value: 'Mira las estadísticas globales de plantillas. Solo instructores.', inline: false },
             { name: 'Buscar plantillas con Ctrl + F', value: 'Usa `ACE-XXXXXX` para aceptadas o `DEN-XXXXXX` para denegadas (ID de reconocimiento en cada tarjeta y aviso de resultados).', inline: false },
             { name: '!comandos', value: 'Te manda esta lista por privado.', inline: false }
         );

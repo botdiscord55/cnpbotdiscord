@@ -5,7 +5,9 @@ const { GUILD_PRINCIPAL } = require('./servidores');
 
 // Comandos que también deben existir en el servidor principal aunque el
 // despliegue normal apunte al servidor de pruebas.
-const COMANDOS_PRINCIPAL = ['veto', 'plantilla'];
+const COMANDOS_PRINCIPAL = ['veto'];
+// Comandos retirados que deben quitarse del servidor principal al fusionar.
+const COMANDOS_RETIRADOS = ['plantilla'];
 
 function cargarComandos() {
     const commands = [];
@@ -20,13 +22,13 @@ function cargarComandos() {
     return commands;
 }
 
-async function sincronizarGuild(rest, clientId, guildId, commands, { fusionar = false } = {}) {
+async function sincronizarGuild(rest, clientId, guildId, commands, { fusionar = false, quitar = [] } = {}) {
     const route = Routes.applicationGuildCommands(clientId, guildId);
     if (!fusionar) {
         return rest.put(route, { body: commands });
     }
     const actuales = await rest.get(route);
-    const nombres = new Set(commands.map(c => c.name));
+    const nombres = new Set([...commands.map(c => c.name), ...quitar]);
     const otros = (actuales || []).filter(c => c && !nombres.has(c.name));
     return rest.put(route, { body: [...otros, ...commands] });
 }
@@ -54,7 +56,9 @@ async function registrarComandos(opciones = {}) {
     if (guildPrincipal && guildPrincipal !== guildId) {
         principal = commands.filter(c => COMANDOS_PRINCIPAL.includes(c.name));
         if (principal.length) {
-            await sincronizarGuild(rest, clientId, guildPrincipal, principal, { fusionar: true });
+            await sincronizarGuild(rest, clientId, guildPrincipal, principal, { fusionar: true, quitar: COMANDOS_RETIRADOS });
+        } else {
+            await sincronizarGuild(rest, clientId, guildPrincipal, [], { fusionar: true, quitar: COMANDOS_RETIRADOS });
         }
     }
 

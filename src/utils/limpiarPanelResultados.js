@@ -3,7 +3,7 @@ const path = require('path');
 
 const RUTA_PANEL = path.join(__dirname, '..', 'database', 'panelResultados.json');
 
-// Elimina el mensaje fijado heredado de totales de plantillas (sustituido por /plantilla ver).
+// Elimina el mensaje fijado heredado de totales de plantillas.
 async function limpiarPanelResultados(client, { ruta = RUTA_PANEL } = {}) {
     let limpiados = 0;
     try {

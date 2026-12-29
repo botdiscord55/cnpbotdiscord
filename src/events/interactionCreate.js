@@ -1,6 +1,5 @@
 const { Events, MessageFlagsBitField } = require('discord.js');
 const { logAction, chatNombre, resolveActionNombre, skipSuccess, actionExtra } = require('../utils/actionLog');
-const { programarBorrado } = require('../utils/tempMsg');
 
 function errorReply(interaction, text) {
     const reply = { content: text, flags: MessageFlagsBitField.Flags.Ephemeral };
@@ -35,21 +34,6 @@ function commandExtra(interaction) {
                 const c = interaction.options.getString('codigo');
                 return c ? `código: ${c.toUpperCase()}` : '';
             }
-        }
-        if (interaction.commandName === 'plantilla') {
-            const objetivo = interaction.options.getString('objetivo');
-            if (objetivo) {
-                const limpio = objetivo.trim();
-                if (/^todo$/i.test(limpio)) return 'todo';
-                const m = limpio.match(/^<@!?(\d+)>$/);
-                if (m) return `usuario: <@${m[1]}>`;
-                if (/^\d{15,21}$/.test(limpio)) return `usuario: <@${limpio}>`;
-                return `objetivo: ${limpio}`;
-            }
-            const u = interaction.options.getUser('usuario');
-            const todo = interaction.options.getString('todo');
-            if (u) return `usuario: <@${u.id}>`;
-            if (todo) return 'todo';
         }
     } catch {}
     return '';
@@ -112,10 +96,6 @@ module.exports = {
             }
         }
         if (!handler) return;
-
-        if (customId.startsWith('plantillas_') && (interaction.isButton() || interaction.isStringSelectMenu()) && interaction.message) {
-            try { programarBorrado(interaction.message); } catch {}
-        }
 
         const nombre = resolveActionNombre(interaction, key);
         try {

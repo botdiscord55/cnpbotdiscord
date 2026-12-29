@@ -18,7 +18,7 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
   - Aceptada: `PA | Nombre`, rol de plantilla aceptada y retirada de roles de denegada/sin plantilla.
   - Denegada: `PR 1/2 | Nombre` o `PR 2/2 | Nombre` según la escala e intentos.
 - Detección de menores de 14 años: denegación automática y veto por edad OOC insuficiente.
-- Historial por usuario, estadísticas globales, exportación CSV/JSON y limpieza automática de tarjetas temporales.
+- Historial de resoluciones por ID de reconocimiento (`ACE-XXXXXX` / `DEN-XXXXXX`) en el canal de registros.
 
 ### Vetos académicos
 - `/veto academico` para aplicar un veto con motivo y duración (`7d`, `2h`, `30m`, `1w`, `1y` o indefinido).
@@ -45,7 +45,6 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 ### CK, roles y administración
 - `/tramitar ck`: tramita el Character Kill de un usuario y actualiza roles/apodo.
 - `/otorgar rol` y `/revocar rol`: gestionan roles de plantilla u oposición configurados.
-- `/plantilla ver`: consulta de plantillas por instructores con autocompletado (elige un usuario o `todo`).
 - `!cambiarapodo @usuario <apodo>`: cambio de apodo por superiores/instructores.
 - `!comandos`: envía por MD la lista de comandos disponibles.
 - Logs de auditoría de comandos, acciones y errores en el canal de logs.
@@ -68,19 +67,18 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 | `/otorgar rol` | Concede un rol de plantilla/oposición | Superiores |
 | `/revocar rol` | Retira un rol de plantilla/oposición | Superiores |
 | `/tramitar ck` | Tramita el CK de un usuario | Superiores |
-| `/plantilla ver` | Historial de un usuario o `todo` (opción `objetivo` obligatoria con autocompletado) | Instructores |
 
 ### Comandos por prefijo (`!`)
 - `!cambiarapodo @usuario <apodo>`
 - `!comandos`
-- `!plantillas ...` responde con el aviso de usar `/plantilla ver`
+- `!plantillas` responde con el aviso de búsqueda por ID de reconocimiento
 
 ---
 
 ## Componentes interactivos
 
-- **Botones:** reclamar y retirar plantilla; navegación de registros; exportar totales; autorizar/denegar/cancelar/retirar vetos; no vetar evasión; aceptar/denegar solicitudes de oposición; iniciar/finalizar/cancelar convocatoria; descargar lista; activar/desactivar inscripciones; unirse a convocatoria; paginación de oposiciones.
-- **Menús de selección:** decisión sobre plantilla reclamada, periodo de registros, duración del veto por evasión.
+- **Botones:** reclamar y retirar plantilla; autorizar/denegar/cancelar/retirar vetos; no vetar evasión; aceptar/denegar solicitudes de oposición; iniciar/finalizar/cancelar convocatoria; descargar lista; activar/desactivar inscripciones; unirse a convocatoria; paginación de oposiciones.
+- **Menús de selección:** decisión sobre plantilla reclamada, duración del veto por evasión.
 - **Modales:** motivo de denegación, confirmación de retirada, retiro de veto con código/motivo, revocación con nuevo veto, duración personalizada de veto y cancelación de oposición con motivo.
 - **Sugerencia de oposición:** modal para proponer cambios o incidencias sobre una convocatoria.
 
@@ -120,7 +118,7 @@ node src/index.js             # inicia el bot y sincroniza los comandos de barra
 
 También puedes usar `npm start` (ejecuta `index.js` en la raíz, que carga `src/index.js`) o el script `Iniciar Bot CNP.bat` de Windows.
 
-> Al arrancar, el bot sincroniza automáticamente los comandos de barra en `GUILD_ID` y `/veto` y `/plantilla` en `GUILD_PRINCIPAL` sin borrar los demás comandos del servidor principal. `node src/deploy-commands.js` sigue disponible para forzar el despliegue y limpiar los comandos globales. Requiere `DISCORD_TOKEN`, `CLIENT_ID` y `GUILD_ID`.
+> Al arrancar, el bot sincroniza automáticamente los comandos de barra en `GUILD_ID` y `/veto` en `GUILD_PRINCIPAL` sin borrar los demás comandos del servidor principal (y retira `/plantilla` si quedaba). `node src/deploy-commands.js` sigue disponible para forzar el despliegue y limpiar los comandos globales. Requiere `DISCORD_TOKEN`, `CLIENT_ID` y `GUILD_ID`.
 
 ---
 
