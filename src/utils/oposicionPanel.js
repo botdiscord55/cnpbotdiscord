@@ -285,6 +285,19 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
                         .addOptions(opciones)
                 )
             );
+            const opcionesVer = opositores.slice(0, 25).map(o => ({
+                label: recortar(`${o.nombre || o.id}${o.nota ? ` · ${o.nota}` : ''}`, 100),
+                description: recortar(`${resultadoTexto(o.resultado)}${o.adjuntos.length ? ' · PDF adjunto' : ''}`, 100),
+                value: o.id,
+            }));
+            container.addActionRowComponents(
+                new ActionRowBuilder().addComponents(
+                    new StringSelectMenuBuilder()
+                        .setCustomId(`opos_ver_sel_${code}`)
+                        .setPlaceholder('Ver ficha de un opositor (nota y PDF)')
+                        .addOptions(opcionesVer)
+                )
+            );
         }
     }
 
@@ -344,6 +357,29 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
     return container;
 }
 
+function buildOpositorCard(code, opositor) {
+    const o = opositor || {};
+    const resultado = o.resultado || 'pendiente';
+    const color = resultado === 'aprobado' ? 0x81c784 : resultado === 'suspendido' ? 0xed4245 : 0xfee75c;
+    const adjuntos = Array.isArray(o.adjuntos) ? o.adjuntos : [];
+    const lineas = [];
+    lineas.push(`> **Usuario:** <@${o.id}>`);
+    lineas.push(`> **Convocatoria:** \`${code}\``);
+    lineas.push(`> **Resultado:** ${resultadoTexto(resultado)}`);
+    lineas.push(`> **Nota:** ${o.nota ? recortar(o.nota, 50) : 'sin nota'}`);
+    lineas.push(`> **Observaciones:** ${o.observaciones ? recortar(o.observaciones, 300) : 'ninguna'}`);
+    lineas.push(`> **PDF:** ${adjuntos.length ? recortar(adjuntos.map(a => a.nombre || a.archivo || 'PDF').join(', '), 300) : 'ninguno'}`);
+    return new ContainerBuilder()
+        .setAccentColor(color)
+        .addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(`### FICHA DE OPOSITOR · ${recortar(o.nombre || o.id || '—', 80)}`)
+        )
+        .addSeparatorComponents(
+            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
+        )
+        .addTextDisplayComponents(new TextDisplayBuilder().setContent(lineas.join('\n')));
+}
+
 module.exports = {
     ESTADO_LABELS,
     ESTADO_COLORES,
@@ -351,6 +387,7 @@ module.exports = {
     listaOpositores,
     esGestorOposicion,
     buildOposicionPanel,
+    buildOpositorCard,
     cardTexto,
     recortar,
     emoji,

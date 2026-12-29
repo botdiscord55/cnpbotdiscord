@@ -9,8 +9,17 @@ const {
 } = require('discord.js');
 const { getOposicion } = require('../database/oposiciones');
 const { guildDeOposicion } = require('../utils/servidores');
-const { normalizarOposicion, listaOpositores, esGestorOposicion, cardTexto, recortar } = require('../utils/oposicionPanel');
+const { normalizarOposicion, listaOpositores, esGestorOposicion, cardTexto, recortar, buildOpositorCard } = require('../utils/oposicionPanel');
+const { construirAdjuntos } = require('../utils/oposicionAdjuntos');
 const { logAction } = require('../utils/actionLog');
+
+function errorFicha(interaction, texto) {
+    return interaction.reply({
+        components: [cardTexto(texto)],
+        flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+        allowedMentions: { parse: [] },
+    });
+}
 
 function opcionesResultado(actual) {
     const base = [
@@ -114,6 +123,31 @@ module.exports = [
                 );
 
             await interaction.showModal(modal);
+        },
+    },
+    {
+        customId: 'opos_ver_sel_',
+        execute: async (interaction) => {
+            const code = interaction.customId.slice('opos_ver_sel_'.length);
+            const op = getOposicion(code);
+            if (!op || guildDeOposicion(op) !== interaction.guildId) {
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'ver la ficha de un opositor', motivo: 'oposición no encontrada' });
+                return errorFicha(interaction, 'Oposición no encontrada.');
+            }
+            if (!(await esGestorOposicion(interaction, op))) {
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'ver la ficha de un opositor', motivo: 'no tiene permiso' });
+                return errorFicha(interaction, 'Solo instructores, superiores o quien solicitó la convocatoria pueden ver las fichas.');
+            }
+            const userId = String((interaction.values && interaction.values[0]) || '');
+            const opositor = listaOpositores(op).find(o => o.id === userId);
+            if (!opositor) return errorFicha(interaction, 'Ese usuario no está en la lista de opositores de la convocatoria.');
+            const files = construirAdjuntos(code, opositor.adjuntos, 5);
+            return interaction.reply({
+                components: [buildOpositorCard(code, opositor)],
+                files,
+                flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                allowedMentions: { parse: [] },
+            });
         },
     },
 ];

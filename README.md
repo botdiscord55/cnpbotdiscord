@@ -33,7 +33,7 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 - `/oposicion solicitar`: pide una convocatoria (fecha y hora).
 - Botones para que superiores acepten o denieguen la solicitud.
 - Publicación de la convocatoria con imagen, menciones a roles implicados y reacciones de confirmación de asistencia.
-- `/oposicion estado`: panel de la oposición (pendiente, en curso, finalizada o cancelada) con encargado, instructores asistentes, resultados/notas por opositor y PDF de la nota por opositor (máx. 15 MB).
+- `/oposicion estado`: panel de la oposición (pendiente, en curso, finalizada o cancelada) con encargado, instructores asistentes, resultados/notas por opositor, PDF de la nota por opositor (máx. 15 MB) y selector «Ver ficha» que muestra una tarjeta con la información, nota y PDF adjunto de cada opositor.
 - Botones para iniciar, finalizar, cancelar, descargar la lista de asistentes, desactivar o reactivar inscripciones, exportar CSV y reenviar el registro.
 - `/oposicion agregar`: agrega un opositor a la convocatoria en curso.
 - `/oposicion resultado`: registra aprobado o suspendido (hasta 2/2), actualiza roles y lo refleja en la convocatoria en curso; lleva el control de suspendidas.
