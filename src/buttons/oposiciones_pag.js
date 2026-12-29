@@ -18,7 +18,7 @@ module.exports = [
             if (!(await esSuperior(interaction))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'cambiar la página de oposiciones', motivo: 'no tienes permiso' });
                 return interaction.reply({
-                    content: `<:${process.env.emoji_redtick}> No tienes permiso para ver esta lista.`,
+                    content: 'No tienes permiso para ver esta lista.',
                     flags: MessageFlagsBitField.Flags.Ephemeral,
                     allowedMentions: { parse: [] },
                 });

@@ -16,30 +16,11 @@ const { esSuperior } = require('../utils/permisos');
 
 const POR_PAGINA = 5;
 
-function tickEmoji(key) {
-    const raw = process.env[key];
-    if (!raw) return '\u26AA';
-    return raw.startsWith('<') ? raw : `<:${raw}>`;
-}
-
-function emojiLibreta() {
-    const raw = process.env.emoji_libreta;
-    if (!raw) return '\u{1F4D2}';
-    return raw.startsWith('<') ? raw : `<:${raw}>`;
-}
-
 const ESTADO_LABELS = {
     pendiente: 'Pendiente',
     en_curso: 'En curso',
     finalizada: 'Finalizada',
     cancelada: 'Cancelada',
-};
-
-const ESTADO_EMOJI = {
-    pendiente: 'emoji_yellowtick',
-    en_curso: 'emoji_greentick',
-    finalizada: 'emoji_greytick',
-    cancelada: 'emoji_redtick',
 };
 
 function oposicionesOrdenadas(guildId) {
@@ -57,16 +38,15 @@ function buildVerCard(userId, pageRaw, guildId) {
     const visibles = oposiciones.slice(page * POR_PAGINA, (page + 1) * POR_PAGINA);
 
     const lineas = visibles.map(o => {
-        const emoji = tickEmoji(ESTADO_EMOJI[o.estado] || 'emoji_greytick');
         const label = ESTADO_LABELS[o.estado] || o.estado;
-        return `> ${emoji} \`${o.code}\` — **${label}**\n> -# ${o.fecha}, ${o.hora} — <@${o.userId}>`;
+        return `> ${o.code} — **${label}**\n> -# ${o.fecha}, ${o.hora} — <@${o.userId}>`;
     });
 
     const embed = new EmbedBuilder()
         .setColor(0xfee75c)
-        .setTitle(`${emojiLibreta()} OPOSICIONES`)
+        .setTitle('OPOSICIONES')
         .setDescription(
-            lineas.length ? lineas.join('\n\n') : `> ${tickEmoji('emoji_greytick')} No hay oposiciones registradas.`
+            lineas.length ? lineas.join('\n\n') : 'No hay oposiciones registradas.'
         );
 
     const row = new ActionRowBuilder().addComponents(
@@ -103,7 +83,7 @@ module.exports = {
             const errorContainer = new ContainerBuilder()
                 .setAccentColor(0xed4245)
                 .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para ver las oposiciones.`)
+                    new TextDisplayBuilder().setContent(`No tienes permiso para ver las oposiciones.`)
                 );
             return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
         }

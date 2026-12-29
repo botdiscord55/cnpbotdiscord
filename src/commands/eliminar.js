@@ -35,7 +35,7 @@ module.exports = {
             const errorContainer = new ContainerBuilder()
                 .setAccentColor(0xed4245)
                 .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para eliminar oposiciones.`)
+                    new TextDisplayBuilder().setContent(`No tienes permiso para eliminar oposiciones.`)
                 );
             return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
         }
@@ -46,7 +46,7 @@ module.exports = {
             const errorContainer = new ContainerBuilder()
                 .setAccentColor(0xed4245)
                 .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se encontró ninguna oposición con el código \`${code}\`.`)
+                    new TextDisplayBuilder().setContent(`No se encontró ninguna oposición con el código \`${code}\`.`)
                 );
             return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
         }
@@ -56,7 +56,7 @@ module.exports = {
             const errorContainer = new ContainerBuilder()
                 .setAccentColor(0xed4245)
                 .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> La oposición \`${code}\` está en curso. Finalízala o cancélala antes de eliminarla.`)
+                    new TextDisplayBuilder().setContent(`La oposición \`${code}\` está en curso. Finalízala o cancélala antes de eliminarla.`)
                 );
             return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
         }
@@ -81,7 +81,7 @@ module.exports = {
         const embed = new EmbedBuilder()
             .setColor(0x81c784)
             .setDescription(
-                `> <:${process.env.emoji_greentick}> La convocatoria con código \`${code}\` y fecha \`${oposicion.fecha} - ${oposicion.hora}\` ha sido eliminada con éxito.`
+                `La convocatoria con código \`${code}\` y fecha \`${oposicion.fecha} - ${oposicion.hora}\` ha sido eliminada con éxito.`
             );
 
         await interaction.reply({
