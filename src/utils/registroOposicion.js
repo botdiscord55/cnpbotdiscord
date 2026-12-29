@@ -8,7 +8,7 @@ const {
 } = require('discord.js');
 const { updateOposicion } = require('../database/oposiciones');
 const { envGuild, guildDeOposicion } = require('./servidores');
-const { ESTADO_LABELS, normalizarOposicion, listaOpositores, emoji, recortar } = require('./oposicionPanel');
+const { ESTADO_LABELS, normalizarOposicion, listaOpositores, recortar, adjuntosDeOposicion } = require('./oposicionPanel');
 const { construirAdjuntos } = require('./oposicionAdjuntos');
 const { formatearFechaHoraMadrid } = require('./tiempoMadrid');
 
@@ -80,6 +80,7 @@ function construirCSV(opRaw, nombres = {}) {
                 resultado: '',
                 nota: '',
                 observaciones: '',
+                pdf: '',
             });
         }
         return personas.get(key);
@@ -128,6 +129,7 @@ function construirCSV(opRaw, nombres = {}) {
         row.resultado = o.resultado;
         row.nota = o.nota;
         row.observaciones = o.observaciones;
+        row.pdf = (o.adjuntos || []).map(a => a.nombre || a.archivo || 'PDF').join(' | ');
         if ((!row.nombre || row.nombre === row.id) && o.nombre) row.nombre = o.nombre;
         if (o.username && !row.username) row.username = o.username;
     }
@@ -143,12 +145,12 @@ function construirCSV(opRaw, nombres = {}) {
     const cabecera = [
         'Codigo', 'Estado', 'Fecha', 'Hora', 'Iniciada', 'Finalizada',
         'Solicitante', 'AceptadaPor', 'Encargado', 'Instructores asistentes',
-        'Tipo', 'Usuario', 'Usuario ID', 'Se unio', 'Resultado', 'Nota', 'Observaciones',
+        'Tipo', 'Usuario', 'Usuario ID', 'Se unio', 'Resultado', 'Nota', 'Observaciones', 'PDF',
     ];
     const lineas = [cabecera.join(';')];
     const filas = [...personas.values()];
     if (!filas.length) {
-        filas.push({ id: '', nombre: '', username: '', tipos: new Set(), seUnio: false, resultado: '', nota: '', observaciones: '' });
+        filas.push({ id: '', nombre: '', username: '', tipos: new Set(), seUnio: false, resultado: '', nota: '', observaciones: '', pdf: '' });
     }
 
     for (const row of filas) {
@@ -171,6 +173,7 @@ function construirCSV(opRaw, nombres = {}) {
             esOpositor ? resultadoLegible(row.resultado || 'pendiente') : '',
             esOpositor ? row.nota || '' : '',
             esOpositor ? row.observaciones || '' : '',
+            esOpositor ? row.pdf || '' : '',
         ];
         lineas.push(valores.map(campoCSV).join(';'));
     }
@@ -187,40 +190,44 @@ function buildResumenRegistro(opRaw, nombres = {}) {
     const pendientes = opositores.length - aprobados - suspendidos;
 
     const lineas = [];
-    lineas.push(`> 🗓️ **Fecha:** ${op.fecha || '—'} · **Hora:** ${op.hora || '—'}`);
-    if (op.userId) lineas.push(`> 👤 **Solicitante:** <@${op.userId}>`);
-    if (op.aceptadoPorTag) lineas.push(`> ✅ **Aceptada por:** ${op.aceptadoPorTag}`);
+    lineas.push(`> **Fecha:** ${op.fecha || '—'} · **Hora:** ${op.hora || '—'}`);
+    if (op.userId) lineas.push(`> **Solicitante:** <@${op.userId}>`);
+    if (op.aceptadoPorTag) lineas.push(`> **Aceptada por:** ${op.aceptadoPorTag}`);
     const enc = op.encargado && op.encargado.id ? op.encargado : null;
-    lineas.push(`> 🎖️ **A cargo:** ${enc ? `<@${enc.id}>${enc.nombre ? ` (${enc.nombre})` : ''}` : 'sin asignar'}`);
-    if (op.fechaInicio) lineas.push(`> ▶️ **Iniciada:** ${formatearFechaHoraMadrid(op.fechaInicio)}`);
-    if (op.fechaFin) lineas.push(`> ⏹️ **Finalizada:** ${formatearFechaHoraMadrid(op.fechaFin)}`);
-    if (op.motivoFinalizacion) lineas.push(`> 📝 **Motivo de cierre:** ${op.motivoFinalizacion}`);
+    lineas.push(`> **A cargo:** ${enc ? `<@${enc.id}>${enc.nombre ? ` (${enc.nombre})` : ''}` : 'sin asignar'}`);
+    if (op.fechaInicio) lineas.push(`> **Iniciada:** ${formatearFechaHoraMadrid(op.fechaInicio)}`);
+    if (op.fechaFin) lineas.push(`> **Finalizada:** ${formatearFechaHoraMadrid(op.fechaFin)}`);
+    if (op.motivoFinalizacion) lineas.push(`> **Motivo de cierre:** ${op.motivoFinalizacion}`);
     if (op.instructoresAsistentes.length) {
         const inst = op.instructoresAsistentes.map(i => `<@${i.id}>`).join(', ');
-        lineas.push(`> 👮 **Instructores asistentes (${op.instructoresAsistentes.length}):** ${inst}`);
+        lineas.push(`> **Instructores asistentes (${op.instructoresAsistentes.length}):** ${inst}`);
     } else {
-        lineas.push('> 👮 **Instructores asistentes:** ninguno anotado');
+        lineas.push('> **Instructores asistentes:** ninguno anotado');
     }
-    lineas.push(`> 🖐️ **Opositores:** ${opositores.length} · Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes}`);
+    lineas.push(`> **Opositores:** ${opositores.length} · Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes}`);
 
     const visibles = opositores.slice(0, 20);
     for (const o of visibles) {
         const nota = o.nota ? ` · Nota: ${recortar(o.nota, 30)}` : '';
         const obs = o.observaciones ? ` · ${recortar(o.observaciones, 60)}` : '';
-        lineas.push(`> • <@${o.id}> — ${resultadoLegible(o.resultado)}${nota}${obs}`);
+        const pdf = o.adjuntos && o.adjuntos.length
+            ? ` · PDF: ${recortar(o.adjuntos.map(a => a.nombre || 'PDF').join(', '), 60)}`
+            : '';
+        lineas.push(`> • <@${o.id}> — ${resultadoLegible(o.resultado)}${nota}${obs}${pdf}`);
     }
     if (opositores.length > visibles.length) {
         lineas.push(`> … y ${opositores.length - visibles.length} más (en el CSV).`);
     }
-    if (op.adjuntos.length) {
-        lineas.push(`> 📎 **PDFs:** ${recortar(op.adjuntos.map(a => a.nombre || 'PDF').join(', '), 300)}`);
+    const pdfs = adjuntosDeOposicion(op);
+    if (pdfs.length) {
+        lineas.push(`> **PDFs:** ${recortar(pdfs.map(a => a.nombre || 'PDF').join(', '), 300)}`);
     }
-    lineas.push('> 📄 **Datos completos:** en el archivo CSV adjunto (se abre con Excel).');
+    lineas.push('> **Datos completos:** en el archivo CSV adjunto (se abre con Excel).');
 
     return new ContainerBuilder()
         .setAccentColor(0x2b2d31)
         .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`### ${emoji('emoji_oposiciones', '🎯')} REGISTRO DE OPOSICIÓN · ${code}`)
+            new TextDisplayBuilder().setContent(`### REGISTRO DE OPOSICIÓN · ${code}`)
         )
         .addSeparatorComponents(
             new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
@@ -261,7 +268,7 @@ async function enviarRegistroOposicion(client, code, opRaw, { guildId, forzar = 
     const csv = construirCSV(op, nombres);
     const resumen = buildResumenRegistro(op, nombres);
     const archivoCsv = new AttachmentBuilder(Buffer.from(csv, 'utf8'), { name: `registro_${codigo}.csv` });
-    const adjuntosPdf = construirAdjuntos(codigo, op.adjuntos, 9);
+    const adjuntosPdf = construirAdjuntos(codigo, adjuntosDeOposicion(op), 9);
 
     let msg = null;
     try {

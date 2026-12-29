@@ -5,10 +5,11 @@ const {
     StringSelectMenuBuilder,
     TextInputBuilder,
     TextInputStyle,
+    FileUploadBuilder,
 } = require('discord.js');
 const { getOposicion } = require('../database/oposiciones');
 const { guildDeOposicion } = require('../utils/servidores');
-const { normalizarOposicion, listaOpositores, esGestorOposicion, cardTexto, recortar, emoji } = require('../utils/oposicionPanel');
+const { normalizarOposicion, listaOpositores, esGestorOposicion, cardTexto, recortar } = require('../utils/oposicionPanel');
 const { logAction } = require('../utils/actionLog');
 
 function opcionesResultado(actual) {
@@ -29,7 +30,7 @@ module.exports = [
             if (!op || guildDeOposicion(op) !== interaction.guildId) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: 'oposición no encontrada' });
                 return interaction.reply({
-                    components: [cardTexto(`> ${emoji('emoji_redtick', '⛔')} Oposición no encontrada.`)],
+                    components: [cardTexto(`Oposición no encontrada.`)],
                     flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
                     allowedMentions: { parse: [] },
                 });
@@ -37,7 +38,7 @@ module.exports = [
             if (!(await esGestorOposicion(interaction, op))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: 'no tiene permiso' });
                 return interaction.reply({
-                    components: [cardTexto(`> ${emoji('emoji_redtick', '⛔')} Solo instructores, superiores o quien solicitó la convocatoria pueden editar resultados.`)],
+                    components: [cardTexto(`Solo instructores, superiores o quien solicitó la convocatoria pueden editar resultados.`)],
                     flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
                     allowedMentions: { parse: [] },
                 });
@@ -45,7 +46,7 @@ module.exports = [
             if (op.estado === 'cancelada') {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: 'la oposición está cancelada' });
                 return interaction.reply({
-                    components: [cardTexto(`> ${emoji('emoji_redtick', '⛔')} La convocatoria está cancelada y no se puede editar.`)],
+                    components: [cardTexto(`La convocatoria está cancelada y no se puede editar.`)],
                     flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
                     allowedMentions: { parse: [] },
                 });
@@ -56,7 +57,7 @@ module.exports = [
             const opositor = opositores.find(o => o.id === userId);
             if (!opositor) {
                 return interaction.reply({
-                    components: [cardTexto(`> ${emoji('emoji_redtick', '⛔')} Ese usuario no está en la lista de opositores de la convocatoria.`)],
+                    components: [cardTexto(`Ese usuario no está en la lista de opositores de la convocatoria.`)],
                     flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
                     allowedMentions: { parse: [] },
                 });
@@ -99,6 +100,16 @@ module.exports = [
                                 .setMaxLength(300)
                                 .setValue(actual.observaciones || '')
                                 .setPlaceholder('Algo que quieras anotar sobre esta persona')
+                        ),
+                    new LabelBuilder()
+                        .setLabel('PDF de la nota (opcional)')
+                        .setDescription('Sube el PDF con la nota de este opositor')
+                        .setFileUploadComponent(
+                            new FileUploadBuilder()
+                                .setCustomId('pdf')
+                                .setMinValues(0)
+                                .setMaxValues(1)
+                                .setRequired(false)
                         )
                 );
 

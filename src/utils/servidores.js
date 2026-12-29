@@ -3,6 +3,12 @@
 // equivalentes del servidor principal para que las plantillas funcionen en los dos.
 
 const GUILD_PRINCIPAL = process.env.GUILD_PRINCIPAL || '952486133978239086'; // Escuela Nacional de Policía (EB y EJ)
+const GUILD_PRUEBAS = process.env.GUILD_PRUEBAS || '1509188460681101384'; // CNP Prueba
+
+// Canales de prueba que no deben depender del .env del servidor.
+const PRUEBAS = {
+    canalregistro_oposiciones: '1587275713550221393',
+};
 
 const PRINCIPAL = {
     // Plantillas
@@ -50,6 +56,7 @@ function esServidorPrincipal(ctx) {
 // En CNP Prueba usa el .env; en el servidor principal usa su propio ID.
 function envGuild(ctx, clave) {
     if (esServidorPrincipal(ctx) && PRINCIPAL[clave] !== undefined) return PRINCIPAL[clave];
+    if (guildIdDe(ctx) === GUILD_PRUEBAS && PRUEBAS[clave] !== undefined) return PRUEBAS[clave];
     return process.env[clave];
 }
 
@@ -80,6 +87,6 @@ function varianteDeRol(ctx, clave, indice = 0) {
 }
 
 module.exports = {
-    GUILD_PRINCIPAL, PRINCIPAL, esServidorPrincipal, envGuild, guildDeOposicion,
+    GUILD_PRINCIPAL, GUILD_PRUEBAS, PRINCIPAL, PRUEBAS, esServidorPrincipal, envGuild, guildDeOposicion,
     idsDeRol, rolesDe, tieneRol, varianteDeRol,
 };

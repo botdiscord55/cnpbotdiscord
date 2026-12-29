@@ -1,14 +1,14 @@
 const { MessageFlagsBitField } = require('discord.js');
 const { getOposicion, updateOposicion } = require('../database/oposiciones');
 const { guildDeOposicion, rolesDe } = require('../utils/servidores');
-const { normalizarOposicion, esGestorOposicion, buildOposicionPanel, cardTexto, emoji } = require('../utils/oposicionPanel');
+const { normalizarOposicion, esGestorOposicion, buildOposicionPanel, cardTexto, adjuntosDeResultado } = require('../utils/oposicionPanel');
 const { guardarPdfAdjunto } = require('../utils/oposicionAdjuntos');
 const { logAction } = require('../utils/actionLog');
 
 async function errorModal(interaction, texto, motivo = '') {
     if (motivo) logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'gestionar la convocatoria', motivo });
     return interaction.followUp({
-        components: [cardTexto(`> ${emoji('emoji_redtick', '⛔')} ${texto}`)],
+        components: [cardTexto(texto)],
         flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
         allowedMentions: { parse: [] },
     });
@@ -138,29 +138,6 @@ module.exports = [
         },
     },
     {
-        customId: 'modal_opos_pdf_',
-        execute: async (interaction) => {
-            await interaction.deferUpdate();
-            const code = interaction.customId.slice('modal_opos_pdf_'.length);
-            const op = await cargarOposicionModal(interaction, code);
-            if (!op) return;
-
-            let archivo = null;
-            try { archivo = primerValor(interaction.fields.getUploadedFiles('archivo')); } catch {}
-            if (!archivo) return errorModal(interaction, 'No has adjuntado ningún PDF.');
-
-            try {
-                const meta = await guardarPdfAdjunto({ code, attachment: archivo, userId: interaction.user.id });
-                const actual = getOposicion(code) || op;
-                const adjuntos = Array.isArray(actual.adjuntos) ? actual.adjuntos : [];
-                const updated = updateOposicion(code, { adjuntos: [...adjuntos, meta] });
-                return editarPanel(interaction, code, updated);
-            } catch (e) {
-                return errorModal(interaction, e && e.message ? e.message : 'No se pudo guardar el PDF.');
-            }
-        },
-    },
-    {
         customId: 'modal_opos_resultado_',
         execute: async (interaction) => {
             const m = String(interaction.customId).match(/^modal_opos_resultado_(.+)_(\d{15,21})$/);
@@ -183,13 +160,28 @@ module.exports = [
             let observaciones = '';
             try { observaciones = String(interaction.fields.getTextInputValue('observaciones') || '').trim(); } catch {}
 
+            let archivo = null;
+            try { archivo = primerValor(interaction.fields.getUploadedFiles('pdf')); } catch {}
+            let metaPdf = null;
+            if (archivo) {
+                try {
+                    metaPdf = await guardarPdfAdjunto({ code, attachment: archivo, userId: interaction.user.id });
+                } catch (e) {
+                    return errorModal(interaction, e && e.message ? e.message : 'No se pudo guardar el PDF.');
+                }
+            }
+
             const actual = getOposicion(code) || op;
             const resultados = { ...(actual.resultados || {}) };
+            const previo = resultados[userId] || {};
+            const adjuntos = adjuntosDeResultado(previo);
+            if (metaPdf) adjuntos.push(metaPdf);
             resultados[userId] = {
-                ...(resultados[userId] || {}),
+                ...previo,
                 resultado,
                 nota: nota.slice(0, 50),
                 observaciones: observaciones.slice(0, 300),
+                adjuntos,
                 actualizadoPor: interaction.user.id,
                 actualizadoEn: new Date().toISOString(),
             };

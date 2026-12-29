@@ -2,7 +2,7 @@ const { SlashCommandSubcommandBuilder, MessageFlagsBitField } = require('discord
 const { getOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
 const { guildDeOposicion } = require('../utils/servidores');
-const { buildOposicionPanel, esGestorOposicion, cardTexto, emoji } = require('../utils/oposicionPanel');
+const { buildOposicionPanel, esGestorOposicion, cardTexto } = require('../utils/oposicionPanel');
 
 module.exports = {
     subcommand: 'estado',
@@ -21,7 +21,7 @@ module.exports = {
         if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion estado', motivo: 'código de oposición no encontrado' });
             return interaction.reply({
-                components: [cardTexto(`> ${emoji('emoji_redtick', '⛔')} No se encontró ninguna oposición con el código \`${code}\`.`)],
+                components: [cardTexto(`No se encontró ninguna oposición con el código \`${code}\`.`, 0xed4245)],
                 flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
                 allowedMentions: { parse: [] },
             });
@@ -30,7 +30,7 @@ module.exports = {
         if (!(await esGestorOposicion(interaction, oposicion))) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion estado', motivo: 'este código no te pertenece y no eres instructor' });
             return interaction.reply({
-                components: [cardTexto(`> ${emoji('emoji_redtick', '⛔')} Este código no te pertenece.`)],
+                components: [cardTexto('Este código no te pertenece.', 0xed4245)],
                 flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
                 allowedMentions: { parse: [] },
             });

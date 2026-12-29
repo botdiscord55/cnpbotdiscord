@@ -2,7 +2,7 @@ const { SlashCommandSubcommandBuilder, MessageFlagsBitField } = require('discord
 const { loadDB, updateOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
 const { guildDeOposicion } = require('../utils/servidores');
-const { esGestorOposicion, normalizarOposicion, cardTexto, emoji } = require('../utils/oposicionPanel');
+const { esGestorOposicion, normalizarOposicion, cardTexto } = require('../utils/oposicionPanel');
 
 function respuesta(interaction, texto, color) {
     return interaction.editReply({
@@ -28,7 +28,7 @@ module.exports = {
         const target = interaction.options.getUser('usuario');
         if (!target || target.bot) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion agregar', motivo: 'usuario no válido' });
-            return respuesta(interaction, `> ${emoji('emoji_redtick', '⛔')} Elige un usuario que no sea un bot.`, 0xed4245);
+            return respuesta(interaction, `Elige un usuario que no sea un bot.`, 0xed4245);
         }
 
         const db = loadDB();
@@ -39,18 +39,18 @@ module.exports = {
 
         if (!op) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion agregar', motivo: 'no hay convocatoria en curso' });
-            return respuesta(interaction, `> ${emoji('emoji_redtick', '⛔')} No hay ninguna convocatoria en curso. Iníciala primero con \`/oposicion estado\`.`, 0xed4245);
+            return respuesta(interaction, `No hay ninguna convocatoria en curso. Iníciala primero con \`/oposicion estado\`.`, 0xed4245);
         }
 
         if (!(await esGestorOposicion(interaction, op))) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion agregar', motivo: 'no tiene permiso' });
-            return respuesta(interaction, `> ${emoji('emoji_redtick', '⛔')} Solo instructores, superiores o quien solicitó la convocatoria pueden agregar opositores.`, 0xed4245);
+            return respuesta(interaction, `Solo instructores, superiores o quien solicitó la convocatoria pueden agregar opositores.`, 0xed4245);
         }
 
         const member = await interaction.guild.members.fetch(target.id).catch(() => null);
         if (!member) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion agregar', motivo: 'el usuario no está en el servidor' });
-            return respuesta(interaction, `> ${emoji('emoji_redtick', '⛔')} Ese usuario no está en el servidor.`, 0xed4245);
+            return respuesta(interaction, `Ese usuario no está en el servidor.`, 0xed4245);
         }
 
         const norm = normalizarOposicion(op);
@@ -58,7 +58,7 @@ module.exports = {
             || norm.unidos.some(id => String(id) === String(target.id))
             || (norm.resultados && Object.prototype.hasOwnProperty.call(norm.resultados, String(target.id)));
         if (yaEsta) {
-            return respuesta(interaction, `> ${emoji('emoji_yellowtick', '🟡')} <@${target.id}> ya está apuntado en la convocatoria \`${op.code}\`.`, 0xfee75c);
+            return respuesta(interaction, `<@${target.id}> ya está apuntado en la convocatoria \`${op.code}\`.`, 0xfee75c);
         }
 
         const nombre = member.nickname || target.globalName || target.username;
@@ -76,6 +76,6 @@ module.exports = {
 
         updateOposicion(op.code, { participantes });
 
-        return respuesta(interaction, `> ${emoji('emoji_greentick', '✅')} <@${target.id}> agregado como opositor a la convocatoria \`${op.code}\`.`, 0x81c784);
+        return respuesta(interaction, `<@${target.id}> agregado como opositor a la convocatoria \`${op.code}\`.`, 0x81c784);
     },
 };

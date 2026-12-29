@@ -43,6 +43,29 @@ function cardTexto(texto, color = 0xed4245) {
         .addTextDisplayComponents(new TextDisplayBuilder().setContent(texto));
 }
 
+function adjuntosDeResultado(resultado) {
+    if (!resultado || typeof resultado !== 'object') return [];
+    if (Array.isArray(resultado.adjuntos)) return resultado.adjuntos.filter(Boolean);
+    if (resultado.pdf) return [resultado.pdf];
+    return [];
+}
+
+function adjuntosDeOposicion(opRaw) {
+    const op = normalizarOposicion(opRaw);
+    const lista = Array.isArray(op.adjuntos) ? [...op.adjuntos] : [];
+    for (const r of Object.values(op.resultados || {})) {
+        lista.push(...adjuntosDeResultado(r));
+    }
+    const vistos = new Set();
+    return lista.filter(a => {
+        if (!a || (!a.archivo && !a.nombre)) return false;
+        const key = a.id || a.archivo || a.nombre;
+        if (vistos.has(key)) return false;
+        vistos.add(key);
+        return true;
+    });
+}
+
 function normalizarOposicion(opRaw) {
     const op = opRaw && typeof opRaw === 'object' ? opRaw : {};
     const participantes = Array.isArray(op.participantes) ? op.participantes : [];
@@ -129,6 +152,7 @@ function listaOpositores(opRaw) {
             resultado: r.resultado || 'pendiente',
             nota: r.nota || '',
             observaciones: r.observaciones || '',
+            adjuntos: adjuntosDeResultado(r),
         };
     });
 }
@@ -159,45 +183,42 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
     const op = normalizarOposicion(opRaw);
     const estado = op.estado || 'pendiente';
     const color = ESTADO_COLORES[estado] || 0xfee75c;
-    const emojiOpos = emoji('emoji_oposiciones', '🎯');
     const opositores = listaOpositores(op);
     const instructores = op.instructoresAsistentes;
+    const pdfs = adjuntosDeOposicion(op);
 
     const container = new ContainerBuilder()
         .setAccentColor(color)
         .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`### ${emojiOpos} ${code} · ${ESTADO_LABELS[estado] || estado}`)
+            new TextDisplayBuilder().setContent(`### ${code} · ${ESTADO_LABELS[estado] || estado}`)
         )
         .addSeparatorComponents(
             new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
         );
 
     const lineas = [];
-    lineas.push(`> 🗓️ **Fecha:** ${op.fecha || '—'} · **Hora:** ${op.hora || '—'}`);
-    if (op.userId) lineas.push(`> 👤 **Solicitante:** <@${op.userId}>`);
-    if (op.aceptadoPorTag) lineas.push(`> ✅ **Aceptada por:** ${op.aceptadoPorTag}`);
+    lineas.push(`> **Fecha:** ${op.fecha || '—'} · **Hora:** ${op.hora || '—'}`);
+    if (op.userId) lineas.push(`> **Solicitante:** <@${op.userId}>`);
+    if (op.aceptadoPorTag) lineas.push(`> **Aceptada por:** ${op.aceptadoPorTag}`);
 
     const enc = op.encargado && op.encargado.id ? op.encargado : null;
-    lineas.push(`> 🎖️ **A cargo:** ${enc ? `<@${enc.id}>${enc.nombre ? ` (${enc.nombre})` : ''}` : 'sin asignar'}`);
+    lineas.push(`> **A cargo:** ${enc ? `<@${enc.id}>${enc.nombre ? ` (${enc.nombre})` : ''}` : 'sin asignar'}`);
 
     if (instructores.length) {
         const nombres = instructores.map(i => (i.id ? `<@${i.id}>` : i.nombre || '—'));
-        lineas.push(`> 👮 **Instructores asistentes (${instructores.length}):** ${recortar(nombres.join(', '), 600)}`);
+        lineas.push(`> **Instructores asistentes (${instructores.length}):** ${recortar(nombres.join(', '), 600)}`);
     } else {
-        lineas.push('> 👮 **Instructores asistentes:** ninguno anotado');
+        lineas.push('> **Instructores asistentes:** ninguno anotado');
     }
 
-    if (op.fechaInicio) lineas.push(`> ▶️ **Iniciada:** ${formatearFechaHoraMadrid(op.fechaInicio)}`);
-    if (op.fechaFin) lineas.push(`> ⏹️ **Finalizada:** ${formatearFechaHoraMadrid(op.fechaFin)}`);
+    if (op.fechaInicio) lineas.push(`> **Iniciada:** ${formatearFechaHoraMadrid(op.fechaInicio)}`);
+    if (op.fechaFin) lineas.push(`> **Finalizada:** ${formatearFechaHoraMadrid(op.fechaFin)}`);
     if (estado === 'cancelada' && op.motivoCancelacion) {
-        lineas.push(`> 🚫 **Motivo de cancelación:** ${recortar(op.motivoCancelacion, 300)}`);
+        lineas.push(`> **Motivo de cancelación:** ${recortar(op.motivoCancelacion, 300)}`);
     }
     if (estado === 'finalizada') {
-        lineas.push(`> 📤 **Registro:** ${op.registroEnviado ? 'enviado al canal de registros' : 'pendiente de envío'}`);
+        lineas.push(`> **Registro:** ${op.registroEnviado ? 'enviado al canal de registros' : 'pendiente de envío'}`);
     }
-
-    const adjuntos = op.adjuntos || [];
-    lineas.push(`> 📎 **Notas en PDF:** ${adjuntos.length ? recortar(adjuntos.map(a => a.nombre || a.archivo || 'PDF').join(', '), 300) : 'ninguna'}`);
 
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent(lineas.join('\n')));
 
@@ -205,14 +226,17 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
     const suspendidos = opositores.filter(o => o.resultado === 'suspendido').length;
     const pendientes = opositores.length - aprobados - suspendidos;
 
-    let textoOpositores = `> 🖐️ **Opositores (${opositores.length})** — Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes}\n`;
+    let textoOpositores = `> **Opositores (${opositores.length})** — Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes}\n`;
     if (!opositores.length) {
         textoOpositores += '> Agrégalos con `/oposicion agregar` o con el botón **Unirse a la convocatoria**.';
     } else {
         for (const o of opositores.slice(0, 20)) {
             const nota = o.nota ? ` · Nota: ${recortar(o.nota, 30)}` : '';
             const obs = o.observaciones ? ` · ${recortar(o.observaciones, 40)}` : '';
-            textoOpositores += `> • <@${o.id}> — ${resultadoTexto(o.resultado)}${nota}${obs}\n`;
+            const pdf = o.adjuntos.length
+                ? ` · PDF: ${recortar(o.adjuntos.map(a => a.nombre || a.archivo || 'PDF').join(', '), 60)}`
+                : '';
+            textoOpositores += `> • <@${o.id}> — ${resultadoTexto(o.resultado)}${nota}${obs}${pdf}\n`;
         }
         if (opositores.length > 20) {
             textoOpositores += `> … y ${opositores.length - 20} más (elige abajo para editarlos).`;
@@ -227,26 +251,18 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
             new ButtonBuilder()
                 .setCustomId(`opos_encargado_${code}`)
                 .setLabel('A cargo')
-                .setStyle(ButtonStyle.Secondary)
-                .setEmoji('🎖️'),
+                .setStyle(ButtonStyle.Secondary),
             new ButtonBuilder()
                 .setCustomId(`opos_instructores_${code}`)
                 .setLabel('Instructores')
-                .setStyle(ButtonStyle.Secondary)
-                .setEmoji('👮'),
-            new ButtonBuilder()
-                .setCustomId(`opos_pdf_${code}`)
-                .setLabel('Adjuntar PDF')
-                .setStyle(ButtonStyle.Secondary)
-                .setEmoji('📎'),
+                .setStyle(ButtonStyle.Secondary),
         );
-        if (adjuntos.length) {
+        if (pdfs.length) {
             fila.addComponents(
                 new ButtonBuilder()
                     .setCustomId(`opos_adjuntos_${code}`)
                     .setLabel('Ver PDFs')
                     .setStyle(ButtonStyle.Secondary)
-                    .setEmoji('📄')
             );
         }
         container.addActionRowComponents(fila);
@@ -279,13 +295,11 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
                     new ButtonBuilder()
                         .setCustomId(`iniciar_oposicion_${code}`)
                         .setLabel('Iniciar')
-                        .setStyle(ButtonStyle.Success)
-                        .setEmoji(process.env.emoji_greentick || '✅'),
+                        .setStyle(ButtonStyle.Success),
                     new ButtonBuilder()
                         .setCustomId(`cancelar_oposicion_${code}`)
                         .setLabel('Cancelar')
-                        .setStyle(ButtonStyle.Danger)
-                        .setEmoji(process.env.emoji_redtick || '⛔'),
+                        .setStyle(ButtonStyle.Danger),
                 )
             );
         } else if (estado === 'en_curso') {
@@ -293,8 +307,7 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
                 new ButtonBuilder()
                     .setCustomId(`finalizar_oposicion_${code}`)
                     .setLabel('Finalizar')
-                    .setStyle(ButtonStyle.Primary)
-                    .setEmoji(process.env.emoji_greentick || '✅'),
+                    .setStyle(ButtonStyle.Primary),
             );
             if (op.unirseDesactivado) {
                 fila.addComponents(
@@ -302,7 +315,6 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
                         .setCustomId(`reactivar_unirse_${code}`)
                         .setLabel('Reactivar unirse')
                         .setStyle(ButtonStyle.Success)
-                        .setEmoji('🔓')
                 );
             } else {
                 fila.addComponents(
@@ -310,7 +322,6 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
                         .setCustomId(`desactivar_unirse_${code}`)
                         .setLabel('Desactivar unirse')
                         .setStyle(ButtonStyle.Danger)
-                        .setEmoji('🚫')
                 );
             }
             container.addActionRowComponents(fila);
@@ -320,13 +331,11 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
                     new ButtonBuilder()
                         .setCustomId(`opos_exportar_${code}`)
                         .setLabel('Descargar CSV')
-                        .setStyle(ButtonStyle.Secondary)
-                        .setEmoji('📄'),
+                        .setStyle(ButtonStyle.Secondary),
                     new ButtonBuilder()
                         .setCustomId(`opos_reenviar_reg_${code}`)
                         .setLabel('Reenviar registro')
-                        .setStyle(ButtonStyle.Secondary)
-                        .setEmoji('📤'),
+                        .setStyle(ButtonStyle.Secondary),
                 )
             );
         }
@@ -345,4 +354,6 @@ module.exports = {
     cardTexto,
     recortar,
     emoji,
+    adjuntosDeResultado,
+    adjuntosDeOposicion,
 };
