@@ -75,9 +75,25 @@ module.exports = [
             const actual = normalizarOposicion(op).resultados[userId] || {};
             const actualResultado = actual.resultado || 'pendiente';
 
+            const notaInput = new TextInputBuilder()
+                .setCustomId('nota')
+                .setStyle(TextInputStyle.Short)
+                .setRequired(false)
+                .setMaxLength(50)
+                .setPlaceholder('Ej.: 7,5 o Apto');
+            if (actual.nota) notaInput.setValue(String(actual.nota).slice(0, 50));
+
+            const observacionesInput = new TextInputBuilder()
+                .setCustomId('observaciones')
+                .setStyle(TextInputStyle.Paragraph)
+                .setRequired(false)
+                .setMaxLength(300)
+                .setPlaceholder('Algo que quieras anotar sobre esta persona');
+            if (actual.observaciones) observacionesInput.setValue(String(actual.observaciones).slice(0, 300));
+
             const modal = new ModalBuilder()
                 .setCustomId(`modal_opos_resultado_${code}_${userId}`)
-                .setTitle(`Resultado · ${recortar(opositor.nombre || userId, 32)}`)
+                .setTitle(recortar(`Resultado · ${opositor.nombre || userId}`, 45))
                 .addLabelComponents(
                     new LabelBuilder()
                         .setLabel('Resultado')
@@ -90,26 +106,10 @@ module.exports = [
                         ),
                     new LabelBuilder()
                         .setLabel('Nota (opcional)')
-                        .setTextInputComponent(
-                            new TextInputBuilder()
-                                .setCustomId('nota')
-                                .setStyle(TextInputStyle.Short)
-                                .setRequired(false)
-                                .setMaxLength(50)
-                                .setValue(actual.nota || '')
-                                .setPlaceholder('Ej.: 7,5 o Apto')
-                        ),
+                        .setTextInputComponent(notaInput),
                     new LabelBuilder()
                         .setLabel('Observaciones (opcional)')
-                        .setTextInputComponent(
-                            new TextInputBuilder()
-                                .setCustomId('observaciones')
-                                .setStyle(TextInputStyle.Paragraph)
-                                .setRequired(false)
-                                .setMaxLength(300)
-                                .setValue(actual.observaciones || '')
-                                .setPlaceholder('Algo que quieras anotar sobre esta persona')
-                        ),
+                        .setTextInputComponent(observacionesInput),
                     new LabelBuilder()
                         .setLabel('PDF de la nota (opcional)')
                         .setDescription('Sube el PDF con la nota de este opositor')
@@ -122,7 +122,19 @@ module.exports = [
                         )
                 );
 
-            await interaction.showModal(modal);
+            try {
+                await interaction.showModal(modal);
+            } catch (e) {
+                console.error('[Oposiciones] No se pudo abrir el modal de resultado:', e && e.message ? e.message : e);
+                logAction(interaction, { tipo: 'accion', estado: 'error', nombre: 'editar el resultado de un opositor', motivo: 'no se pudo abrir el formulario' });
+                if (!interaction.replied && !interaction.deferred) {
+                    return interaction.reply({
+                        components: [cardTexto('No se pudo abrir el formulario de resultado. Inténtalo de nuevo.')],
+                        flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                        allowedMentions: { parse: [] },
+                    });
+                }
+            }
         },
     },
     {
@@ -143,9 +155,9 @@ module.exports = [
             if (!opositor) return errorFicha(interaction, 'Ese usuario no está en la lista de opositores de la convocatoria.');
             const files = construirAdjuntos(code, opositor.adjuntos, 5);
             return interaction.reply({
-                components: [buildOpositorCard(code, opositor)],
+                embeds: [buildOpositorCard(code, opositor)],
                 files,
-                flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                flags: MessageFlagsBitField.Flags.Ephemeral,
                 allowedMentions: { parse: [] },
             });
         },

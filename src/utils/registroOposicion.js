@@ -1,9 +1,5 @@
 const {
-    ContainerBuilder,
-    TextDisplayBuilder,
-    SeparatorBuilder,
-    SeparatorSpacingSize,
-    MessageFlagsBitField,
+    EmbedBuilder,
     AttachmentBuilder,
 } = require('discord.js');
 const { updateOposicion } = require('../database/oposiciones');
@@ -185,54 +181,71 @@ function buildResumenRegistro(opRaw, nombres = {}) {
     const op = normalizarOposicion(opRaw);
     const code = op.code || '';
     const opositores = listaOpositores(op);
+    const instructores = op.instructoresAsistentes.filter(i => i && i.id);
     const aprobados = opositores.filter(o => o.resultado === 'aprobado').length;
     const suspendidos = opositores.filter(o => o.resultado === 'suspendido').length;
     const pendientes = opositores.length - aprobados - suspendidos;
 
-    const lineas = [];
-    lineas.push(`> **Fecha:** ${op.fecha || '—'} · **Hora:** ${op.hora || '—'}`);
-    if (op.userId) lineas.push(`> **Solicitante:** <@${op.userId}>`);
-    if (op.aceptadoPorTag) lineas.push(`> **Aceptada por:** ${op.aceptadoPorTag}`);
-    const enc = op.encargado && op.encargado.id ? op.encargado : null;
-    lineas.push(`> **A cargo:** ${enc ? `<@${enc.id}>${enc.nombre ? ` (${enc.nombre})` : ''}` : 'sin asignar'}`);
-    if (op.fechaInicio) lineas.push(`> **Iniciada:** ${formatearFechaHoraMadrid(op.fechaInicio)}`);
-    if (op.fechaFin) lineas.push(`> **Finalizada:** ${formatearFechaHoraMadrid(op.fechaFin)}`);
-    if (op.motivoFinalizacion) lineas.push(`> **Motivo de cierre:** ${op.motivoFinalizacion}`);
-    if (op.instructoresAsistentes.length) {
-        const inst = op.instructoresAsistentes.map(i => `<@${i.id}>`).join(', ');
-        lineas.push(`> **Instructores asistentes (${op.instructoresAsistentes.length}):** ${inst}`);
-    } else {
-        lineas.push('> **Instructores asistentes:** ninguno anotado');
-    }
-    lineas.push(`> **Opositores:** ${opositores.length} · Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes}`);
+    const nombreDe = (id, alternativo) => {
+        const n = nombres[String(id)] || alternativo;
+        return n && String(n).trim() ? String(n).trim() : String(id);
+    };
 
-    const visibles = opositores.slice(0, 20);
-    for (const o of visibles) {
-        const nota = o.nota ? ` · Nota: ${recortar(o.nota, 30)}` : '';
-        const obs = o.observaciones ? ` · ${recortar(o.observaciones, 60)}` : '';
-        const pdf = o.adjuntos && o.adjuntos.length
-            ? ` · PDF: ${recortar(o.adjuntos.map(a => a.nombre || 'PDF').join(', '), 60)}`
-            : '';
-        lineas.push(`> • <@${o.id}> — ${resultadoLegible(o.resultado)}${nota}${obs}${pdf}`);
+    const lineas = [];
+    lineas.push(`**Fecha:** ${op.fecha || '—'} · **Hora:** ${op.hora || '—'}`);
+    if (op.fechaInicio) lineas.push(`**Iniciada:** ${formatearFechaHoraMadrid(op.fechaInicio)}`);
+    if (op.fechaFin) lineas.push(`**Finalizada:** ${formatearFechaHoraMadrid(op.fechaFin)}`);
+    if (op.motivoFinalizacion) lineas.push(`**Motivo de cierre:** ${op.motivoFinalizacion}`);
+    lineas.push('');
+
+    if (op.userId) lineas.push(`**Solicitante:** <@${op.userId}> (ID: ${op.userId})`);
+    const enc = op.encargado && op.encargado.id ? op.encargado : null;
+    lineas.push(`**A cargo:** ${enc ? `<@${enc.id}> (ID: ${enc.id})` : 'sin asignar'}`);
+    lineas.push('');
+
+    lineas.push('**Instructores a cargo:**');
+    if (instructores.length) {
+        for (const i of instructores.slice(0, 30)) {
+            lineas.push(`${i.id} (${nombreDe(i.id, i.nombre)})`);
+        }
+        if (instructores.length > 30) {
+            lineas.push(`… y ${instructores.length - 30} más (en el CSV).`);
+        }
+    } else {
+        lineas.push('Ninguno anotado');
     }
-    if (opositores.length > visibles.length) {
-        lineas.push(`> … y ${opositores.length - visibles.length} más (en el CSV).`);
+    lineas.push('');
+
+    lineas.push('**Opositores:**');
+    if (opositores.length) {
+        for (const o of opositores.slice(0, 30)) {
+            const partes = [resultadoLegible(o.resultado)];
+            if (o.nota) partes.push(`Nota: ${recortar(o.nota, 30)}`);
+            if (o.observaciones) partes.push(recortar(o.observaciones, 60));
+            if (o.adjuntos && o.adjuntos.length) {
+                partes.push(`PDF: ${recortar(o.adjuntos.map(a => a.nombre || 'PDF').join(', '), 60)}`);
+            }
+            lineas.push(`${o.id} (${nombreDe(o.id, o.nombre || o.username)}) — ${partes.join(' · ')}`);
+        }
+        if (opositores.length > 30) {
+            lineas.push(`… y ${opositores.length - 30} más (en el CSV).`);
+        }
+        lineas.push(`Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes}`);
+    } else {
+        lineas.push('Ninguno');
     }
+    lineas.push('');
+
     const pdfs = adjuntosDeOposicion(op);
     if (pdfs.length) {
-        lineas.push(`> **PDFs:** ${recortar(pdfs.map(a => a.nombre || 'PDF').join(', '), 300)}`);
+        lineas.push(`**PDFs:** ${recortar(pdfs.map(a => a.nombre || 'PDF').join(', '), 300)}`);
     }
-    lineas.push('> **Datos completos:** en el archivo CSV adjunto (se abre con Excel).');
+    lineas.push('**Datos completos:** en el archivo CSV adjunto (se abre con Excel).');
 
-    return new ContainerBuilder()
-        .setAccentColor(0x2b2d31)
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`### REGISTRO DE OPOSICIÓN · ${code}`)
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        )
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(lineas.join('\n')));
+    return new EmbedBuilder()
+        .setColor(0x2b2d31)
+        .setTitle(recortar(`REGISTRO DE OPOSICIÓN · ${code}`, 256))
+        .setDescription(recortar(lineas.join('\n'), 4096));
 }
 
 async function exportarCSV(client, code, opRaw) {
@@ -273,18 +286,16 @@ async function enviarRegistroOposicion(client, code, opRaw, { guildId, forzar = 
     let msg = null;
     try {
         msg = await canal.send({
-            components: [resumen],
+            embeds: [resumen],
             files: [archivoCsv, ...adjuntosPdf],
-            flags: MessageFlagsBitField.Flags.IsComponentsV2,
             allowedMentions: { parse: [] },
         });
     } catch (e1) {
         try {
             const csvSolo = new AttachmentBuilder(Buffer.from(csv, 'utf8'), { name: `registro_${codigo}.csv` });
             msg = await canal.send({
-                components: [resumen],
+                embeds: [resumen],
                 files: [csvSolo],
-                flags: MessageFlagsBitField.Flags.IsComponentsV2,
                 allowedMentions: { parse: [] },
             });
         } catch (e2) {

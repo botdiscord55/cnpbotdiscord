@@ -7,7 +7,7 @@ const {
     AttachmentBuilder,
 } = require('discord.js');
 const { getOposicion } = require('../database/oposiciones');
-const { guildDeOposicion } = require('../utils/servidores');
+const { guildDeOposicion, rolesDe } = require('../utils/servidores');
 const { normalizarOposicion, esGestorOposicion, cardTexto, recortar, adjuntosDeOposicion } = require('../utils/oposicionPanel');
 const { construirAdjuntos } = require('../utils/oposicionAdjuntos');
 const { exportarCSV, enviarRegistroOposicion } = require('../utils/registroOposicion');
@@ -47,6 +47,76 @@ async function cargarParaGestionar(interaction, code) {
     return op;
 }
 
+function nombreMiembro(member) {
+    if (!member) return '';
+    const user = member.user || {};
+    return member.nickname || user.globalName || user.username || String(member.id || user.id || '');
+}
+
+// Instructores candidatos del gremio (con rol de instructor/alto cargo) que aún no están añadidos.
+async function instructoresCandidatos(interaction, op) {
+    const norm = normalizarOposicion(op);
+    const ya = new Set(norm.instructoresAsistentes.filter(i => i && i.id).map(i => String(i.id)));
+    const guild = interaction.guild;
+    const porId = new Map();
+
+    const roles = [...new Set([
+        ...rolesDe(interaction, 'rolinstructores'),
+        ...rolesDe(interaction, 'rolaceptar_plantillas'),
+        ...rolesDe(interaction, 'rolsuperioresacademia'),
+        ...rolesDe(interaction, 'rolaceptar_oposiciones'),
+    ].filter(Boolean))];
+
+    const setRoles = new Set(roles);
+    const recoger = (lista) => {
+        for (const m of lista) {
+            if (!m || !m.id || (m.user && m.user.bot)) continue;
+            const tiene = m.roles && m.roles.cache
+                ? [...m.roles.cache.keys()].some(r => setRoles.has(r))
+                : false;
+            if (tiene) porId.set(String(m.id), m);
+        }
+    };
+    const cache = guild && guild.members && guild.members.cache ? guild.members.cache : null;
+    let miembros = cache ? [...cache.values()] : [];
+    recoger(miembros);
+    for (const p of norm.participantes) {
+        if (!p || !p.id || p.tipo !== 'Instructor') continue;
+        const id = String(p.id);
+        if (porId.has(id)) continue;
+        const m = cache ? cache.get(id) : null;
+        porId.set(id, m || { id, nickname: p.apodo || p.nombre, user: { username: p.username } });
+    }
+
+    const hayCandidatosNuevos = () => [...porId.keys()].some(id => !ya.has(id));
+    const cacheIncompleta = !!guild && typeof guild.memberCount === 'number' && (!cache || cache.size < guild.memberCount);
+    if (!hayCandidatosNuevos() && cacheIncompleta && guild && guild.members && typeof guild.members.fetch === 'function') {
+        try {
+            // Si el caché aún no tiene a todos, se completa sin bloquear la apertura del modal.
+            const todos = await Promise.race([
+                guild.members.fetch().catch(() => null),
+                new Promise(resolve => setTimeout(() => resolve(null), 1500)),
+            ]);
+            if (todos) {
+                miembros = [...todos.values()];
+                recoger(miembros);
+            }
+        } catch {}
+    }
+
+    return [...porId.values()]
+        .filter(m => !ya.has(String(m.id)))
+        .map(m => ({ id: String(m.id), nombre: nombreMiembro(m) || String(m.id) }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+}
+
+function opcionesInstructores(lista) {
+    return lista.slice(0, 25).map(x => ({
+        label: recortar(x.nombre || x.id, 100),
+        value: String(x.id),
+    }));
+}
+
 module.exports = [
     {
         customId: 'opos_encargado_',
@@ -80,28 +150,38 @@ module.exports = [
             const op = await cargarParaGestionar(interaction, code);
             if (!op) return;
 
-            const actuales = normalizarOposicion(op).instructoresAsistentes;
+            const actuales = normalizarOposicion(op).instructoresAsistentes.filter(i => i && i.id);
+            const candidatos = await instructoresCandidatos(interaction, op);
+
+            if (!actuales.length && !candidatos.length) {
+                return responderError(interaction, 'No hay instructores disponibles para añadir ni quitar.');
+            }
+
             const modal = new ModalBuilder()
                 .setCustomId(`modal_opos_instructores_${code}`)
                 .setTitle('Instructores asistentes');
 
-            const etiquetaAdd = new LabelBuilder()
-                .setLabel('Añadir instructores')
-                .setDescription('Marca los instructores que acudieron')
-                .setUserSelectMenuComponent(
-                    new UserSelectMenuBuilder()
-                        .setCustomId('instructores_add')
-                        .setMinValues(0)
-                        .setMaxValues(25)
-                        .setRequired(false)
+            if (candidatos.length) {
+                const opciones = opcionesInstructores(candidatos);
+                modal.addLabelComponents(
+                    new LabelBuilder()
+                        .setLabel('Añadir instructores')
+                        .setDescription(candidatos.length > 25
+                            ? `Elige hasta 25 (hay ${candidatos.length} candidatos)`
+                            : 'Elige los instructores que acudieron')
+                        .setStringSelectMenuComponent(
+                            new StringSelectMenuBuilder()
+                                .setCustomId('instructores_add')
+                                .setMinValues(0)
+                                .setMaxValues(opciones.length)
+                                .setRequired(false)
+                                .addOptions(opciones)
+                        )
                 );
-            modal.addLabelComponents(etiquetaAdd);
+            }
 
             if (actuales.length) {
-                const opciones = actuales.slice(0, 25).map(inst => ({
-                    label: recortar(inst.nombre || inst.id, 100),
-                    value: String(inst.id),
-                }));
+                const opciones = opcionesInstructores(actuales);
                 modal.addLabelComponents(
                     new LabelBuilder()
                         .setLabel('Quitar de la lista')
@@ -110,14 +190,22 @@ module.exports = [
                             new StringSelectMenuBuilder()
                                 .setCustomId('instructores_remove')
                                 .setMinValues(0)
-                                .setMaxValues(Math.min(25, opciones.length))
+                                .setMaxValues(opciones.length)
                                 .setRequired(false)
                                 .addOptions(opciones)
                         )
                 );
             }
 
-            await interaction.showModal(modal);
+            try {
+                await interaction.showModal(modal);
+            } catch (e) {
+                console.error('[Oposiciones] No se pudo abrir el modal de instructores:', e && e.message ? e.message : e);
+                logAction(interaction, { tipo: 'accion', estado: 'error', nombre: 'gestionar la convocatoria', motivo: 'no se pudo abrir el formulario de instructores' });
+                if (!interaction.replied && !interaction.deferred) {
+                    return responderError(interaction, 'No se pudo abrir el formulario de instructores. Inténtalo de nuevo.');
+                }
+            }
         },
     },
     {

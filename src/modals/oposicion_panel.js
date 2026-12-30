@@ -16,8 +16,7 @@ async function errorModal(interaction, texto, motivo = '') {
 
 async function editarPanel(interaction, code, op) {
     return interaction.editReply({
-        components: [buildOposicionPanel(code, op, { puedeGestionar: true })],
-        flags: MessageFlagsBitField.Flags.IsComponentsV2,
+        ...buildOposicionPanel(code, op, { puedeGestionar: true }),
         allowedMentions: { parse: [] },
     });
 }
@@ -92,29 +91,49 @@ module.exports = [
             const norm = normalizarOposicion(op);
             const agregados = [];
             try {
-                const col = interaction.fields.getSelectedMembers('instructores_add');
-                if (col) {
-                    for (const m of col.values()) {
-                        const user = (m && m.user) || m || {};
-                        agregados.push({
-                            id: String(m.id || user.id),
-                            nombre: (m && m.nickname) || user.globalName || user.username || String(m.id || user.id),
-                        });
+                const ids = interaction.fields.getStringSelectValues('instructores_add') || [];
+                for (const rawId of ids) {
+                    const id = String(rawId);
+                    let m = interaction.guild && interaction.guild.members && interaction.guild.members.cache
+                        ? interaction.guild.members.cache.get(id)
+                        : null;
+                    if (!m && interaction.guild && interaction.guild.members && typeof interaction.guild.members.fetch === 'function') {
+                        try { m = await interaction.guild.members.fetch(id); } catch {}
                     }
+                    const user = (m && m.user) || {};
+                    agregados.push({
+                        id,
+                        nombre: (m && m.nickname) || user.globalName || user.username || id,
+                    });
                 }
             } catch {}
+            // Compatibilidad con modales antiguos que usaban selector de usuarios/miembros.
             if (!agregados.length) {
                 try {
-                    const col = interaction.fields.getSelectedUsers('instructores_add');
+                    const col = interaction.fields.getSelectedMembers('instructores_add');
                     if (col) {
-                        for (const u of col.values()) {
+                        for (const m of col.values()) {
+                            const user = (m && m.user) || m || {};
                             agregados.push({
-                                id: String(u.id),
-                                nombre: u.globalName || u.username || String(u.id),
+                                id: String(m.id || user.id),
+                                nombre: (m && m.nickname) || user.globalName || user.username || String(m.id || user.id),
                             });
                         }
                     }
                 } catch {}
+                if (!agregados.length) {
+                    try {
+                        const col = interaction.fields.getSelectedUsers('instructores_add');
+                        if (col) {
+                            for (const u of col.values()) {
+                                agregados.push({
+                                    id: String(u.id),
+                                    nombre: u.globalName || u.username || String(u.id),
+                                });
+                            }
+                        }
+                    } catch {}
+                }
             }
 
             let quitar = [];
@@ -163,11 +182,13 @@ module.exports = [
             let archivo = null;
             try { archivo = primerValor(interaction.fields.getUploadedFiles('pdf')); } catch {}
             let metaPdf = null;
+            let avisoPdf = '';
             if (archivo) {
                 try {
                     metaPdf = await guardarPdfAdjunto({ code, attachment: archivo, userId: interaction.user.id });
                 } catch (e) {
-                    return errorModal(interaction, e && e.message ? e.message : 'No se pudo guardar el PDF.');
+                    avisoPdf = e && e.message ? e.message : 'No se pudo guardar el PDF.';
+                    logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: `no se pudo guardar el PDF: ${avisoPdf}` });
                 }
             }
 
@@ -187,7 +208,14 @@ module.exports = [
             };
 
             const updated = updateOposicion(code, { resultados });
-            return editarPanel(interaction, code, updated);
+            await editarPanel(interaction, code, updated);
+            if (avisoPdf) {
+                return interaction.followUp({
+                    components: [cardTexto(`La nota se guardó, pero el PDF no se pudo guardar: ${avisoPdf}`)],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    allowedMentions: { parse: [] },
+                });
+            }
         },
     },
 ];

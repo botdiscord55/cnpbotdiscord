@@ -115,94 +115,40 @@ module.exports = [
             const code = interaction.customId.replace('iniciar_oposicion_', '');
             const oposicion = getOposicion(code);
 
-            if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
-                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'iniciar la convocatoria', motivo: 'oposición no encontrada' });
+            const aviso = (texto, motivo = '') => {
+                if (motivo) logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'iniciar la convocatoria', motivo });
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xed4245)
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Oposición no encontrada.`)
+                        new TextDisplayBuilder().setContent(texto)
                     );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.followUp({
+                    components: [errorContainer],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    allowedMentions: { parse: [] },
+                });
+            };
+
+            if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
+                return aviso('Oposición no encontrada.', 'oposición no encontrada');
             }
 
             if (!(await esGestorOposicion(interaction, oposicion))) {
-                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'iniciar la convocatoria', motivo: 'este código no te pertenece' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Este código no te pertenece.`)
-                    );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return aviso('Este código no te pertenece.', 'este código no te pertenece');
             }
 
             if (oposicion.estado !== 'pendiente') {
-                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'iniciar la convocatoria', motivo: 'esta oposición ya no está pendiente' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta oposición ya no está pendiente.`)
-                    );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return aviso('Esta oposición ya no está pendiente.', 'esta oposición ya no está pendiente');
             }
-
-            updateOposicion(code, { estado: 'en_curso', fechaInicio: new Date().toISOString() });
-            const updated = getOposicion(code);
 
             let canalOposicion = null;
             try {
                 const canalId = envGuild(interaction, 'canaloposicion_pendiente');
                 if (canalId) canalOposicion = await interaction.client.channels.fetch(canalId);
             } catch {}
-            if (!canalOposicion) {
-                logAction(interaction, { tipo: 'accion', estado: 'error', nombre: 'iniciar la convocatoria', motivo: 'canal de oposiciones no disponible' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo acceder al canal de oposiciones.`)
-                    );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+            if (!canalOposicion || typeof canalOposicion.send !== 'function') {
+                return aviso('No se pudo acceder al canal de oposiciones.', 'canal de oposiciones no disponible');
             }
-
-            let votos = { opositores: 0, instructores: 0, observadores: 0 };
-            let participantes = [];
-            try {
-                const messages = await canalOposicion.messages.fetch({ limit: 100 });
-                for (const [, msg] of messages) {
-                    if (msg.author && msg.author.bot && msg.author.id === interaction.client.user.id && msg.reactions.cache.size > 0) {
-                        try {
-                            const oReact = msg.reactions.cache.get('🖐️');
-                            const iReact = msg.reactions.cache.get('👮');
-                            const obReact = msg.reactions.cache.get('🚓');
-
-                            if (oReact) {
-                                const users = await oReact.users.fetch();
-                                users.forEach(u => {
-                                    if (!u.bot) participantes.push({ id: u.id, username: u.username, apodo: nombreUsuario(interaction.guild, u), tipo: 'Opositor' });
-                                });
-                                votos.opositores = users.filter(u => !u.bot).size;
-                            }
-                            if (iReact) {
-                                const users = await iReact.users.fetch();
-                                users.forEach(u => {
-                                    if (!u.bot) participantes.push({ id: u.id, username: u.username, apodo: nombreUsuario(interaction.guild, u), tipo: 'Instructor' });
-                                });
-                                votos.instructores = users.filter(u => !u.bot).size;
-                            }
-                            if (obReact) {
-                                const users = await obReact.users.fetch();
-                                users.forEach(u => {
-                                    if (!u.bot) participantes.push({ id: u.id, username: u.username, apodo: nombreUsuario(interaction.guild, u), tipo: 'Observador' });
-                                });
-                                votos.observadores = users.filter(u => !u.bot).size;
-                            }
-                        } catch {}
-                    }
-                    if (!msg.author || msg.author.id !== interaction.client.user.id) continue;
-                    try { await msg.delete(); } catch {}
-                }
-            } catch {}
-
-            updateOposicion(code, { votos, participantes });
 
             const iniciarContainer = new ContainerBuilder()
                 .setAccentColor(0xfee75c)
@@ -226,12 +172,32 @@ module.exports = [
                             .setEmoji(process.env.emoji_greentick),
                     )
                 );
-            const msgIniciar = await canalOposicion.send({
-                components: [iniciarContainer],
-                flags: MessageFlagsBitField.Flags.IsComponentsV2,
-                allowedMentions: { parse: [] },
+
+            let msgIniciar = null;
+            try {
+                msgIniciar = await canalOposicion.send({
+                    components: [iniciarContainer],
+                    flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                    allowedMentions: { parse: [] },
+                });
+            } catch (e) {
+                console.error('[Oposiciones] No se pudo publicar el inicio:', e && e.message ? e.message : e);
+                return aviso('No se pudo publicar el aviso de inicio. La oposición sigue pendiente.', 'no se pudo publicar el aviso de inicio');
+            }
+
+            updateOposicion(code, {
+                estado: 'en_curso',
+                fechaInicio: new Date().toISOString(),
+                msgUnirseId: msgIniciar.id,
             });
-            updateOposicion(code, { msgUnirseId: msgIniciar.id });
+            const updated = getOposicion(code) || oposicion;
+
+            // Responder al instante: el panel cambia a "En curso" sin esperar a leer reacciones.
+            await interaction.editReply({
+                ...buildOposicionPanel(code, updated, { puedeGestionar: true }),
+                allowedMentions: { parse: [] },
+            }).catch(() => {});
+
             setTimeout(() => { msgIniciar.delete().catch(() => {}); }, 5 * 60 * 1000);
 
             setTimeout(async () => {
@@ -276,11 +242,93 @@ module.exports = [
                 try { await interaction.message.edit({ embeds: [], components: [] }); } catch {}
             }, 6 * 60 * 60 * 1000);
 
-            const final = getOposicion(code) || updated;
-            await interaction.editReply({
-                components: [buildOposicionPanel(code, final, { puedeGestionar: true })],
-                flags: MessageFlagsBitField.Flags.IsComponentsV2,
-                allowedMentions: { parse: [] },
+            // Leer reacciones y borrar avisos antiguos en segundo plano (no bloquea el inicio).
+            const recolectar = async () => {
+                const tiposReaccion = [
+                    { emoji: '🖐️', tipo: 'Opositor' },
+                    { emoji: '👮', tipo: 'Instructor' },
+                    { emoji: '🚓', tipo: 'Observador' },
+                ];
+                const porTipo = { Opositor: new Map(), Instructor: new Map(), Observador: new Map() };
+                let mensajesViejos = [];
+                try {
+                    const messages = await canalOposicion.messages.fetch({ limit: 100 });
+                    mensajesViejos = [...messages.values()].filter(m => m && m.author && m.author.id === interaction.client.user.id);
+                    await Promise.all(mensajesViejos.map(async (msg) => {
+                        if (!msg.reactions || !msg.reactions.cache || !msg.reactions.cache.size) return;
+                        await Promise.all(tiposReaccion.map(async (t) => {
+                            const react = msg.reactions.cache.get(t.emoji);
+                            if (!react) return;
+                            try {
+                                const users = await react.users.fetch();
+                                for (const u of users.values()) {
+                                    if (!u || u.bot) continue;
+                                    if (!porTipo[t.tipo].has(u.id)) {
+                                        porTipo[t.tipo].set(u.id, {
+                                            id: u.id,
+                                            username: u.username,
+                                            apodo: nombreUsuario(interaction.guild, u),
+                                            tipo: t.tipo,
+                                        });
+                                    }
+                                }
+                            } catch {}
+                        }));
+                    }));
+                } catch {}
+                return {
+                    participantes: [
+                        ...porTipo.Opositor.values(),
+                        ...porTipo.Instructor.values(),
+                        ...porTipo.Observador.values(),
+                    ],
+                    votos: {
+                        opositores: porTipo.Opositor.size,
+                        instructores: porTipo.Instructor.size,
+                        observadores: porTipo.Observador.size,
+                    },
+                    mensajesViejos,
+                };
+            };
+
+            recolectar().then(async ({ participantes, votos, mensajesViejos }) => {
+                const actual = getOposicion(code) || updated;
+                const porId = new Map();
+                for (const p of (Array.isArray(actual.participantes) ? actual.participantes : [])) {
+                    if (p && p.id) porId.set(String(p.id), p);
+                }
+                for (const p of participantes) {
+                    if (!p || !p.id) continue;
+                    const id = String(p.id);
+                    const previo = porId.get(id);
+                    if (previo) {
+                        porId.set(id, {
+                            ...p,
+                            ...previo,
+                            tipo: previo.tipo || p.tipo,
+                            apodo: previo.apodo || p.apodo,
+                            username: previo.username || p.username,
+                        });
+                    } else {
+                        porId.set(id, p);
+                    }
+                }
+                const after = updateOposicion(code, {
+                    participantes: [...porId.values()],
+                    votos,
+                }) || actual;
+                if (after.estado === 'en_curso') {
+                    await interaction.editReply({
+                        ...buildOposicionPanel(code, after, { puedeGestionar: true }),
+                        allowedMentions: { parse: [] },
+                    }).catch(() => {});
+                }
+                for (const msg of mensajesViejos) {
+                    if (!msg || msg.id === msgIniciar.id) continue;
+                    msg.delete().catch(() => {});
+                }
+            }).catch(e => {
+                console.error('[Oposiciones] Error al leer reacciones de la convocatoria:', e && e.message ? e.message : e);
             });
         },
     },
@@ -358,30 +406,42 @@ module.exports = [
             }
 
             updateOposicion(code, { estado: 'finalizada', fecha: fechaFinal, hora: horaFinal, fechaFin: now.toISOString() });
-            try {
-                const r = await enviarRegistroOposicion(interaction.client, code, getOposicion(code));
-                if (!r.ok) {
-                    logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'enviar el registro de la convocatoria', motivo: r.error || 'no se pudo enviar el registro' });
-                }
-            } catch (e) {
-                console.error('[Oposiciones] No se pudo enviar el registro:', e && e.message ? e.message : e);
-                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'enviar el registro de la convocatoria', motivo: 'error al enviar el registro' });
-            }
             const updated = getOposicion(code);
 
-            try {
-                const messages = await canalOposicion.messages.fetch({ limit: 100 });
-                for (const [, msg] of messages) {
-                    if (finalMsg && msg.id === finalMsg.id) continue;
-                    if (!msg.author || msg.author.id !== interaction.client.user.id) continue;
-                    try { await msg.delete(); } catch {}
-                }
-            } catch {}
-
+            // Responder el panel al instante; el registro y la limpieza van en segundo plano.
             await interaction.editReply({
-                components: [buildOposicionPanel(code, updated, { puedeGestionar: true })],
-                flags: MessageFlagsBitField.Flags.IsComponentsV2,
+                ...buildOposicionPanel(code, updated, { puedeGestionar: true }),
                 allowedMentions: { parse: [] },
+            });
+
+            (async () => {
+                try {
+                    const r = await enviarRegistroOposicion(interaction.client, code, getOposicion(code));
+                    if (!r.ok) {
+                        logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'enviar el registro de la convocatoria', motivo: r.error || 'no se pudo enviar el registro' });
+                    }
+                } catch (e) {
+                    console.error('[Oposiciones] No se pudo enviar el registro:', e && e.message ? e.message : e);
+                    logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'enviar el registro de la convocatoria', motivo: 'error al enviar el registro' });
+                }
+
+                const finalOp = getOposicion(code);
+                if (finalOp && finalOp.registroEnviado) {
+                    await interaction.editReply({
+                        ...buildOposicionPanel(code, finalOp, { puedeGestionar: true }),
+                        allowedMentions: { parse: [] },
+                    }).catch(() => {});
+                }
+
+                try {
+                    const messages = await canalOposicion.messages.fetch({ limit: 100 });
+                    const aBorrar = [...messages.values()].filter(msg =>
+                        msg && msg.author && msg.author.id === interaction.client.user.id && (!finalMsg || msg.id !== finalMsg.id)
+                    );
+                    await Promise.allSettled(aBorrar.map(msg => msg.delete().catch(() => {})));
+                } catch {}
+            })().catch(e => {
+                console.error('[Oposiciones] Error al cerrar la convocatoria:', e && e.message ? e.message : e);
             });
         },
     },

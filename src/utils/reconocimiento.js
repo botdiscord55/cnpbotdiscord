@@ -46,7 +46,7 @@ function nuevoCodigoReconocimiento(estado) {
 
 function lineaReconocimiento(plantilla) {
     if (!plantilla || !plantilla.codigoReconocimiento) return '';
-    return `-# ID de reconocimiento: \`${plantilla.codigoReconocimiento}\` · Estado: **${etiquetaEstado(plantilla.estado)}**`;
+    return `-# Estado: **${etiquetaEstado(plantilla.estado)}** · ID de reconocimiento: ||\`${plantilla.codigoReconocimiento}\`||`;
 }
 
 module.exports = {

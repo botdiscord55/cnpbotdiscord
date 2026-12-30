@@ -1,11 +1,10 @@
 const {
     ContainerBuilder,
     TextDisplayBuilder,
-    SeparatorBuilder,
-    SeparatorSpacingSize,
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle,
+    EmbedBuilder,
     StringSelectMenuBuilder,
 } = require('discord.js');
 const { esInstructor } = require('./plantillasCard');
@@ -179,6 +178,16 @@ function resultadoTexto(resultado) {
     return 'Sin resultado';
 }
 
+function boton(id, label, style, emojiClave, emojiDefecto) {
+    const botonBuilder = new ButtonBuilder()
+        .setCustomId(id)
+        .setLabel(label)
+        .setStyle(style);
+    const e = emojiClave ? emoji(emojiClave, emojiDefecto) : emojiDefecto;
+    if (e) botonBuilder.setEmoji(e);
+    return botonBuilder;
+}
+
 function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
     const op = normalizarOposicion(opRaw);
     const estado = op.estado || 'pendiente';
@@ -187,48 +196,39 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
     const instructores = op.instructoresAsistentes;
     const pdfs = adjuntosDeOposicion(op);
 
-    const container = new ContainerBuilder()
-        .setAccentColor(color)
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`### ${code} · ${ESTADO_LABELS[estado] || estado}`)
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        );
-
     const lineas = [];
-    lineas.push(`> **Fecha:** ${op.fecha || '—'} · **Hora:** ${op.hora || '—'}`);
-    if (op.userId) lineas.push(`> **Solicitante:** <@${op.userId}>`);
-    if (op.aceptadoPorTag) lineas.push(`> **Aceptada por:** ${op.aceptadoPorTag}`);
+    lineas.push(`**Fecha:** ${op.fecha || '—'} · **Hora:** ${op.hora || '—'}`);
+    if (op.userId) lineas.push(`**Solicitante:** <@${op.userId}>`);
+    if (op.aceptadoPorTag) lineas.push(`**Aceptada por:** ${op.aceptadoPorTag}`);
 
     const enc = op.encargado && op.encargado.id ? op.encargado : null;
-    lineas.push(`> **A cargo:** ${enc ? `<@${enc.id}>${enc.nombre ? ` (${enc.nombre})` : ''}` : 'sin asignar'}`);
+    lineas.push(`**A cargo:** ${enc ? `<@${enc.id}>${enc.nombre ? ` (${enc.nombre})` : ''}` : 'sin asignar'}`);
 
     if (instructores.length) {
         const nombres = instructores.map(i => (i.id ? `<@${i.id}>` : i.nombre || '—'));
-        lineas.push(`> **Instructores asistentes (${instructores.length}):** ${recortar(nombres.join(', '), 600)}`);
+        lineas.push(`**Instructores asistentes (${instructores.length}):** ${recortar(nombres.join(', '), 600)}`);
     } else {
-        lineas.push('> **Instructores asistentes:** ninguno anotado');
+        lineas.push('**Instructores asistentes:** ninguno anotado');
     }
 
-    if (op.fechaInicio) lineas.push(`> **Iniciada:** ${formatearFechaHoraMadrid(op.fechaInicio)}`);
-    if (op.fechaFin) lineas.push(`> **Finalizada:** ${formatearFechaHoraMadrid(op.fechaFin)}`);
+    if (op.fechaInicio) lineas.push(`**Iniciada:** ${formatearFechaHoraMadrid(op.fechaInicio)}`);
+    if (op.fechaFin) lineas.push(`**Finalizada:** ${formatearFechaHoraMadrid(op.fechaFin)}`);
     if (estado === 'cancelada' && op.motivoCancelacion) {
-        lineas.push(`> **Motivo de cancelación:** ${recortar(op.motivoCancelacion, 300)}`);
+        lineas.push(`**Motivo de cancelación:** ${recortar(op.motivoCancelacion, 300)}`);
     }
     if (estado === 'finalizada') {
-        lineas.push(`> **Registro:** ${op.registroEnviado ? 'enviado al canal de registros' : 'pendiente de envío'}`);
+        lineas.push(`**Registro:** ${op.registroEnviado ? 'enviado al canal de registros' : 'pendiente de envío'}`);
     }
 
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(lineas.join('\n')));
+    lineas.push('');
 
     const aprobados = opositores.filter(o => o.resultado === 'aprobado').length;
     const suspendidos = opositores.filter(o => o.resultado === 'suspendido').length;
     const pendientes = opositores.length - aprobados - suspendidos;
 
-    let textoOpositores = `> **Opositores (${opositores.length})** — Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes}\n`;
+    lineas.push(`**Opositores (${opositores.length})** — Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes}`);
     if (!opositores.length) {
-        textoOpositores += '> Agrégalos con `/oposicion agregar` o con el botón **Unirse a la convocatoria**.';
+        lineas.push('Agrégalos con `/oposicion agregar` o con el botón **Unirse a la convocatoria**.');
     } else {
         for (const o of opositores.slice(0, 20)) {
             const nota = o.nota ? ` · Nota: ${recortar(o.nota, 30)}` : '';
@@ -236,36 +236,36 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
             const pdf = o.adjuntos.length
                 ? ` · PDF: ${recortar(o.adjuntos.map(a => a.nombre || a.archivo || 'PDF').join(', '), 60)}`
                 : '';
-            textoOpositores += `> • <@${o.id}> — ${resultadoTexto(o.resultado)}${nota}${obs}${pdf}\n`;
+            lineas.push(`• <@${o.id}> — ${resultadoTexto(o.resultado)}${nota}${obs}${pdf}`);
         }
         if (opositores.length > 20) {
-            textoOpositores += `> … y ${opositores.length - 20} más (elige abajo para editarlos).`;
+            lineas.push(`… y ${opositores.length - 20} más (elige abajo para editarlos).`);
+        }
+        if (puedeGestionar && estado !== 'cancelada') {
+            lineas.push('');
+            lineas.push('**Para poner la nota:** elige al opositor en el menú de abajo («Poner nota o resultado a un opositor») y rellena el formulario.');
         }
     }
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(textoOpositores.trimEnd()));
 
+    const embed = new EmbedBuilder()
+        .setColor(color)
+        .setTitle(recortar(`${code} · ${ESTADO_LABELS[estado] || estado}`, 256))
+        .setDescription(recortar(lineas.join('\n'), 4096));
+
+    const rows = [];
     const gestionar = !!puedeGestionar && estado !== 'cancelada';
 
     if (gestionar) {
         const fila = new ActionRowBuilder().addComponents(
-            new ButtonBuilder()
-                .setCustomId(`opos_encargado_${code}`)
-                .setLabel('A cargo')
-                .setStyle(ButtonStyle.Secondary),
-            new ButtonBuilder()
-                .setCustomId(`opos_instructores_${code}`)
-                .setLabel('Instructores')
-                .setStyle(ButtonStyle.Secondary),
+            boton(`opos_encargado_${code}`, 'A cargo', ButtonStyle.Secondary, 'emoji_ciudadano', '👤'),
+            boton(`opos_instructores_${code}`, 'Instructores', ButtonStyle.Secondary, 'emoji_libreta', '👮'),
         );
         if (pdfs.length) {
             fila.addComponents(
-                new ButtonBuilder()
-                    .setCustomId(`opos_adjuntos_${code}`)
-                    .setLabel('Ver PDFs')
-                    .setStyle(ButtonStyle.Secondary)
+                boton(`opos_adjuntos_${code}`, 'Ver PDFs', ButtonStyle.Secondary, null, '📄')
             );
         }
-        container.addActionRowComponents(fila);
+        rows.push(fila);
 
         if (opositores.length) {
             const opciones = opositores.slice(0, 25).map(o => {
@@ -277,11 +277,11 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
                     value: o.id,
                 };
             });
-            container.addActionRowComponents(
+            rows.push(
                 new ActionRowBuilder().addComponents(
                     new StringSelectMenuBuilder()
                         .setCustomId(`opos_res_sel_${code}`)
-                        .setPlaceholder('Elegir opositor para resultado y nota')
+                        .setPlaceholder('Poner nota o resultado a un opositor')
                         .addOptions(opciones)
                 )
             );
@@ -290,7 +290,7 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
                 description: recortar(`${resultadoTexto(o.resultado)}${o.adjuntos.length ? ' · PDF adjunto' : ''}`, 100),
                 value: o.id,
             }));
-            container.addActionRowComponents(
+            rows.push(
                 new ActionRowBuilder().addComponents(
                     new StringSelectMenuBuilder()
                         .setCustomId(`opos_ver_sel_${code}`)
@@ -299,62 +299,39 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
                 )
             );
         }
-    }
 
-    if (gestionar) {
         if (estado === 'pendiente') {
-            container.addActionRowComponents(
+            rows.push(
                 new ActionRowBuilder().addComponents(
-                    new ButtonBuilder()
-                        .setCustomId(`iniciar_oposicion_${code}`)
-                        .setLabel('Iniciar')
-                        .setStyle(ButtonStyle.Success),
-                    new ButtonBuilder()
-                        .setCustomId(`cancelar_oposicion_${code}`)
-                        .setLabel('Cancelar')
-                        .setStyle(ButtonStyle.Danger),
+                    boton(`iniciar_oposicion_${code}`, 'Iniciar', ButtonStyle.Success, 'emoji_greentick', '▶️'),
+                    boton(`cancelar_oposicion_${code}`, 'Cancelar', ButtonStyle.Danger, 'emoji_redtick', '⛔'),
                 )
             );
         } else if (estado === 'en_curso') {
             const fila = new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                    .setCustomId(`finalizar_oposicion_${code}`)
-                    .setLabel('Finalizar')
-                    .setStyle(ButtonStyle.Primary),
+                boton(`finalizar_oposicion_${code}`, 'Finalizar', ButtonStyle.Primary, 'emoji_greentick', '🏁'),
             );
             if (op.unirseDesactivado) {
                 fila.addComponents(
-                    new ButtonBuilder()
-                        .setCustomId(`reactivar_unirse_${code}`)
-                        .setLabel('Reactivar unirse')
-                        .setStyle(ButtonStyle.Success)
+                    boton(`reactivar_unirse_${code}`, 'Reactivar unirse', ButtonStyle.Success, 'emoji_greentick', '✅')
                 );
             } else {
                 fila.addComponents(
-                    new ButtonBuilder()
-                        .setCustomId(`desactivar_unirse_${code}`)
-                        .setLabel('Desactivar unirse')
-                        .setStyle(ButtonStyle.Danger)
+                    boton(`desactivar_unirse_${code}`, 'Desactivar unirse', ButtonStyle.Danger, null, '🚫')
                 );
             }
-            container.addActionRowComponents(fila);
+            rows.push(fila);
         } else if (estado === 'finalizada') {
-            container.addActionRowComponents(
+            rows.push(
                 new ActionRowBuilder().addComponents(
-                    new ButtonBuilder()
-                        .setCustomId(`opos_exportar_${code}`)
-                        .setLabel('Descargar CSV')
-                        .setStyle(ButtonStyle.Secondary),
-                    new ButtonBuilder()
-                        .setCustomId(`opos_reenviar_reg_${code}`)
-                        .setLabel('Reenviar registro')
-                        .setStyle(ButtonStyle.Secondary),
+                    boton(`opos_exportar_${code}`, 'Descargar CSV', ButtonStyle.Secondary, null, '📄'),
+                    boton(`opos_reenviar_reg_${code}`, 'Reenviar registro', ButtonStyle.Secondary, 'emoji_oposiciones', '📤'),
                 )
             );
         }
     }
 
-    return container;
+    return { embeds: [embed], components: rows };
 }
 
 function buildOpositorCard(code, opositor) {
@@ -369,15 +346,10 @@ function buildOpositorCard(code, opositor) {
     lineas.push(`> **Nota:** ${o.nota ? recortar(o.nota, 50) : 'sin nota'}`);
     lineas.push(`> **Observaciones:** ${o.observaciones ? recortar(o.observaciones, 300) : 'ninguna'}`);
     lineas.push(`> **PDF:** ${adjuntos.length ? recortar(adjuntos.map(a => a.nombre || a.archivo || 'PDF').join(', '), 300) : 'ninguno'}`);
-    return new ContainerBuilder()
-        .setAccentColor(color)
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`### FICHA DE OPOSITOR · ${recortar(o.nombre || o.id || '—', 80)}`)
-        )
-        .addSeparatorComponents(
-            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)
-        )
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(lineas.join('\n')));
+    return new EmbedBuilder()
+        .setColor(color)
+        .setTitle(recortar(`FICHA DE OPOSITOR · ${o.nombre || o.id || '—'}`, 256))
+        .setDescription(recortar(lineas.join('\n'), 4096));
 }
 
 module.exports = {

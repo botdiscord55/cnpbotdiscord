@@ -53,9 +53,8 @@ async function handlePlantillas(message) {
 
     const sent = await message.channel.send({
         content: '**Registro de plantillas:** `!plantillas ver` y `!plantillas vertotal` ya no se usan.\n' +
-            'Busca en el canal con **Ctrl + F** usando el **ID de reconocimiento** de cada resolución:\n' +
-            '`ACE-XXXXXX` → aceptadas · `DEN-XXXXXX` → denegadas\n' +
-            'Aparece en la tarjeta de la plantilla y en el aviso del canal de resultados.',
+            'El **ID de reconocimiento** de cada resolución aparece oculto en spoiler en la tarjeta de la plantilla y en el aviso del canal de resultados (púlsalo para mostrarlo):\n' +
+            '`ACE-XXXXXX` → aceptadas · `DEN-XXXXXX` → denegadas',
         allowedMentions: { parse: [] },
     });
     programarBorrado(sent);
@@ -73,7 +72,7 @@ function buildComandosEmbed() {
         .setColor(0x81c784)
         .addFields(
             { name: '!cambiarapodo @usuario <apodo>', value: 'Cambia el apodo de alguien.', inline: false },
-            { name: 'Buscar plantillas con Ctrl + F', value: 'Usa `ACE-XXXXXX` para aceptadas o `DEN-XXXXXX` para denegadas (ID de reconocimiento en cada tarjeta y aviso de resultados).', inline: false },
+            { name: 'ID de reconocimiento', value: 'Aparece en spoiler en cada tarjeta y aviso de resultados (`ACE-XXXXXX` aceptadas / `DEN-XXXXXX` denegadas); púlsalo para mostrarlo.', inline: false },
             { name: '!comandos', value: 'Te manda esta lista por privado.', inline: false }
         );
 }

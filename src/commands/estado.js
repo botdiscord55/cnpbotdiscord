@@ -36,9 +36,10 @@ module.exports = {
             });
         }
 
+        const panel = buildOposicionPanel(code, oposicion, { puedeGestionar: true });
         await interaction.reply({
-            components: [buildOposicionPanel(code, oposicion, { puedeGestionar: true })],
-            flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+            ...panel,
+            flags: MessageFlagsBitField.Flags.Ephemeral,
             allowedMentions: { parse: [] },
         });
     },
