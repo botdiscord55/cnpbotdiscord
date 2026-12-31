@@ -21,7 +21,7 @@ module.exports = [
                                 .setStyle(TextInputStyle.Short)
                                 .setRequired(true)
                                 .setMaxLength(20)
-                                .setPlaceholder('27d · 1mes · 2meses · 1w · 48h')
+                                .setPlaceholder('27d, 1mes, 2meses, 1w, 48h')
                         )
                     );
                 return interaction.showModal(modal);

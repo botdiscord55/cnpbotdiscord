@@ -54,7 +54,7 @@ async function handlePlantillas(message) {
     const sent = await message.channel.send({
         content: '**Registro de plantillas:** `!plantillas ver` y `!plantillas vertotal` ya no se usan.\n' +
             'El **ID de reconocimiento** de cada resolución aparece oculto en spoiler en la tarjeta de la plantilla y en el aviso del canal de resultados (púlsalo para mostrarlo):\n' +
-            '`ACE-XXXXXX` → aceptadas · `DEN-XXXXXX` → denegadas',
+            '`ACE-XXXXXX` → aceptadas, `DEN-XXXXXX` → denegadas',
         allowedMentions: { parse: [] },
     });
     programarBorrado(sent);

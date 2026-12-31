@@ -190,7 +190,7 @@ async function avisarVetoVigente(client, member, veto, detalles) {
                     `> **Usuario:** <@${member.id}>\n` +
                     `${lineaPrioridad(veto)}` +
                     `> **Motivo:** ${veto.motivo}\n` +
-                    `> **Reimpuesto al reentrar:** ${detalles.length ? detalles.join(' · ') : 'ya lo tenía todo aplicado'}`
+                    `> **Reimpuesto al reentrar:** ${detalles.length ? detalles.join('; ') : 'ya lo tenía todo aplicado'}`
                 )
             );
         await canal.send({
@@ -390,7 +390,7 @@ async function aplicarVetoMenu(interaction, suffix, dur, { nombreLog = 'elegir l
             `> **Termina:** <t:${Math.floor((ahora + dur.ms) / 1000)}:R>\n` +
             `> **Motivo:** ${MOTIVO_EVASION}\n` +
             `> **Confirmado por:** <@${interaction.user.id}>\n` +
-            (detalles.length ? `> **Aplicado:** ${detalles.join(' · ')}\n` : '')
+            (detalles.length ? `> **Aplicado:** ${detalles.join('; ')}\n` : '')
         )
         .setFooter({ text: `🔑 Código de retirada: ${codigoRetiro}` });
 

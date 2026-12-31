@@ -75,7 +75,7 @@ module.exports = {
             tipo: 'comando',
             estado: 'ok',
             nombre: '/oposicion eliminar',
-            extra: `${code} · ${ESTADO_LABELS[oposicion.estado] || oposicion.estado} · ${oposicion.fecha} ${oposicion.hora}`,
+            extra: `${code}, ${ESTADO_LABELS[oposicion.estado] || oposicion.estado}, ${oposicion.fecha} ${oposicion.hora}`,
         });
 
         const embed = new EmbedBuilder()

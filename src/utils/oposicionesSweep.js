@@ -133,7 +133,7 @@ async function cerrarVencidas(client) {
                 0x2b2d31
             );
             cerradas.push(op.code);
-            console.log(`[Oposiciones] 🔒 ${op.code} finalizada automáticamente (${v.motivoBD})${enviado ? '' : ' · aviso al canal no enviado'}.`);
+            console.log(`[Oposiciones] 🔒 ${op.code} finalizada automáticamente (${v.motivoBD})${enviado ? '' : ', aviso al canal no enviado'}.`);
         }
     } finally {
         barriendo = false;

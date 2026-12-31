@@ -329,12 +329,12 @@ async function recuperarPlantillas(client) {
     console.log('[Recuperar] Fase 2/3: fichas del canal de registro...');
     const rFichas = await recuperarFichas(db, rest, idx);
     resumen.fichas = Object.keys(rFichas.nuevas).length;
-    console.log(`[Recuperar]   mensajes leídos: ${rFichas.leidos} · fichas: ${rFichas.fichas} · nuevas: ${resumen.fichas}`);
+    console.log(`[Recuperar]   mensajes leídos: ${rFichas.leidos}, fichas: ${rFichas.fichas}, nuevas: ${resumen.fichas}`);
 
     console.log('[Recuperar] Fase 3/3: anuncios del canal de resultados...');
     const rAnuncios = await recuperarAnuncios(db, rest, idx);
     resumen.anuncios = Object.keys(rAnuncios.nuevas).length;
-    console.log(`[Recuperar]   mensajes leídos: ${rAnuncios.leidos} · anuncios: ${rAnuncios.anuncios} · duplicados: ${rAnuncios.duplicados} · nuevos: ${resumen.anuncios}`);
+    console.log(`[Recuperar]   mensajes leídos: ${rAnuncios.leidos}, anuncios: ${rAnuncios.anuncios}, duplicados: ${rAnuncios.duplicados}, nuevos: ${resumen.anuncios}`);
 
     const todas = { ...copias, ...rFichas.nuevas, ...rAnuncios.nuevas };
     resumen.total = escribirDB(todas);

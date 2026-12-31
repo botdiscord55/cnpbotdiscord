@@ -96,7 +96,7 @@ module.exports = [
 
             const modal = new ModalBuilder()
                 .setCustomId(`modal_opos_resultado_${code}_${userId}`)
-                .setTitle(recortar(`Resultado · ${opositor.nombre || userId}`, 45))
+                .setTitle(recortar(`Resultado de ${opositor.nombre || userId}`, 45))
                 .addLabelComponents(
                     new LabelBuilder()
                         .setLabel('Asistencia')

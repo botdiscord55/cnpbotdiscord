@@ -2040,7 +2040,7 @@
         },
         {
           "tipo": "texto",
-          "texto": "**Usuario:** <@123456789012345678> (`123456789012345678`) · **Tramitado por:** <@123456789012345678>\n**Nombre anterior:** Carlos Gil → **Nombre nuevo:** Alejandro Ruiz"
+          "texto": "**Usuario:** <@123456789012345678> (`123456789012345678`), **Tramitado por:** <@123456789012345678>\n**Nombre anterior:** Carlos Gil → **Nombre nuevo:** Alejandro Ruiz"
         },
         {
           "tipo": "separador",
@@ -2231,7 +2231,7 @@
         },
         {
           "tipo": "texto",
-          "texto": "**Usuario:** <@> (``) · **Tramitado por:** Consola\n**Nombre anterior:** Carlos Gil → **Nombre nuevo:** Nuevo Nombre"
+          "texto": "**Usuario:** <@> (``), **Tramitado por:** Consola\n**Nombre anterior:** Carlos Gil → **Nombre nuevo:** Nuevo Nombre"
         },
         {
           "tipo": "separador",
@@ -3439,7 +3439,7 @@
         },
         {
           "tipo": "texto",
-          "texto": "-# Página **1/3** · 3 registros —"
+          "texto": "-# Página **1/3**, 3 registros —"
         },
         {
           "tipo": "texto",
@@ -3489,7 +3489,7 @@
         },
         {
           "tipo": "texto",
-          "texto": "-# Datos globales de instructores · pruebas excluidas (0 de test ignoradas)"
+          "texto": "-# Datos globales de instructores, pruebas excluidas (0 de test ignoradas)"
         },
         {
           "tipo": "separador",
@@ -3513,7 +3513,7 @@
         },
         {
           "tipo": "texto",
-          "texto": "**Actividad**\n> Última semana: **2** · Último mes: **7** · Pendientes sin reclamar: **0**\n-# Actualizado <t:1797000000:F>"
+          "texto": "**Actividad**\n> Última semana: **2**, Último mes: **7**, Pendientes sin reclamar: **0**\n-# Actualizado <t:1797000000:F>"
         }
       ],
       "botones": [

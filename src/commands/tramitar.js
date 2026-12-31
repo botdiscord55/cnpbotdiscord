@@ -133,7 +133,7 @@ module.exports = {
             tipo: 'comando',
             estado: 'ok',
             nombre: '/tramitar ck',
-            extra: `CK de <@${targetUser.id}> → "${nombreNuevo}" · ${rolesQuitados.length} rol(es) revocado(s)`,
+            extra: `CK de <@${targetUser.id}> → "${nombreNuevo}", ${rolesQuitados.length} rol(es) revocado(s)`,
         });
     },
 };

@@ -71,7 +71,7 @@ module.exports = {
             if (entry) {
                 const [vetoId, veto] = entry;
                 const detalles = await imponerVetoVigente(member, veto);
-                console.log(`[Evasión] ${member.user.tag} reentró con veto vigente ${vetoId}${detalles.length ? `: ${detalles.join(' · ')}` : ''}.`);
+                console.log(`[Evasión] ${member.user.tag} reentró con veto vigente ${vetoId}${detalles.length ? `: ${detalles.join(', ')}` : ''}.`);
                 await avisarVetoVigente(member.client, member, { ...veto, id: vetoId }, detalles);
             }
         } catch (e) {

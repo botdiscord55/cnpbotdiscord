@@ -114,7 +114,7 @@ async function hacerRespaldo(client, { forzar = false } = {}) {
         const detalle = Object.entries(datos)
             .filter(([, c]) => c != null)
             .map(([f, c]) => `${f} ${Buffer.byteLength(c, 'utf8')} B`)
-            .join(' · ');
+            .join(', ');
         return { ok: true, bytes, sha: newCommit.sha, archivos: detalle };
     } catch (e) {
         return { ok: false, error: e.message };
@@ -174,8 +174,8 @@ function iniciarRespaldo(client) {
     const bytesLocal = Object.values(datos).filter(c => c != null).reduce((n, c) => n + Buffer.byteLength(c, 'utf8'), 0);
 
     console.log(`[Respaldo] Activado → ${REPO} (comprueba cada 60 s y sube solo si hay cambios).`);
-    console.log(`[Respaldo] BD local: ${plantillas} plantilla(s) · ${bytesLocal} B.`);
-    console.log(`[Respaldo] Se respalda TODO: ${ARCHIVOS.join(' · ')}.`);
+    console.log(`[Respaldo] BD local: ${plantillas} plantilla(s), ${bytesLocal} B.`);
+    console.log(`[Respaldo] Se respalda TODO: ${ARCHIVOS.join(', ')}.`);
 
     let ticks = 0;
     let ultimaSubida = null;
@@ -185,7 +185,7 @@ function iniciarRespaldo(client) {
         if (r.ocupado) return;
         if (r.ok && !r.sinCambios) {
             ultimaSubida = new Date();
-            console.log(`[Respaldo] ✅ ACTUALIZADO en GitHub a las ${ultimaSubida.toTimeString().slice(0, 5)} — commit ${String(r.sha).slice(0, 7)} · ${r.bytes} B · ${r.archivos}`);
+            console.log(`[Respaldo] ✅ ACTUALIZADO en GitHub a las ${ultimaSubida.toTimeString().slice(0, 5)} — commit ${String(r.sha).slice(0, 7)}, ${r.bytes} B, ${r.archivos}`);
         } else if (!r.ok) {
             console.log(`[Respaldo] ❌ ${r.error}`);
         } else if (ticks === 1) {
@@ -195,7 +195,7 @@ function iniciarRespaldo(client) {
             const bytes = Object.values(act).filter(c => c != null).reduce((n, c) => n + Buffer.byteLength(c, 'utf8'), 0);
             let n = '?';
             try { n = Object.keys(JSON.parse(act['plantillas.json'] || '{}')).length; } catch {}
-            console.log(`[Respaldo] ✔ En línea · sin cambios · ${n} plantilla(s) · ${bytes} B${ultimaSubida ? ` · última subida ${ultimaSubida.toTimeString().slice(0, 5)}` : ''}`);
+            console.log(`[Respaldo] ✔ En línea, sin cambios, ${n} plantilla(s), ${bytes} B${ultimaSubida ? `, última subida ${ultimaSubida.toTimeString().slice(0, 5)}` : ''}`);
         }
     }, INTERVALO_MS);
 }

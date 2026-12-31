@@ -218,7 +218,8 @@ function buildResumenRegistro(opRaw, nombres = {}) {
     };
 
     const lineas = [];
-    lineas.push(`**Fecha:** ${op.fecha || '—'} · **Hora:** ${op.hora || '—'}`);
+    lineas.push(`**Fecha:** ${op.fecha || '—'}`);
+    lineas.push(`**Hora:** ${op.hora || '—'}`);
     if (op.fechaInicio) lineas.push(`**Iniciada:** ${formatearFechaHoraMadrid(op.fechaInicio)}`);
     if (op.fechaFin) lineas.push(`**Finalizada:** ${formatearFechaHoraMadrid(op.fechaFin)}`);
     if (op.motivoFinalizacion) lineas.push(`**Motivo de cierre:** ${op.motivoFinalizacion}`);
@@ -258,12 +259,12 @@ function buildResumenRegistro(opRaw, nombres = {}) {
             if (o.adjuntos && o.adjuntos.length) {
                 partes.push(`Archivos: ${recortar(o.adjuntos.map(a => a.nombre || 'archivo').join(', '), 60)}`);
             }
-            lineas.push(`${o.id} (${nombreDe(o.id, o.nombre || o.username)}) — ${partes.join(' · ')}`);
+            lineas.push(`${o.id} (${nombreDe(o.id, o.nombre || o.username)}) — ${partes.join('; ')}`);
         }
         if (opositores.length > 30) {
             lineas.push(`… y ${opositores.length - 30} más (en el Excel).`);
         }
-        lineas.push(`Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes}`);
+        lineas.push(`Aprobados: ${aprobados}, Suspendidos: ${suspendidos}, Sin resultado: ${pendientes}`);
     } else {
         lineas.push('Ninguno');
     }
@@ -277,7 +278,7 @@ function buildResumenRegistro(opRaw, nombres = {}) {
 
     return new EmbedBuilder()
         .setColor(0x2b2d31)
-        .setTitle(recortar(`REGISTRO DE OPOSICIÓN · ${code}`, 256))
+        .setTitle(recortar(`REGISTRO DE OPOSICIÓN: ${code}`, 256))
         .setDescription(recortar(lineas.join('\n'), 4096));
 }
 

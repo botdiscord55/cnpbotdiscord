@@ -206,7 +206,8 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
     const pdfs = adjuntosDeOposicion(op);
 
     const lineas = [];
-    lineas.push(`**Fecha:** ${op.fecha || '—'} · **Hora:** ${op.hora || '—'}`);
+    lineas.push(`**Fecha:** ${op.fecha || '—'}`);
+    lineas.push(`**Hora:** ${op.hora || '—'}`);
     if (op.userId) lineas.push(`**Solicitante:** <@${op.userId}>`);
     if (op.aceptadoPorTag) lineas.push(`**Aceptada por:** ${op.aceptadoPorTag}`);
 
@@ -241,17 +242,19 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
     const asistieron = opositores.filter(o => o.asistencia === 'asistio').length;
     const noAsistieron = opositores.filter(o => o.asistencia === 'no_asistio').length;
 
-    lineas.push(`**Opositores (${opositores.length})** — Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes} · Asistieron: ${asistieron} · No asistieron: ${noAsistieron}`);
+    lineas.push(`**Opositores (${opositores.length})** — Asistieron: ${asistieron}, no asistieron: ${noAsistieron}`);
+    lineas.push(`**Resultados:** ${aprobados} aprobados, ${suspendidos} suspendidos, ${pendientes} sin resultado`);
     if (!opositores.length) {
         lineas.push('Agrégalos con `/oposicion agregar`, con el botón **Unirse a la convocatoria** o con **Añadir opositor**.');
     } else {
         for (const o of opositores.slice(0, 20)) {
-            const nota = o.nota ? ` · Nota: ${recortar(o.nota, 30)}` : '';
-            const obs = o.observaciones ? ` · ${recortar(o.observaciones, 40)}` : '';
-            const archivos = o.adjuntos.length
-                ? ` · Archivos: ${recortar(o.adjuntos.map(a => a.nombre || a.archivo || 'archivo').join(', '), 60)}`
-                : '';
-            lineas.push(`• <@${o.id}> — ${textoAsistencia(o.asistencia)} · ${resultadoTexto(o.resultado)}${nota}${obs}${archivos}`);
+            const partes = [textoAsistencia(o.asistencia), resultadoTexto(o.resultado)];
+            if (o.nota) partes.push(`Nota: ${recortar(o.nota, 30)}`);
+            if (o.observaciones) partes.push(recortar(o.observaciones, 40));
+            if (o.adjuntos.length) {
+                partes.push(`Archivos: ${recortar(o.adjuntos.map(a => a.nombre || a.archivo || 'archivo').join(', '), 60)}`);
+            }
+            lineas.push(`• <@${o.id}> — ${partes.join('; ')}`);
         }
         if (opositores.length > 20) {
             lineas.push(`… y ${opositores.length - 20} más (elige abajo para editarlos).`);
@@ -267,7 +270,7 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
 
     const embed = new EmbedBuilder()
         .setColor(color)
-        .setTitle(recortar(`${code} · ${ESTADO_LABELS[estado] || estado}`, 256))
+        .setTitle(recortar(`${code} (${ESTADO_LABELS[estado] || estado})`, 256))
         .setDescription(recortar(lineas.join('\n'), 4096));
 
     const rows = [];
@@ -288,11 +291,11 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
 
         if (opositores.length) {
             const opciones = opositores.slice(0, 25).map(o => {
-                const nota = o.nota ? ` · ${o.nota}` : '';
-                const asistencia = textoAsistencia(o.asistencia);
-                const descripcion = `${asistencia} · ${resultadoTexto(o.resultado)}${nota}${o.observaciones ? ` · ${o.observaciones}` : ''}`;
+                const descripcion = [textoAsistencia(o.asistencia), resultadoTexto(o.resultado), o.observaciones]
+                    .filter(Boolean)
+                    .join(', ');
                 return {
-                    label: recortar(`${o.nombre || o.id}${o.nota ? ` · ${o.nota}` : ''}`, 100),
+                    label: recortar(`${o.nombre || o.id}${o.nota ? ` (${o.nota})` : ''}`, 100),
                     description: recortar(descripcion, 100),
                     value: o.id,
                 };
@@ -306,8 +309,8 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
                 )
             );
             const opcionesVer = opositores.slice(0, 25).map(o => ({
-                label: recortar(`${o.nombre || o.id}${o.nota ? ` · ${o.nota}` : ''}`, 100),
-                description: recortar(`${textoAsistencia(o.asistencia)} · ${resultadoTexto(o.resultado)}${o.adjuntos.length ? ' · con archivos' : ''}`, 100),
+                label: recortar(`${o.nombre || o.id}${o.nota ? ` (${o.nota})` : ''}`, 100),
+                description: recortar(`${textoAsistencia(o.asistencia)}, ${resultadoTexto(o.resultado)}${o.adjuntos.length ? ', con archivos' : ''}`, 100),
                 value: o.id,
             }));
             rows.push(
@@ -373,7 +376,7 @@ function buildOpositorCard(code, opositor) {
     lineas.push(`> **Archivos:** ${adjuntos.length ? recortar(adjuntos.map(a => a.nombre || a.archivo || 'archivo').join(', '), 300) : 'ninguno'}`);
     return new EmbedBuilder()
         .setColor(color)
-        .setTitle(recortar(`FICHA DE OPOSITOR · ${o.nombre || o.id || '—'}`, 256))
+        .setTitle(recortar(`FICHA DE OPOSITOR: ${o.nombre || o.id || '—'}`, 256))
         .setDescription(recortar(lineas.join('\n'), 4096));
 }
 

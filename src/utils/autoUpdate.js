@@ -106,7 +106,7 @@ async function comprobarVersion({ automatica = false } = {}) {
     }
 
     if (r.sha === local) {
-        if (!automatica) console.log(`[AutoUpdate] ✔ Al día: en marcha ${local.slice(0, 7)} = GitHub ${r.sha.slice(0, 7)} · consulta: ${r.fuente}.`);
+        if (!automatica) console.log(`[AutoUpdate] ✔ Al día: en marcha ${local.slice(0, 7)} = GitHub ${r.sha.slice(0, 7)}, consulta: ${r.fuente}.`);
         return false;
     }
 
@@ -114,7 +114,7 @@ async function comprobarVersion({ automatica = false } = {}) {
     if (automatica && r.sha === ultimaRemotaVista && ahora - ultimoAviso < RESENTIR_MS) return true;
     ultimaRemotaVista = r.sha;
     ultimoAviso = ahora;
-    console.log(`[AutoUpdate] ⚠ NUEVA VERSIÓN disponible en GitHub (${r.sha.slice(0, 7)}; en marcha: ${local.slice(0, 7)}${automatica ? '' : ` · consulta: ${r.fuente}`}). Reinicia Hiden para aplicarla.`);
+    console.log(`[AutoUpdate] ⚠ NUEVA VERSIÓN disponible en GitHub (${r.sha.slice(0, 7)}; en marcha: ${local.slice(0, 7)}${automatica ? '' : `, consulta: ${r.fuente}`}). Reinicia Hiden para aplicarla.`);
     return true;
 }
 
@@ -125,7 +125,7 @@ function iniciarAutoUpdate() {
         console.log('[AutoUpdate] Sin carpeta .git (subida manual, p. ej. Wispbyte): comprobación de versión desactivada.');
         return;
     }
-    console.log(`[AutoUpdate] Versión en marcha: ${localActivo.slice(0, 7)} · comprobando ${REPO_CODIGO} cada 2 min (escribe "version" para comprobar ya).`);
+    console.log(`[AutoUpdate] Versión en marcha: ${localActivo.slice(0, 7)}, comprobando ${REPO_CODIGO} cada 2 min (escribe "version" para comprobar ya).`);
     comprobarVersion({ automatica: false });
     intervalo = setInterval(() => comprobarVersion({ automatica: true }), COMPROBAR_MS);
 }

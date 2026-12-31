@@ -164,7 +164,7 @@ async function procesarLinea(client, line) {
                     if (gestionadas.length) {
                         const porEstado = {};
                         for (const g of gestionadas) porEstado[g.estado] = (porEstado[g.estado] || 0) + 1;
-                        const detalle = Object.entries(porEstado).map(([e, n]) => `${e}: ${n}`).join(' · ');
+                        const detalle = Object.entries(porEstado).map(([e, n]) => `${e}: ${n}`).join(', ');
                         console.log(`[Consola] Registro de gestiones: ${gestionadas.length} gestionadas (${detalle}).`);
                     } else {
                         console.log(`[Consola] Registro de gestiones: ninguna.`);
@@ -198,7 +198,7 @@ async function procesarLinea(client, line) {
             } else if (command === 'recuperarplantillas') {
                 console.log('[Recuperar] Iniciando (puede tardar unos segundos)...');
                 const r = await recuperarPlantillas(client);
-                const estados = Object.entries(r.porEstado).map(([e, n]) => `${e}: ${n}`).join(' · ');
+                const estados = Object.entries(r.porEstado).map(([e, n]) => `${e}: ${n}`).join(', ');
                 console.log(`[Recuperar] OK: ${r.total} plantilla(s) recuperadas (${r.antes} → ${r.despues}).`);
                 if (r.total) console.log(`[Recuperar]   ${estados}`);
                 else console.log('[Recuperar]   no había nada nuevo.');
@@ -326,7 +326,7 @@ async function procesarLinea(client, line) {
                 const r = await hacerRespaldo(client, { forzar: true });
                 if (r.ocupado) console.log('[Consola] Hay una subida en curso, vuelve a intentarlo en unos segundos.');
                 else if (r.ok && r.sinCambios) console.log('[Consola] OK: sin cambios, no hacía falta subir nada.');
-                else if (r.ok) console.log(`[Consola] OK: respaldo subido a GitHub — commit ${String(r.sha).slice(0, 7)} · ${r.bytes} bytes · ${r.archivos}`);
+                else if (r.ok) console.log(`[Consola] OK: respaldo subido a GitHub — commit ${String(r.sha).slice(0, 7)}, ${r.bytes} bytes, ${r.archivos}`);
                 else console.log(`[Consola] Error: ${r.error}`);
             } else if (command === 'restaurar') {
                 const r = await restaurarRespaldo(client, { forzar: true });
@@ -399,7 +399,7 @@ async function procesarLinea(client, line) {
                         const embed = new EmbedBuilder()
                             .setColor(0x2b2d31)
                             .setTitle('TRAMITACIÓN DE CHARACTER KILL')
-                            .setDescription(`**Usuario:** <@${id}> (\`${id}\`) · **Tramitado por:** Consola`)
+                            .setDescription(`**Usuario:** <@${id}> (\`${id}\`), **Tramitado por:** Consola`)
                             .addFields(
                                 { name: 'Antiguo', value: (nombreAnterior || '—').slice(0, 1024), inline: true },
                                 { name: 'Nuevo', value: 'Nuevo Nombre', inline: true },
@@ -447,7 +447,7 @@ async function procesarLinea(client, line) {
                         const restante = v.expiresAt ? Date.parse(v.expiresAt) - Date.now() : null;
                         const textoRestante = restante == null ? 'indefinido' : restante > 0 ? `${Math.round(restante / 360000) / 10} h` : 'ya caducado';
                         const muteRestante = v.muteHasta ? Date.parse(v.muteHasta) - Date.now() : null;
-                        console.log(`  Veto activo: ${vetoId}${v.test ? ' | TEST' : ''} — restante: ${textoRestante}${muteRestante > 0 ? ` · mute restante: ${Math.round(muteRestante / 360000) / 10} h` : ''}`);
+                        console.log(`  Veto activo: ${vetoId}${v.test ? ' | TEST' : ''} — restante: ${textoRestante}${muteRestante > 0 ? `, mute restante: ${Math.round(muteRestante / 360000) / 10} h` : ''}`);
                     } else {
                         console.log('  Veto activo: ninguno.');
                     }
@@ -494,7 +494,7 @@ async function procesarLinea(client, line) {
                             console.log(`[Consola] ${userId} no está en el servidor, no se puede restaurar.`);
                         } else {
                             const r = await restaurarMiembro(member, snapshot);
-                            console.log(`[Consola] OK: ${r.restaurados.length} rol(es) restaurado(s)${r.restaurados.length ? ` — ${r.restaurados.join(' · ')}` : ''}${r.nickRestaurado ? ' + apodo' : ''}.`);
+                            console.log(`[Consola] OK: ${r.restaurados.length} rol(es) restaurado(s)${r.restaurados.length ? ` — ${r.restaurados.join(', ')}` : ''}${r.nickRestaurado ? ' + apodo' : ''}.`);
                         }
                     }
                 }
@@ -516,7 +516,7 @@ async function procesarLinea(client, line) {
                             const diff = Date.parse(v.expiresAt) - ahora;
                             tiempo = diff > 0 ? `restan ${Math.round(diff / 360000) / 10} h` : `caducó hace ${Math.round(-diff / 360000) / 10} h`;
                         }
-                        const mute = v.muteHasta && Date.parse(v.muteHasta) > ahora ? ` · mute: ${Math.round((Date.parse(v.muteHasta) - ahora) / 360000) / 10} h` : '';
+                        const mute = v.muteHasta && Date.parse(v.muteHasta) > ahora ? `, mute: ${Math.round((Date.parse(v.muteHasta) - ahora) / 360000) / 10} h` : '';
                         console.log(`  - ${v.id} | user ${v.userId} | ${estado}${v.test ? ' | TEST' : ''} | ${tiempo}${mute} | ${v.motivo}`);
                     }
                 }
@@ -547,7 +547,7 @@ async function procesarLinea(client, line) {
                 console.log('[Consola] Estado del bot:');
                 console.log(`  - Usuario: ${client.user ? client.user.tag : '?'} | ping: ${ping} ms`);
                 console.log(`  - Servidor: ${guild ? `${guild.name} (${guild.id})` : 'sin servidor'}`);
-                console.log(`  - BD: ${plantillas} plantilla(s) · ${reclamaciones} reclamación(es) · ${vetos} veto(s) · ${oposiciones} oposición(es)`);
+                console.log(`  - BD: ${plantillas} plantilla(s), ${reclamaciones} reclamación(es), ${vetos} veto(s), ${oposiciones} oposición(es)`);
                 const { fecha, hora } = fechaHoraMadrid();
                 console.log(`  - Hora Madrid: ${fecha} ${hora}`);
 
