@@ -237,13 +237,15 @@ Bot CNP/
 
 ## Consola interactiva
 
-Escribe `ayuda` en la consola del bot para ver todos los comandos. Principales utilidades:
+Escribe `ayuda` en la consola del bot para ver todos los comandos y `ayuda <comando>` para ver el uso de uno concreto. Con la consola interactiva (TTY) el tabulador autocompleta los nombres y `limpiar` borra la pantalla. No hay alias: cada comando tiene un único nombre.
 
-- **Plantillas:** `plantillatest`, `plantillas`, `reclamaciones`, `plantillaeliminar`, `recuperarplantillas`, `limpiartest`, `limpiarregistro`.
-- **Mensajes:** `limpiarmensajes`, `limpiarmensaje`, `enviardm`, `logsenviar`, `mensajesenviar`.
-- **Oposiciones:** `crearoposicion`, `crearoposicionquiet`, `cerraroposicion`, `cerraroposiciones`.
-- **Vetos:** `vetotest`, `vetos`, `vetosweep`, `evasiontest`, `evasionsnapshot`, `evasionrestore`.
-- **CK y mantenimiento:** `testtramiteck`, `respaldo`, `restaurar`, `version`.
+- **Plantillas:** `plantillatest`, `plantillas`, `reclamaciones`, `plantillaeliminar`, `recuperarplantillas`.
+- **Limpieza:** `limpiartest`, `limpiarregistro`, `limpiarmensajes`, `limpiarmensaje`.
+- **Mensajes:** `enviardm`.
+- **Oposiciones:** `crearoposicion [--silencio] <código> [fecha] [hora]` (con `--silencio` solo la guarda, sin publicar nada), `cerraroposicion`, `cerraroposiciones`.
+- **Vetos y evasión:** `vetotest`, `vetos`, `vetosweep`, `evasiontest`, `evasionsnapshot`, `evasionrestore`.
+- **CK y pruebas:** `testtramiteck`, `logsenviar`, `mensajesenviar`.
+- **Mantenimiento:** `respaldo`, `restaurar`, `version`, `estado`, `limpiar`, `ayuda`.
 
 ---
 
