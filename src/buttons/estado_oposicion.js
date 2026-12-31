@@ -10,101 +10,17 @@ const {
     TextInputBuilder,
     TextInputStyle,
     MessageFlagsBitField,
-    EmbedBuilder,
 } = require('discord.js');
 const { getOposicion, updateOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
 const { envGuild, guildDeOposicion } = require('../utils/servidores');
-const { fechaHoraMadrid, formatearFechaHoraMadrid } = require('../utils/tiempoMadrid');
+const { fechaHoraMadrid } = require('../utils/tiempoMadrid');
 const { buildOposicionPanel, esGestorOposicion } = require('../utils/oposicionPanel');
 const { enviarRegistroOposicion } = require('../utils/registroOposicion');
-
-function tickEmoji(key) {
-    const raw = process.env[key];
-    if (!raw) return '\u26AA';
-    return raw.startsWith('<') ? raw : `<:${raw}>`;
-}
-
-function fmtFecha(valor) {
-    return formatearFechaHoraMadrid(valor);
-}
 
 function nombreUsuario(guild, user) {
     const m = guild && guild.members && guild.members.cache ? guild.members.cache.get(user.id) : null;
     return (m && m.nickname) || user.globalName || user.username || user.id;
-}
-
-function buildEstadoCard(code, oposicion) {
-    const ESTADO_LABELS = {
-        pendiente: 'Pendiente',
-        en_curso: 'En curso',
-        finalizada: 'Finalizada',
-        cancelada: 'Cancelada',
-    };
-
-    const ESTADO_EMOJI = {
-        pendiente: process.env.emoji_yellowtick,
-        en_curso: process.env.emoji_greentick,
-        finalizada: process.env.emoji_greytick,
-        cancelada: process.env.emoji_redtick,
-    };
-
-    const estado = oposicion.estado;
-    const estadoEmoji = tickEmoji(ESTADO_EMOJI[estado] || 'emoji_greytick');
-
-    const embed = new EmbedBuilder()
-        .setColor(0xfee75c)
-        .setTitle(`${process.env.emoji_oposiciones} ${code}`)
-                    .setDescription(
-                `> ${estadoEmoji} **Estado:** ${ESTADO_LABELS[estado] || estado}\n` +
-            `> 🗓️ **Fecha:** ${oposicion.fecha}\n` +
-            `> 🕕 **Hora:** ${oposicion.hora}`
-        );
-
-    let rows = [];
-
-    if (oposicion.estado === 'en_curso') {
-        const votos = oposicion.votos || { opositores: 0, instructores: 0, observadores: 0 };
-        embed
-            .setDescription(
-                `> ${estadoEmoji} **Estado:** ${ESTADO_LABELS[estado] || estado}\n` +
-                `> 🗓️ **Fecha:** ${oposicion.fecha}\n` +
-                `> 🕕 **Hora:** ${oposicion.hora}\n` +
-                `> 🖐️ **Opositores:** ${votos.opositores}\n` +
-                `> 👮 **Instructores:** ${votos.instructores}\n` +
-                `> 🚓 **Observadores:** ${votos.observadores}`
-            )
-            .setFooter({ text: `Iniciada el ${fmtFecha(oposicion.fechaInicio)}` });
-        rows = [
-            new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                    .setCustomId(`finalizar_oposicion_${code}`)
-                    .setLabel('Finalizar')
-                    .setStyle(ButtonStyle.Primary)
-                    .setEmoji(process.env.emoji_greentick),
-                new ButtonBuilder()
-                    .setCustomId(`desactivar_unirse_${code}`)
-                    .setLabel('Desactivar unirse')
-                    .setStyle(ButtonStyle.Danger)
-                    .setEmoji('🚫'),
-            ),
-        ];
-    } else if (oposicion.estado === 'finalizada') {
-        embed.setFooter({ text: `Iniciada el ${fmtFecha(oposicion.fechaInicio)} — Finalizada el ${fmtFecha(oposicion.fechaFin)}` });
-        rows = [
-            new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                    .setCustomId(`descargar_lista_${code}`)
-                    .setLabel('Descargar lista')
-                    .setStyle(ButtonStyle.Secondary)
-                    .setEmoji('📄'),
-            ),
-        ];
-    } else if (oposicion.estado === 'cancelada') {
-        embed.setFooter({ text: `Cancelada el ${fmtFecha(oposicion.fechaFin)}` });
-    }
-
-    return { embed, rows };
 }
 
 module.exports = [

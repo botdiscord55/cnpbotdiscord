@@ -12,7 +12,7 @@ const {
 const path = require('path');
 const { createOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
-const { envGuild, rolesDe, varianteDeRol } = require('../utils/servidores');
+const { envGuild, varianteDeRol } = require('../utils/servidores');
 const { esDuenio, tienePermisoRol } = require('../utils/permisos');
 const { fechaHoraMadrid } = require('../utils/tiempoMadrid');
 

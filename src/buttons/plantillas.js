@@ -12,7 +12,7 @@ const { getPlantilla, updatePlantilla, savePlantilla } = require('../database/pl
 const { registrarReclamacion } = require('../database/reclamaciones');
 const { logAction } = require('../utils/actionLog');
 const { esTestMsg } = require('../database/testmsgs');
-const { envGuild, rolesDe } = require('../utils/servidores');
+const { rolesDe } = require('../utils/servidores');
 
 const { buildPlantillaCard } = require('../utils/plantillaCard');
 const { esInstructor } = require('../utils/permisos');

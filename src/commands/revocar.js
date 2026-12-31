@@ -5,7 +5,7 @@ const {
     MessageFlagsBitField,
 } = require('discord.js');
 const { logAction } = require('../utils/actionLog');
-const { envGuild, rolesDe } = require('../utils/servidores');
+const { rolesDe } = require('../utils/servidores');
 const { esSuperior } = require('../utils/permisos');
 
 // Roles que se pueden otorgar o revocar con estos comandos.

@@ -1,12 +1,5 @@
 const readline = require('readline');
-const {
-    ContainerBuilder,
-    TextDisplayBuilder,
-    SeparatorBuilder,
-    SeparatorSpacingSize,
-    MessageFlagsBitField,
-    EmbedBuilder,
-} = require('discord.js');
+const { EmbedBuilder } = require('discord.js');
 const { crearPlantillaTest } = require('./utils/testPlantilla');
 const { crearVetoTest } = require('./utils/testVeto');
 const { limpiarTest } = require('./utils/limpiarTest');
