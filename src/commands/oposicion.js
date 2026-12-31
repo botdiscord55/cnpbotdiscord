@@ -1,8 +1,8 @@
 const { SlashCommandBuilder, MessageFlagsBitField } = require('discord.js');
 
-// Panel de /oposicion estado deshabilitado temporalmente. El código se conserva
-// en ./estado.js; para reactivarlo basta con poner ESTADO_HABILITADO en true.
-const ESTADO_HABILITADO = false;
+// Panel de /oposicion estado activo. Si hay que apagarlo temporalmente, basta
+// con poner ESTADO_HABILITADO en false (el código se conserva en ./estado.js).
+const ESTADO_HABILITADO = true;
 const estado = require('./estado');
 
 const partes = [
