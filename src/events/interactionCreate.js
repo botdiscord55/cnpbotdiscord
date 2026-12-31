@@ -30,10 +30,6 @@ function commandExtra(interaction) {
                 const u = interaction.options.getUser('usuario');
                 return u ? `agrega a <@${u.id}>` : '';
             }
-            if (sub === 'estado') {
-                const c = interaction.options.getString('codigo');
-                return c ? `código: ${c.toUpperCase()}` : '';
-            }
         }
     } catch {}
     return '';

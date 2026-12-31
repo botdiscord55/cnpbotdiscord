@@ -47,7 +47,7 @@ module.exports = {
 
         if (!(await esGestorOposicion(interaction, op))) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion agregar', motivo: 'no tiene permiso' });
-            return respuesta(interaction, `Solo instructores, superiores o quien solicitó la convocatoria pueden agregar opositores.`, 0xed4245);
+            return respuesta(interaction, `Solo instructores de academia o el dueño del bot pueden agregar opositores.`, 0xed4245);
         }
 
         const member = await interaction.guild.members.fetch(target.id).catch(() => null);

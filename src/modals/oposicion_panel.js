@@ -28,7 +28,7 @@ async function cargarOposicionModal(interaction, code) {
         return null;
     }
     if (!(await esGestorOposicion(interaction, op))) {
-        await errorModal(interaction, 'Solo instructores, superiores o quien solicitó la convocatoria pueden editarla.', 'no tiene permiso');
+        await errorModal(interaction, 'Solo instructores de academia o el dueño del bot pueden editarla.', 'no tiene permiso');
         return null;
     }
     if (op.estado === 'cancelada') {

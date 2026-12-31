@@ -33,7 +33,7 @@ async function cargarParaGestionar(interaction, code) {
         return null;
     }
     if (!(await esGestorOposicion(interaction, op))) {
-        await responderError(interaction, 'Solo instructores, superiores o quien solicitó la convocatoria pueden editarla.', 'no tiene permiso');
+        await responderError(interaction, 'Solo instructores de academia o el dueño del bot pueden editarla.', 'no tiene permiso');
         return null;
     }
     if (op.estado === 'cancelada') {
@@ -285,7 +285,7 @@ module.exports = [
                 return responderError(interaction, 'Oposición no encontrada.', 'oposición no encontrada');
             }
             if (!(await esGestorOposicion(interaction, op))) {
-                return responderError(interaction, 'Solo instructores, superiores o quien solicitó la convocatoria pueden ver los adjuntos.', 'no tiene permiso');
+                return responderError(interaction, 'Solo instructores de academia o el dueño del bot pueden ver los adjuntos.', 'no tiene permiso');
             }
             const adjuntos = adjuntosDeOposicion(op);
             const files = construirAdjuntos(code, adjuntos, 10);
@@ -311,7 +311,7 @@ module.exports = [
                 return responderError(interaction, 'Oposición no encontrada.', 'oposición no encontrada');
             }
             if (!(await esGestorOposicion(interaction, op))) {
-                return responderError(interaction, 'Solo instructores, superiores o quien solicitó la convocatoria pueden exportar el registro.', 'no tiene permiso');
+                return responderError(interaction, 'Solo instructores de academia o el dueño del bot pueden exportar el registro.', 'no tiene permiso');
             }
             try {
                 const { buffer, nombre } = await exportarCSV(interaction.client, code, op);
@@ -338,7 +338,7 @@ module.exports = [
                 return responderError(interaction, 'Oposición no encontrada.', 'oposición no encontrada');
             }
             if (!(await esGestorOposicion(interaction, op))) {
-                return responderError(interaction, 'Solo instructores, superiores o quien solicitó la convocatoria pueden reenviar el registro.', 'no tiene permiso');
+                return responderError(interaction, 'Solo instructores de academia o el dueño del bot pueden reenviar el registro.', 'no tiene permiso');
             }
             if (op.estado !== 'finalizada') {
                 return responderError(interaction, 'Solo se puede reenviar el registro de una convocatoria finalizada.', 'la oposición no está finalizada');

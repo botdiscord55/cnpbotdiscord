@@ -11,9 +11,9 @@ const {
 const path = require('path');
 const { getOposicion, updateOposicion } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
-const { esInstructor } = require('../utils/permisos');
 const { envGuild, guildDeOposicion } = require('../utils/servidores');
 const { formatearFechaHoraMadrid } = require('../utils/tiempoMadrid');
+const { esGestorOposicion } = require('../utils/oposicionPanel');
 
 module.exports = [
     {
@@ -29,9 +29,9 @@ module.exports = [
                 return interaction.followUp({ content: 'Oposición no encontrada.', flags: MessageFlagsBitField.Flags.Ephemeral });
             }
 
-            if (oposicion.userId !== interaction.user.id && !(await esInstructor(interaction))) {
-                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'cancelar la oposición', motivo: 'este código no te pertenece y no eres instructor' });
-                return interaction.followUp({ content: 'Este código no te pertenece.', flags: MessageFlagsBitField.Flags.Ephemeral });
+            if (!(await esGestorOposicion(interaction, oposicion))) {
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'cancelar la oposición', motivo: 'no tiene permiso' });
+                return interaction.followUp({ content: 'Solo instructores de academia o el dueño del bot pueden gestionar esta convocatoria.', flags: MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (oposicion.estado !== 'pendiente') {

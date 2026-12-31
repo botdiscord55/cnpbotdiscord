@@ -18,7 +18,7 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
   - Aceptada: `PA | Nombre`, rol de plantilla aceptada y retirada de roles de denegada/sin plantilla.
   - Denegada: `PR 1/2 | Nombre` o `PR 2/2 | Nombre` según la escala e intentos.
 - Detección de menores de 14 años: denegación automática y veto por edad OOC insuficiente.
-- Historial de resoluciones por ID de reconocimiento (`ACE-XXXXXX` / `DEN-XXXXXX`) en el canal de registros.
+- Avisos de resolución (aceptada o denegada) en el canal de resultados.
 
 ### Vetos académicos
 - `/veto academico` para aplicar un veto con motivo y duración (`7d`, `2h`, `30m`, `1w`, `1y` o indefinido).
@@ -33,7 +33,7 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 - `/oposicion solicitar`: pide una convocatoria (fecha y hora).
 - Botones para que superiores acepten o denieguen la solicitud.
 - Publicación de la convocatoria con imagen, menciones a roles implicados y reacciones de confirmación de asistencia.
-- `/oposicion estado [código]`: panel efímero de gestión (si no se pasa código, coge la convocatoria activa). Muestra estado, encargado, instructores asistentes y ausentes, opositores con su asistencia manual, resultado, nota y archivos. Incluye:
+- `/oposicion estado`: panel efímero de gestión de la convocatoria activa (solo instructores de academia o el dueño del bot). Muestra estado, encargado, instructores asistentes y ausentes, opositores con su asistencia manual, resultado, nota y archivos. Incluye:
   - Selector «Poner nota o asistencia a un opositor»: abre un modal con asistencia (Asistió / No asistió / Sin marcar), resultado, nota en décimas, observaciones y hasta 5 archivos (PDF u otros; se bloquean comprimidos como .zip/.rar/.7z y ejecutables/scripts; máx. 15 MB cada uno).
   - Selector «Ver ficha»: tarjeta efímera con información, asistencia, nota y archivos descargables.
   - Botones «A cargo», «Instructores» (añadir asistentes, quitarlos, marcar y desmarcar no asistentes; solo candidatos con rol no añadidos), «Añadir opositor», «Ver archivos», «Descargar Excel» (hoja de cálculo .csv con asistentes, notas y archivos, disponible en cualquier estado) e iniciar/finalizar/cancelar/desactivar unirse/reenviar registro.
@@ -61,8 +61,8 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 |---|---|---|
 | `/enviar plantilla` | Rellena y envía la plantilla de ingreso | Usuario sin plantilla aceptada, en el canal configurado |
 | `/oposicion solicitar` | Solicita una convocatoria | Usuarios |
-| `/oposicion estado` | Panel de gestión de una oposición (por código o la activa) | Solicitante, instructores o superiores |
-| `/oposicion agregar` | Agrega un opositor a la convocatoria en curso | Solicitante, instructores o superiores |
+| `/oposicion estado` | Panel de gestión de la convocatoria activa | Instructores de academia (`rolinstructores`) o dueño del bot |
+| `/oposicion agregar` | Agrega un opositor a la convocatoria en curso | Instructores de academia (`rolinstructores`) o dueño del bot |
 | `/oposicion resultado` | Apunta aprobado/suspendido | Superiores |
 | `/oposicion ver` | Lista oposiciones activas | Superiores |
 | `/oposicion eliminar` | Borra una oposición | Superiores |

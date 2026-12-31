@@ -50,7 +50,6 @@ function buildComandosEmbed() {
         .setColor(0x81c784)
         .addFields(
             { name: '!cambiarapodo @usuario <apodo>', value: 'Cambia el apodo de alguien.', inline: false },
-            { name: 'ID de reconocimiento', value: 'Aparece en spoiler en cada tarjeta y aviso de resultados (`ACE-XXXXXX` aceptadas / `DEN-XXXXXX` denegadas); púlsalo para mostrarlo.', inline: false },
             { name: '!comandos', value: 'Te manda esta lista por privado.', inline: false }
         );
 }

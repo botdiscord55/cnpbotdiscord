@@ -42,7 +42,7 @@ module.exports = [
             }
             if (!(await esGestorOposicion(interaction, op))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: 'no tiene permiso' });
-                return errorFicha(interaction, 'Solo instructores, superiores o quien solicitó la convocatoria pueden editar asistencia y resultados.');
+                return errorFicha(interaction, 'Solo instructores de academia o el dueño del bot pueden editar asistencia y resultados.');
             }
             if (op.estado === 'cancelada') {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: 'la oposición está cancelada' });
@@ -144,7 +144,7 @@ module.exports = [
             }
             if (!(await esGestorOposicion(interaction, op))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'ver la ficha de un opositor', motivo: 'no tiene permiso' });
-                return errorFicha(interaction, 'Solo instructores, superiores o quien solicitó la convocatoria pueden ver las fichas.');
+                return errorFicha(interaction, 'Solo instructores de academia o el dueño del bot pueden ver las fichas.');
             }
             const userId = String((interaction.values && interaction.values[0]) || '');
             const opositor = listaOpositores(op).find(o => o.id === userId);

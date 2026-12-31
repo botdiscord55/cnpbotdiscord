@@ -45,7 +45,7 @@ module.exports = [
             }
 
             if (!(await esGestorOposicion(interaction, oposicion))) {
-                return aviso('Este código no te pertenece.', 'este código no te pertenece');
+                return aviso('Solo instructores de academia o el dueño del bot pueden gestionar esta convocatoria.', 'no tiene permiso');
             }
 
             if (oposicion.estado !== 'pendiente') {
@@ -266,8 +266,8 @@ module.exports = [
             }
 
             if (!(await esGestorOposicion(interaction, oposicion))) {
-                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'finalizar la convocatoria', motivo: 'este código no te pertenece' });
-                return replyError('Este código no te pertenece.');
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'finalizar la convocatoria', motivo: 'no tiene permiso' });
+                return replyError('Solo instructores de academia o el dueño del bot pueden gestionar esta convocatoria.');
             }
 
             if (oposicion.estado !== 'en_curso') {
@@ -364,8 +364,8 @@ module.exports = [
             }
 
             if (!(await esGestorOposicion(interaction, oposicion))) {
-                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'cancelar la oposición', motivo: 'este código no te pertenece' });
-                return interaction.reply({ content: 'Este código no te pertenece.', flags: MessageFlagsBitField.Flags.Ephemeral });
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'cancelar la oposición', motivo: 'no tiene permiso' });
+                return interaction.reply({ content: 'Solo instructores de academia o el dueño del bot pueden gestionar esta convocatoria.', flags: MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (oposicion.estado !== 'pendiente') {
@@ -472,8 +472,8 @@ module.exports = [
             }
 
             if (!(await esGestorOposicion(interaction, oposicion))) {
-                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'desactivar las inscripciones', motivo: 'este código no te pertenece' });
-                return interaction.followUp({ content: 'Este código no te pertenece.', flags: MessageFlagsBitField.Flags.Ephemeral });
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'desactivar las inscripciones', motivo: 'no tiene permiso' });
+                return interaction.followUp({ content: 'Solo instructores de academia o el dueño del bot pueden gestionar esta convocatoria.', flags: MessageFlagsBitField.Flags.Ephemeral });
             }
 
             updateOposicion(code, { unirseDesactivado: true });
@@ -524,8 +524,8 @@ module.exports = [
             }
 
             if (!(await esGestorOposicion(interaction, oposicion))) {
-                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'reactivar las inscripciones', motivo: 'este código no te pertenece' });
-                return interaction.followUp({ content: 'Este código no te pertenece.', flags: MessageFlagsBitField.Flags.Ephemeral });
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'reactivar las inscripciones', motivo: 'no tiene permiso' });
+                return interaction.followUp({ content: 'Solo instructores de academia o el dueño del bot pueden gestionar esta convocatoria.', flags: MessageFlagsBitField.Flags.Ephemeral });
             }
 
             updateOposicion(code, { unirseDesactivado: false });

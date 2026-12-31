@@ -65,4 +65,18 @@ async function esInstructor(ctx) {
     return ids.some(rolId => member.roles.cache.has(rolId));
 }
 
-module.exports = { idActor, esDuenio, obtenerMiembro, tienePermisoRol, esSuperior, puedeAceptarOposiciones, esInstructor };
+// Instructor de academia: solo el rol rolinstructores (en el servidor principal,
+// 1196137231426015334). No incluye otros roles ni el solicitante.
+async function esInstructorAcademia(ctx) {
+    const id = idActor(ctx);
+    if (!id) return false;
+
+    const ids = rolesDe(ctx, 'rolinstructores');
+    if (!ids.length) return false;
+
+    const member = await obtenerMiembro(ctx, id);
+    if (!member || !member.roles || !member.roles.cache) return false;
+    return ids.some(rolId => member.roles.cache.has(rolId));
+}
+
+module.exports = { idActor, esDuenio, obtenerMiembro, tienePermisoRol, esSuperior, puedeAceptarOposiciones, esInstructor, esInstructorAcademia };

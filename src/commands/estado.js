@@ -1,5 +1,5 @@
 const { SlashCommandSubcommandBuilder, MessageFlagsBitField } = require('discord.js');
-const { getOposicion, loadDB } = require('../database/oposiciones');
+const { loadDB } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
 const { guildDeOposicion } = require('../utils/servidores');
 const { buildOposicionPanel, esGestorOposicion } = require('../utils/oposicionPanel');
@@ -21,48 +21,29 @@ module.exports = {
     subcommand: 'estado',
     data: new SlashCommandSubcommandBuilder()
         .setName('estado')
-        .setDescription('Abre el panel de una oposición (si no pasas código, coge la activa)')
-        .addStringOption(opt =>
-            opt.setName('codigo')
-                .setDescription('Código de la oposición, tipo OPS-1234 (opcional)')
-                .setRequired(false)),
+        .setDescription('Abre el panel de la convocatoria activa del servidor'),
 
     async execute(interaction) {
-        const pedido = interaction.options.getString('codigo');
-        let code = pedido ? pedido.toUpperCase().trim() : '';
-        let oposicion = code ? getOposicion(code) : null;
-
-        if (!code) {
-            oposicion = buscarActiva(interaction.guildId);
-            if (oposicion) code = oposicion.code;
-            if (!oposicion) {
-                logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion estado', motivo: 'no hay convocatoria activa' });
-                return interaction.reply({
-                    content: 'No hay ninguna convocatoria activa en este servidor. Pasa el código: `/oposicion estado codigo:OPS-XXXX`.',
-                    flags: MessageFlagsBitField.Flags.Ephemeral,
-                    allowedMentions: { parse: [] },
-                });
-            }
-        }
-
-        if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
-            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion estado', motivo: 'código de oposición no encontrado' });
+        if (!(await esGestorOposicion(interaction))) {
+            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion estado', motivo: 'no tiene permiso' });
             return interaction.reply({
-                content: `No se encontró ninguna oposición con el código \`${code}\`.`,
+                content: 'Solo instructores de academia o el dueño del bot pueden usar `/oposicion estado`.',
                 flags: MessageFlagsBitField.Flags.Ephemeral,
                 allowedMentions: { parse: [] },
             });
         }
 
-        if (!(await esGestorOposicion(interaction, oposicion))) {
-            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion estado', motivo: 'este código no te pertenece y no eres instructor' });
+        const oposicion = buscarActiva(interaction.guildId);
+        if (!oposicion) {
+            logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion estado', motivo: 'no hay convocatoria activa' });
             return interaction.reply({
-                content: 'Este código no te pertenece.',
+                content: 'No hay ninguna convocatoria activa en este servidor.',
                 flags: MessageFlagsBitField.Flags.Ephemeral,
                 allowedMentions: { parse: [] },
             });
         }
 
+        const code = oposicion.code;
         const panel = buildOposicionPanel(code, oposicion, { puedeGestionar: true });
         await interaction.reply({
             ...panel,

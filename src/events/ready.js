@@ -4,6 +4,7 @@ const { iniciarRespaldo, restaurarRespaldo, necesitaRestaurar } = require('../ut
 const { iniciarAutoUpdate } = require('../utils/autoUpdate');
 const { iniciarSweepOposiciones } = require('../utils/oposicionesSweep');
 const { iniciarSweepVetos } = require('../utils/vetoSweep');
+const { limpiarCodigosReconocimiento } = require('../database/plantillas');
 
 module.exports = {
     name: Events.ClientReady,
@@ -25,6 +26,8 @@ module.exports = {
 
         iniciarRespaldo(client);
         iniciarAutoUpdate();
+        const codigosEliminados = limpiarCodigosReconocimiento();
+        if (codigosEliminados) console.log(`[Plantillas] Códigos de reconocimiento eliminados de la BD: ${codigosEliminados}.`);
         iniciarSweepOposiciones(client);
         iniciarSweepVetos(client);
         iniciarArchivador();

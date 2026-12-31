@@ -5,7 +5,6 @@ const {
     SeparatorSpacingSize,
 } = require('discord.js');
 const { fechaHora } = require('./fechaHora');
-const { lineaReconocimiento } = require('./reconocimiento');
 
 const EMOJI_MAP = {
     bien: `<:${process.env.emoji_greentick}>`,
@@ -94,13 +93,6 @@ function buildPlantillaCard(plantilla, { footerText = null, motivo = null, color
         .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(`-# ID de la solicitud: \`${plantilla.id}\``)
         );
-
-    const reconocimiento = lineaReconocimiento(plantilla);
-    if (reconocimiento) {
-        container.addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(reconocimiento)
-        );
-    }
 
     return container;
 }

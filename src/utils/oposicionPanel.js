@@ -7,8 +7,7 @@ const {
     EmbedBuilder,
     StringSelectMenuBuilder,
 } = require('discord.js');
-const { esInstructor } = require('./permisos');
-const { esSuperior, tienePermisoRol } = require('./permisos');
+const { esDuenio, esInstructorAcademia } = require('./permisos');
 const { formatearFechaHoraMadrid } = require('./tiempoMadrid');
 
 const ESTADO_LABELS = {
@@ -165,18 +164,14 @@ function textoAsistencia(valor) {
     return 'Sin marcar';
 }
 
-async function esGestorOposicion(ctx, op) {
+// Gestionar la convocatoria (panel, botones, modales y /oposicion agregar):
+// solo instructores de academia (rol rolinstructores) o el dueño del bot.
+async function esGestorOposicion(ctx, _op) {
     try {
-        if (op && op.userId && ctx.user && String(ctx.user.id) === String(op.userId)) return true;
+        if (esDuenio(ctx)) return true;
     } catch {}
     try {
-        if (await esInstructor(ctx)) return true;
-    } catch {}
-    try {
-        if (await esSuperior(ctx)) return true;
-    } catch {}
-    try {
-        if (await tienePermisoRol(ctx, 'rolaceptar_oposiciones')) return true;
+        if (await esInstructorAcademia(ctx)) return true;
     } catch {}
     return false;
 }

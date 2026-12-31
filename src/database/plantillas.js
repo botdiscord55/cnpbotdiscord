@@ -89,6 +89,21 @@ function getAllPlantillas() {
         .sort((a, b) => new Date(a.fechaCreacion || 0) - new Date(b.fechaCreacion || 0));
 }
 
+// Elimina de la base de datos los códigos de reconocimiento antiguos (ACE/DEN/RET).
+function limpiarCodigosReconocimiento() {
+    const db = loadDB();
+    let eliminados = 0;
+    for (const plantilla of Object.values(db)) {
+        if (!plantilla || typeof plantilla !== 'object') continue;
+        if (Object.prototype.hasOwnProperty.call(plantilla, 'codigoReconocimiento')) {
+            delete plantilla.codigoReconocimiento;
+            eliminados++;
+        }
+    }
+    if (eliminados) saveDB(db);
+    return eliminados;
+}
+
 module.exports = {
     savePlantilla,
     getPlantilla,
@@ -99,4 +114,5 @@ module.exports = {
     getPlantillasByUser,
     getPlantillasProcesadasPor,
     getAllPlantillas,
+    limpiarCodigosReconocimiento,
 };

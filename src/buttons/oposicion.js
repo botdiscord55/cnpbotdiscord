@@ -206,7 +206,7 @@ module.exports = [
                     )
                     .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
-                                `-# Usa \`/oposicion estado codigo: ${code}\` para iniciar tu oposición.`
+                                '-# Un instructor de academia abrirá el panel para iniciar la convocatoria.'
                             )
                         );
                     await user.send({
