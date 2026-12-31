@@ -63,12 +63,7 @@ module.exports = {
 
         if (!(await esSuperior(interaction))) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/veto academico', motivo: 'no tienes permiso' });
-            const sinPermiso = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para aplicar vetos.`)
-                );
-            return interaction.editReply({ components: [sinPermiso], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            return interaction.editReply({ content: 'No tienes permiso para aplicar vetos.' });
         }
 
         const targetUser = interaction.options.getUser('usuario');
@@ -77,12 +72,7 @@ module.exports = {
 
         if (duracion && !parseDuracion(duracion)) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/veto academico', motivo: 'duración inválida' });
-            const errorContainer = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Duración inválida. Usa un número y una unidad: \`7d\`, \`2h\`, \`30m\`, \`1w\` o \`1y\`.`)
-                );
-            return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            return interaction.editReply({ content: 'Duración inválida. Usa un número y una unidad: `7d`, `2h`, `30m`, `1w` o `1y`.' });
         }
 
         const existing = getVetoByUser(targetUser.id);

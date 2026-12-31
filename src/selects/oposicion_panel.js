@@ -9,14 +9,14 @@ const {
 } = require('discord.js');
 const { getOposicion } = require('../database/oposiciones');
 const { guildDeOposicion } = require('../utils/servidores');
-const { normalizarOposicion, listaOpositores, esGestorOposicion, cardTexto, recortar, buildOpositorCard } = require('../utils/oposicionPanel');
+const { normalizarOposicion, listaOpositores, esGestorOposicion, recortar, buildOpositorCard } = require('../utils/oposicionPanel');
 const { construirAdjuntos } = require('../utils/oposicionAdjuntos');
 const { logAction } = require('../utils/actionLog');
 
 function errorFicha(interaction, texto) {
     return interaction.reply({
-        components: [cardTexto(texto)],
-        flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+        content: texto,
+        flags: MessageFlagsBitField.Flags.Ephemeral,
         allowedMentions: { parse: [] },
     });
 }
@@ -38,38 +38,22 @@ module.exports = [
             const op = getOposicion(code);
             if (!op || guildDeOposicion(op) !== interaction.guildId) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: 'oposición no encontrada' });
-                return interaction.reply({
-                    components: [cardTexto(`Oposición no encontrada.`)],
-                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
-                    allowedMentions: { parse: [] },
-                });
+                return errorFicha(interaction, 'Oposición no encontrada.');
             }
             if (!(await esGestorOposicion(interaction, op))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: 'no tiene permiso' });
-                return interaction.reply({
-                    components: [cardTexto(`Solo instructores, superiores o quien solicitó la convocatoria pueden editar asistencia y resultados.`)],
-                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
-                    allowedMentions: { parse: [] },
-                });
+                return errorFicha(interaction, 'Solo instructores, superiores o quien solicitó la convocatoria pueden editar asistencia y resultados.');
             }
             if (op.estado === 'cancelada') {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: 'la oposición está cancelada' });
-                return interaction.reply({
-                    components: [cardTexto(`La convocatoria está cancelada y no se puede editar.`)],
-                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
-                    allowedMentions: { parse: [] },
-                });
+                return errorFicha(interaction, 'La convocatoria está cancelada y no se puede editar.');
             }
 
             const userId = String((interaction.values && interaction.values[0]) || '');
             const opositores = listaOpositores(op);
             const opositor = opositores.find(o => o.id === userId);
             if (!opositor) {
-                return interaction.reply({
-                    components: [cardTexto(`Ese usuario no está en la lista de opositores de la convocatoria.`)],
-                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
-                    allowedMentions: { parse: [] },
-                });
+                return errorFicha(interaction, 'Ese usuario no está en la lista de opositores de la convocatoria.');
             }
 
             const actual = normalizarOposicion(op).resultados[userId] || {};
@@ -144,11 +128,7 @@ module.exports = [
                 console.error('[Oposiciones] No se pudo abrir el modal de resultado:', e && e.message ? e.message : e);
                 logAction(interaction, { tipo: 'accion', estado: 'error', nombre: 'editar el resultado de un opositor', motivo: 'no se pudo abrir el formulario' });
                 if (!interaction.replied && !interaction.deferred) {
-                    return interaction.reply({
-                        components: [cardTexto('No se pudo abrir el formulario de resultado. Inténtalo de nuevo.')],
-                        flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
-                        allowedMentions: { parse: [] },
-                    });
+                    return errorFicha(interaction, 'No se pudo abrir el formulario de resultado. Inténtalo de nuevo.');
                 }
             }
         },

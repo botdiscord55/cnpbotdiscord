@@ -54,12 +54,7 @@ module.exports = {
 
         if (!(await esSuperior(interaction))) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion resultado', motivo: 'no tienes permiso' });
-            const errorContainer = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`No tienes permiso para apuntar resultados de oposiciones.`)
-                );
-            return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            return interaction.editReply({ content: 'No tienes permiso para apuntar resultados de oposiciones.' });
         }
 
         const targetUser = interaction.options.getUser('usuario');
@@ -72,12 +67,7 @@ module.exports = {
         const member = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
         if (!member) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion resultado', motivo: 'el usuario no está en el servidor' });
-            const errorContainer = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`Ese usuario no está en el servidor.`)
-                );
-            return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            return interaction.editReply({ content: 'Ese usuario no está en el servidor.' });
         }
 
         const idsAgente = rolesDe(interaction, 'rolagente_cnp');
@@ -93,33 +83,18 @@ module.exports = {
         } catch {}
         if (!canal) {
             logAction(interaction, { tipo: 'comando', estado: 'error', nombre: '/oposicion resultado', motivo: 'canal de resultados no disponible' });
-            const errorContainer = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`No se pudo acceder al canal de resultados. No se ha aplicado ningún cambio.`)
-                );
-            return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            return interaction.editReply({ content: 'No se pudo acceder al canal de resultados. No se ha aplicado ningún cambio.' });
         }
 
         if (tieneAlguno(idsAgente)) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion resultado', motivo: 'ya es Agente CNP' });
-            const errorContainer = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`**${targetUser.username}** ya es Agente CNP. No se puede aplicar ningún resultado.`)
-                );
-            return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            return interaction.editReply({ content: `**${targetUser.username}** ya es Agente CNP. No se puede aplicar ningún resultado.` });
         }
 
         if (resultado === 'aprobado') {
             if (tieneAlguno(idsSuspendida2)) {
                 logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion resultado', motivo: 'ya tiene 2/2 de oposiciones - necesita CK' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`**${targetUser.username}** tiene 2/2 de oposiciones. No se puede aprobar, necesita CK.`)
-                    );
-                return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                return interaction.editReply({ content: `**${targetUser.username}** tiene 2/2 de oposiciones. No se puede aprobar, necesita CK.` });
             }
 
             const rolesQuitar = [...new Set([...idsSuspendida1, ...idsSuspendida2, ...idsEnOposiciones])];
@@ -171,12 +146,7 @@ module.exports = {
             const prevCount = getSuspendidas(targetUser.id).count || 0;
             if (tieneAlguno(idsSuspendida2) || prevCount >= 2) {
                 logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion resultado', motivo: 'ya tiene 2/2 de oposiciones' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`**${targetUser.username}** ya tiene 2/2 de oposiciones. No se puede aplicar otro suspendido.`)
-                    );
-                return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                return interaction.editReply({ content: `**${targetUser.username}** ya tiene 2/2 de oposiciones. No se puede aplicar otro suspendido.` });
             }
 
             const teniaSuspendida1 = tieneAlguno(idsSuspendida1);

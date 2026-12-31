@@ -267,19 +267,11 @@ async function enviarTarjetaEvasion(client, { userId, nick, rolesRestaurados, ro
 
 // ─── Aplicación del veto desde el menú (select o modal) ──────────────────────
 
-function errorContainer(text) {
-    return new ContainerBuilder()
-        .setAccentColor(0xed4245)
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> ${text}`)
-        );
-}
-
 async function responderError(interaction, texto, motivoLog, nombreLog) {
     logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: nombreLog, motivo: motivoLog });
     const payload = {
-        components: [errorContainer(texto)],
-        flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+        content: texto,
+        flags: MessageFlagsBitField.Flags.Ephemeral,
         allowedMentions: { parse: [] },
     };
     if (interaction.replied || interaction.deferred) return interaction.followUp(payload).catch(() => {});

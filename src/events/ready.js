@@ -4,7 +4,6 @@ const { iniciarRespaldo, restaurarRespaldo, necesitaRestaurar } = require('../ut
 const { iniciarAutoUpdate } = require('../utils/autoUpdate');
 const { iniciarSweepOposiciones } = require('../utils/oposicionesSweep');
 const { iniciarSweepVetos } = require('../utils/vetoSweep');
-const { limpiarPanelResultados } = require('../utils/limpiarPanelResultados');
 
 module.exports = {
     name: Events.ClientReady,
@@ -23,8 +22,6 @@ module.exports = {
         } else {
             console.log('[Respaldo] ✔ BD local intacta (no hace falta restaurar).');
         }
-
-        await limpiarPanelResultados(client);
 
         iniciarRespaldo(client);
         iniciarAutoUpdate();

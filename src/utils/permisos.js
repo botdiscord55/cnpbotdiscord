@@ -52,4 +52,17 @@ async function puedeAceptarOposiciones(ctx, opciones = {}) {
     return tienePermisoRol(ctx, 'rolaceptar_oposiciones', opciones);
 }
 
-module.exports = { idActor, esDuenio, obtenerMiembro, tienePermisoRol, esSuperior, puedeAceptarOposiciones };
+async function esInstructor(ctx) {
+    const id = idActor(ctx);
+    if (!id) return false;
+    if (process.env.duenio_delbot && id === process.env.duenio_delbot) return true;
+
+    const ids = [...rolesDe(ctx, 'rolaceptar_plantillas'), ...rolesDe(ctx, 'rolinstructores')];
+    if (!ids.length) return false;
+
+    const member = await obtenerMiembro(ctx, id);
+    if (!member || !member.roles || !member.roles.cache) return false;
+    return ids.some(rolId => member.roles.cache.has(rolId));
+}
+
+module.exports = { idActor, esDuenio, obtenerMiembro, tienePermisoRol, esSuperior, puedeAceptarOposiciones, esInstructor };

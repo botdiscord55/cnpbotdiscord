@@ -1,11 +1,11 @@
 {
-  "total": 146,
+  "total": 137,
   "mensajes": [
     {
       "id": "src/buttons/estado_oposicion.js:43",
       "archivo": "src/buttons/estado_oposicion.js",
       "linea": 43,
-      "nombre": "⭐ OPS-4821",
+      "nombre": "<:verificado:1581106239675306115> OPS-4821",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
@@ -15,7 +15,7 @@
         },
         {
           "tipo": "texto",
-          "texto": "### ⭐ OPS-4821"
+          "texto": "### <:verificado:1581106239675306115> OPS-4821"
         },
         {
           "tipo": "separador",
@@ -97,13 +97,13 @@
       "id": "src/buttons/estado_oposicion.js:205",
       "archivo": "src/buttons/estado_oposicion.js",
       "linea": 205,
-      "nombre": "⭐ CONVOCATORIA INICIADA",
+      "nombre": "<:verificado:1581106239675306115> CONVOCATORIA INICIADA",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ CONVOCATORIA INICIADA"
+          "texto": "### <:verificado:1581106239675306115> CONVOCATORIA INICIADA"
         },
         {
           "tipo": "separador",
@@ -133,13 +133,13 @@
       "id": "src/buttons/estado_oposicion.js:242",
       "archivo": "src/buttons/estado_oposicion.js",
       "linea": 242,
-      "nombre": "⭐ OPOSICIÓN CANCELADA",
+      "nombre": "<:verificado:1581106239675306115> OPOSICIÓN CANCELADA",
       "tipo": "contenedor",
       "color": "#ed4245",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ OPOSICIÓN CANCELADA"
+          "texto": "### <:verificado:1581106239675306115> OPOSICIÓN CANCELADA"
         },
         {
           "tipo": "separador",
@@ -221,13 +221,13 @@
       "id": "src/buttons/estado_oposicion.js:317",
       "archivo": "src/buttons/estado_oposicion.js",
       "linea": 317,
-      "nombre": "⭐ CONVOCATORIA FINALIZADA",
+      "nombre": "<:verificado:1581106239675306115> CONVOCATORIA FINALIZADA",
       "tipo": "contenedor",
       "color": "#2b2d31",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ CONVOCATORIA FINALIZADA"
+          "texto": "### <:verificado:1581106239675306115> CONVOCATORIA FINALIZADA"
         },
         {
           "tipo": "texto",
@@ -405,13 +405,13 @@
       "id": "src/buttons/estado_oposicion.js:494",
       "archivo": "src/buttons/estado_oposicion.js",
       "linea": 494,
-      "nombre": "⭐ CONVOCATORIA INICIADA",
+      "nombre": "<:verificado:1581106239675306115> CONVOCATORIA INICIADA",
       "tipo": "contenedor",
       "color": "#ed4245",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ CONVOCATORIA INICIADA"
+          "texto": "### <:verificado:1581106239675306115> CONVOCATORIA INICIADA"
         },
         {
           "tipo": "separador",
@@ -669,13 +669,13 @@
       "id": "src/buttons/oposicion.js:184",
       "archivo": "src/buttons/oposicion.js",
       "linea": 184,
-      "nombre": "⭐ OPOSICIÓN ACEPTADA",
+      "nombre": "<:verificado:1581106239675306115> OPOSICIÓN ACEPTADA",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ OPOSICIÓN ACEPTADA"
+          "texto": "### <:verificado:1581106239675306115> OPOSICIÓN ACEPTADA"
         },
         {
           "tipo": "texto",
@@ -732,26 +732,6 @@
         {
           "tipo": "texto",
           "texto": "-# Solicitada por <@123456789012345678> • 20/12/26 a las 18:30"
-        }
-      ],
-      "botones": [],
-      "menu": {
-        "activo": false,
-        "placeholder": "Selecciona una opción",
-        "opciones": ""
-      }
-    },
-    {
-      "id": "src/buttons/plantillas_registros.js:8",
-      "archivo": "src/buttons/plantillas_registros.js",
-      "linea": 8,
-      "nombre": "❌ Solo los Agentes de la CNP pueden ver estos registros.",
-      "tipo": "contenedor",
-      "color": "#ed4245",
-      "bloques": [
-        {
-          "tipo": "texto",
-          "texto": "> ❌ Solo los **Agentes de la CNP** pueden ver estos registros."
         }
       ],
       "botones": [],
@@ -1085,13 +1065,13 @@
       "id": "src/buttons/veto.js:70",
       "archivo": "src/buttons/veto.js",
       "linea": 70,
-      "nombre": "⭐ VETO RETIRADO\n> Tu veto ha sido retirado.",
+      "nombre": "<:verificado:1581106239675306115> VETO RETIRADO\n> Tu veto ha sido retirado.",
       "tipo": "contenedor",
       "color": "#81c784",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ VETO RETIRADO\n> Tu veto ha sido retirado."
+          "texto": "### <:verificado:1581106239675306115> VETO RETIRADO\n> Tu veto ha sido retirado."
         }
       ],
       "botones": [],
@@ -1105,13 +1085,13 @@
       "id": "src/buttons/veto.js:133",
       "archivo": "src/buttons/veto.js",
       "linea": 133,
-      "nombre": "⭐ VETO CONFIRMADO — `VETO-7K2M`",
+      "nombre": "<:verificado:1581106239675306115> VETO CONFIRMADO — `VETO-7K2M`",
       "tipo": "contenedor",
       "color": "#81c784",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ VETO CONFIRMADO — `VETO-7K2M`"
+          "texto": "### <:verificado:1581106239675306115> VETO CONFIRMADO — `VETO-7K2M`"
         },
         {
           "tipo": "separador",
@@ -1499,7 +1479,7 @@
         },
         {
           "tipo": "texto",
-          "texto": "**Evaluación de Conocimientos Teóricos**\n> ⭐ ***Concepto de PG:*** \n> ⭐ ***Concepto de MG:*** \n> ⭐ ***Concepto de BD:*** \n> ⭐ ***Concepto de VDM:***"
+          "texto": "**Evaluación de Conocimientos Teóricos**\n> <:verificado:1581106239675306115> ***Concepto de PG:*** \n> <:verificado:1581106239675306115> ***Concepto de MG:*** \n> <:verificado:1581106239675306115> ***Concepto de BD:*** \n> <:verificado:1581106239675306115> ***Concepto de VDM:***"
         },
         {
           "tipo": "texto",
@@ -1521,15 +1501,15 @@
       "botones": [
         {
           "label": "Autorizar",
-          "style": "peligro",
-          "emoji": "❌",
+          "style": "exito",
+          "emoji": "<:tick:1581106145454465065>",
           "url": "",
           "disabled": false
         },
         {
           "label": "Denegar",
-          "style": "exito",
-          "emoji": "✅",
+          "style": "peligro",
+          "emoji": "<:cruz:1581106132322230495>",
           "url": "",
           "disabled": false
         }
@@ -1586,7 +1566,7 @@
         },
         {
           "tipo": "texto",
-          "texto": "**Evaluación de Conocimientos Teóricos**\n> ⭐ ***Concepto de PG:*** \n> ⭐ ***Concepto de MG:*** \n> ⭐ ***Concepto de BD:*** \n> ⭐ ***Concepto de VDM:***"
+          "texto": "**Evaluación de Conocimientos Teóricos**\n> <:verificado:1581106239675306115> ***Concepto de PG:*** \n> <:verificado:1581106239675306115> ***Concepto de MG:*** \n> <:verificado:1581106239675306115> ***Concepto de BD:*** \n> <:verificado:1581106239675306115> ***Concepto de VDM:***"
         },
         {
           "tipo": "texto",
@@ -1687,7 +1667,7 @@
       "id": "src/commands/estado.js:84",
       "archivo": "src/commands/estado.js",
       "linea": 84,
-      "nombre": "⭐ OPS-4821",
+      "nombre": "<:verificado:1581106239675306115> OPS-4821",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
@@ -1697,7 +1677,7 @@
         },
         {
           "tipo": "texto",
-          "texto": "### ⭐ OPS-4821"
+          "texto": "### <:verificado:1581106239675306115> OPS-4821"
         },
         {
           "tipo": "separador",
@@ -1759,13 +1739,13 @@
       "id": "src/commands/resultado.js:85",
       "archivo": "src/commands/resultado.js",
       "linea": 85,
-      "nombre": "⭐ AGENTE NUEVO",
+      "nombre": "<:verificado:1581106239675306115> AGENTE NUEVO",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ AGENTE NUEVO"
+          "texto": "### <:verificado:1581106239675306115> AGENTE NUEVO"
         },
         {
           "tipo": "separador",
@@ -1827,13 +1807,13 @@
       "id": "src/commands/resultado.js:143",
       "archivo": "src/commands/resultado.js",
       "linea": 143,
-      "nombre": "⭐ OPOSITOR SUSPENDIDO 1/2",
+      "nombre": "<:verificado:1581106239675306115> OPOSITOR SUSPENDIDO 1/2",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ OPOSITOR SUSPENDIDO 1/2"
+          "texto": "### <:verificado:1581106239675306115> OPOSITOR SUSPENDIDO 1/2"
         },
         {
           "tipo": "separador",
@@ -1875,13 +1855,13 @@
       "id": "src/commands/resultado.js:177",
       "archivo": "src/commands/resultado.js",
       "linea": 177,
-      "nombre": "⭐ OPOSITOR SUSPENDIDO 2/2",
+      "nombre": "<:verificado:1581106239675306115> OPOSITOR SUSPENDIDO 2/2",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ OPOSITOR SUSPENDIDO 2/2"
+          "texto": "### <:verificado:1581106239675306115> OPOSITOR SUSPENDIDO 2/2"
         },
         {
           "tipo": "separador",
@@ -1943,13 +1923,13 @@
       "id": "src/commands/solicitar.js:56",
       "archivo": "src/commands/solicitar.js",
       "linea": 56,
-      "nombre": "⭐ SOLICITUD DE OPOSICIÓN",
+      "nombre": "<:verificado:1581106239675306115> SOLICITUD DE OPOSICIÓN",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ SOLICITUD DE OPOSICIÓN"
+          "texto": "### <:verificado:1581106239675306115> SOLICITUD DE OPOSICIÓN"
         },
         {
           "tipo": "texto",
@@ -2125,13 +2105,13 @@
       "id": "src/commands/veto.js:125",
       "archivo": "src/commands/veto.js",
       "linea": 125,
-      "nombre": "⭐ VETO ACADÉMICO — `VETO-7K2M`",
+      "nombre": "<:verificado:1581106239675306115> VETO ACADÉMICO — `VETO-7K2M`",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ VETO ACADÉMICO — `VETO-7K2M`"
+          "texto": "### <:verificado:1581106239675306115> VETO ACADÉMICO — `VETO-7K2M`"
         },
         {
           "tipo": "separador",
@@ -2153,13 +2133,13 @@
       "id": "src/commands/veto.js:173",
       "archivo": "src/commands/veto.js",
       "linea": 173,
-      "nombre": "⭐ VETO ACADEMICO",
+      "nombre": "<:verificado:1581106239675306115> VETO ACADEMICO",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ VETO ACADEMICO"
+          "texto": "### <:verificado:1581106239675306115> VETO ACADEMICO"
         },
         {
           "tipo": "separador",
@@ -2207,7 +2187,7 @@
         "color": "#5865f2",
         "title": "",
         "description": "Mensaje de ejemplo enviado por la consola.",
-        "authorName": "COMUNICADO⭐ COMUNICADO",
+        "authorName": "COMUNICADO<:verificado:1581106239675306115> COMUNICADO",
         "authorIcon": "",
         "image": "",
         "thumbnail": "",
@@ -2385,7 +2365,7 @@
       "id": "src/modals/cancelar_oposicion.js:83",
       "archivo": "src/modals/cancelar_oposicion.js",
       "linea": 83,
-      "nombre": "⭐ OPS-4821",
+      "nombre": "<:verificado:1581106239675306115> OPS-4821",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
@@ -2395,7 +2375,7 @@
         },
         {
           "tipo": "texto",
-          "texto": "### ⭐ OPS-4821"
+          "texto": "### <:verificado:1581106239675306115> OPS-4821"
         },
         {
           "tipo": "separador",
@@ -2745,13 +2725,13 @@
       "id": "src/modals/toggle_veto_revoke.js:34",
       "archivo": "src/modals/toggle_veto_revoke.js",
       "linea": 34,
-      "nombre": "⭐ VETO RETIRADO\n> Tu veto ha sido retirado.",
+      "nombre": "<:verificado:1581106239675306115> VETO RETIRADO\n> Tu veto ha sido retirado.",
       "tipo": "contenedor",
       "color": "#81c784",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ VETO RETIRADO\n> Tu veto ha sido retirado."
+          "texto": "### <:verificado:1581106239675306115> VETO RETIRADO\n> Tu veto ha sido retirado."
         }
       ],
       "botones": [],
@@ -2765,13 +2745,13 @@
       "id": "src/modals/toggle_veto_revoke.js:121",
       "archivo": "src/modals/toggle_veto_revoke.js",
       "linea": 121,
-      "nombre": "⭐ VETO ACADÉMICO — `VETO-7K2M`",
+      "nombre": "<:verificado:1581106239675306115> VETO ACADÉMICO — `VETO-7K2M`",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ VETO ACADÉMICO — `VETO-7K2M`"
+          "texto": "### <:verificado:1581106239675306115> VETO ACADÉMICO — `VETO-7K2M`"
         },
         {
           "tipo": "separador",
@@ -2793,13 +2773,13 @@
       "id": "src/modals/toggle_veto_revoke.js:167",
       "archivo": "src/modals/toggle_veto_revoke.js",
       "linea": 167,
-      "nombre": "⭐ VETO ACADEMICO",
+      "nombre": "<:verificado:1581106239675306115> VETO ACADEMICO",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ VETO ACADEMICO"
+          "texto": "### <:verificado:1581106239675306115> VETO ACADEMICO"
         },
         {
           "tipo": "separador",
@@ -2958,66 +2938,6 @@
       }
     },
     {
-      "id": "src/selects/enviar.js:13",
-      "archivo": "src/selects/enviar.js",
-      "linea": 13,
-      "nombre": "📋 Plantilla de Usuario",
-      "tipo": "clasico",
-      "embed": {
-        "color": "#5865f2",
-        "title": "📋 Plantilla de Usuario",
-        "description": "**Nombre Completo:** Alejandro Ruiz\n**Número de DNI:** 12345678X\n**Edad OOC:** 21\n**PG:**—**MG:**—**BD:**—**VDM:**—**Licencia de Conducir:** 0\n**Licencia de Armas:** 0\n**Multas/Antecedentes:** 0",
-        "authorName": "",
-        "authorIcon": "",
-        "image": "",
-        "thumbnail": "",
-        "footer": "",
-        "footerIcon": "",
-        "timestamp": false
-      },
-      "botones": []
-    },
-    {
-      "id": "src/selects/enviar.js:55",
-      "archivo": "src/selects/enviar.js",
-      "linea": 55,
-      "nombre": "SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA",
-      "tipo": "clasico",
-      "embed": {
-        "color": "#fee75c",
-        "title": "SOLICITUD DE INGRESO - ACADEMIA DE POLICÍA",
-        "description": "**Información OOC del solicitante:** <@123456789012345678>\n**ID Única:** `123456789012345678`\n\n**Ficha de Identificación General**\n> ***Nombre Completo:*** Alejandro Ruiz\n> ***Número de DNI:*** 12345678X\n\n**Evaluación de Conocimientos Teóricos**\n> ***Concepto de PG:*** \n> ***Concepto de MG:*** \n> ***Concepto de BD:*** \n> ***Concepto de VDM:***—**Estatus de Trámites y Permisos**\n> ***Licencia de Conducir:*** \n> ***Licencia de Armas:*** \n> ***Multas/Antecedentes:***",
-        "authorName": "",
-        "authorIcon": "",
-        "image": "",
-        "thumbnail": "",
-        "footer": "",
-        "footerIcon": "",
-        "timestamp": false
-      },
-      "botones": []
-    },
-    {
-      "id": "src/selects/plantillas.js:16",
-      "archivo": "src/selects/plantillas.js",
-      "linea": 16,
-      "nombre": "❌ Solo los Agentes de la CNP pueden ver estos registros.",
-      "tipo": "contenedor",
-      "color": "#ed4245",
-      "bloques": [
-        {
-          "tipo": "texto",
-          "texto": "> ❌ Solo los **Agentes de la CNP** pueden ver estos registros."
-        }
-      ],
-      "botones": [],
-      "menu": {
-        "activo": false,
-        "placeholder": "Selecciona una opción",
-        "opciones": ""
-      }
-    },
-    {
       "id": "src/utils/crearOposicion.js:49",
       "archivo": "src/utils/crearOposicion.js",
       "linea": 49,
@@ -3093,13 +3013,13 @@
       "id": "src/utils/evasion.js:177",
       "archivo": "src/utils/evasion.js",
       "linea": 177,
-      "nombre": "⭐ VETO VIGENTE REIMPUESO — `123456789012345678`\n> **Usuario:** <@12345",
+      "nombre": "<:verificado:1581106239675306115> VETO VIGENTE REIMPUESO — `123456789012345678`\n> **Usuario:** <@12345",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ VETO VIGENTE REIMPUESO — `123456789012345678`\n> **Usuario:** <@123456789012345678>\n> **Motivo:** incumplimiento del reglamento académico\n> **Reimpuesto al reentrar:** …"
+          "texto": "### <:verificado:1581106239675306115> VETO VIGENTE REIMPUESO — `123456789012345678`\n> **Usuario:** <@123456789012345678>\n> **Motivo:** incumplimiento del reglamento académico\n> **Reimpuesto al reentrar:** …"
         }
       ],
       "botones": [],
@@ -3177,13 +3097,13 @@
       "id": "src/utils/evasion.js:351",
       "archivo": "src/utils/evasion.js",
       "linea": 351,
-      "nombre": "⭐ VETO ACADÉMICO POR EVASIÓN",
+      "nombre": "<:verificado:1581106239675306115> VETO ACADÉMICO POR EVASIÓN",
       "tipo": "contenedor",
       "color": "#ed4245",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ VETO ACADÉMICO POR EVASIÓN"
+          "texto": "### <:verificado:1581106239675306115> VETO ACADÉMICO POR EVASIÓN"
         },
         {
           "tipo": "separador",
@@ -3205,13 +3125,13 @@
       "id": "src/utils/evasion.js:374",
       "archivo": "src/utils/evasion.js",
       "linea": 374,
-      "nombre": "…⭐ VETO CONFIRMADO — `VETO-7K2M`",
+      "nombre": "…<:verificado:1581106239675306115> VETO CONFIRMADO — `VETO-7K2M`",
       "tipo": "contenedor",
       "color": "#5865f2",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### …⭐ VETO CONFIRMADO — `VETO-7K2M`"
+          "texto": "### …<:verificado:1581106239675306115> VETO CONFIRMADO — `VETO-7K2M`"
         },
         {
           "tipo": "separador",
@@ -3237,13 +3157,13 @@
       "id": "src/utils/oposicionesSweep.js:64",
       "archivo": "src/utils/oposicionesSweep.js",
       "linea": 64,
-      "nombre": "⭐",
+      "nombre": "<:verificado:1581106239675306115>",
       "tipo": "contenedor",
       "color": "#5865f2",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐"
+          "texto": "### <:verificado:1581106239675306115>"
         },
         {
           "tipo": "separador",
@@ -3271,7 +3191,7 @@
         },
         {
           "tipo": "texto",
-          "texto": "⭐ **Info. OOC de** <@123456789012345678> (ID: `123456789012345678`)"
+          "texto": "<:verificado:1581106239675306115> **Info. OOC de** <@123456789012345678> (ID: `123456789012345678`)"
         },
         {
           "tipo": "separador",
@@ -3283,7 +3203,7 @@
         },
         {
           "tipo": "texto",
-          "texto": "**Evaluación de Conocimientos Teóricos**\n> ⭐ ***Concepto de PG:*** …\n> ⭐ ***Concepto de MG:*** …\n> ⭐ ***Concepto de BD:*** …\n> ⭐ ***Concepto de VDM:*** …"
+          "texto": "**Evaluación de Conocimientos Teóricos**\n> <:verificado:1581106239675306115> ***Concepto de PG:*** …\n> <:verificado:1581106239675306115> ***Concepto de MG:*** …\n> <:verificado:1581106239675306115> ***Concepto de BD:*** …\n> <:verificado:1581106239675306115> ***Concepto de VDM:*** …"
         },
         {
           "tipo": "texto",
@@ -3302,253 +3222,16 @@
       }
     },
     {
-      "id": "src/utils/plantillasCard.js:125",
-      "archivo": "src/utils/plantillasCard.js",
-      "linea": 125,
-      "nombre": "⭐ REGISTRO DE <@123456789012345678>",
-      "tipo": "contenedor",
-      "color": "#5865f2",
-      "bloques": [
-        {
-          "tipo": "texto",
-          "texto": "### ⭐ REGISTRO DE <@123456789012345678>"
-        },
-        {
-          "tipo": "texto",
-          "texto": "-# Plantillas gestionadas por <@123456789012345678> (reclamadas, aceptadas o denegadas)"
-        },
-        {
-          "tipo": "separador",
-          "tamano": "pequeno"
-        },
-        {
-          "tipo": "texto",
-          "texto": "**Resumen:** 2\n-# Total gestionadas: **3**"
-        },
-        {
-          "tipo": "separador",
-          "tamano": "pequeno"
-        },
-        {
-          "tipo": "texto",
-          "texto": "-# Las 3 gestiones más recientes…:\n…"
-        },
-        {
-          "tipo": "texto",
-          "texto": "-# ⏱ Se eliminará automáticamente a los 3 minutos tras la última interacción con los botones."
-        }
-      ],
-      "botones": [],
-      "menu": {
-        "activo": false,
-        "placeholder": "Selecciona una opción",
-        "opciones": ""
-      }
-    },
-    {
-      "id": "src/utils/plantillasCard.js:214",
-      "archivo": "src/utils/plantillasCard.js",
-      "linea": 214,
-      "nombre": "⭐ PLANTILLAS DE <@123456789012345678>",
-      "tipo": "contenedor",
-      "color": "#fee75c",
-      "bloques": [
-        {
-          "tipo": "texto",
-          "texto": "### ⭐ PLANTILLAS DE <@123456789012345678>"
-        },
-        {
-          "tipo": "separador",
-          "tamano": "pequeno"
-        },
-        {
-          "tipo": "texto",
-          "texto": "> ⚠️ <@123456789012345678> (`123456789012345678`) no tiene ninguna plantilla registrada."
-        },
-        {
-          "tipo": "texto",
-          "texto": "-# ⏱ Se eliminará automáticamente a los 3 minutos tras la última interacción con los botones."
-        }
-      ],
-      "botones": [],
-      "menu": {
-        "activo": false,
-        "placeholder": "Selecciona una opción",
-        "opciones": ""
-      }
-    },
-    {
-      "id": "src/utils/plantillasCard.js:248",
-      "archivo": "src/utils/plantillasCard.js",
-      "linea": 248,
-      "nombre": "⭐ PLANTILLAS DE <@123456789012345678>",
-      "tipo": "contenedor",
-      "color": "#5865f2",
-      "bloques": [
-        {
-          "tipo": "texto",
-          "texto": "### ⭐ PLANTILLAS DE <@123456789012345678>"
-        },
-        {
-          "tipo": "separador",
-          "tamano": "pequeno"
-        },
-        {
-          "tipo": "texto",
-          "texto": "**Usuario:** <@123456789012345678> (`123456789012345678`)\n2\n-# Total de plantillas aceptadas: **2**"
-        },
-        {
-          "tipo": "separador",
-          "tamano": "pequeno"
-        },
-        {
-          "tipo": "texto",
-          "texto": "**REGISTRO**\n-# Los 3 registros más recientes…:"
-        }
-      ],
-      "botones": [],
-      "menu": {
-        "activo": false,
-        "placeholder": "Selecciona una opción",
-        "opciones": ""
-      }
-    },
-    {
-      "id": "src/utils/plantillasCard.js:340",
-      "archivo": "src/utils/plantillasCard.js",
-      "linea": 340,
-      "nombre": "⭐ PLANTILLAS DE <@123456789012345678>",
-      "tipo": "contenedor",
-      "color": "#5865f2",
-      "bloques": [
-        {
-          "tipo": "texto",
-          "texto": "### ⭐ PLANTILLAS DE <@123456789012345678>"
-        },
-        {
-          "tipo": "texto",
-          "texto": "-# Historial completo de plantillas enviadas por <@123456789012345678>"
-        },
-        {
-          "tipo": "separador",
-          "tamano": "pequeno"
-        },
-        {
-          "tipo": "texto",
-          "texto": "> ⬜ Sin registros en: **—**."
-        },
-        {
-          "tipo": "texto",
-          "texto": "-# Página **1/3**, 3 registros —"
-        },
-        {
-          "tipo": "texto",
-          "texto": "-# ⏱ Se eliminará automáticamente a los 3 minutos tras la última interacción con los botones."
-        }
-      ],
-      "botones": [
-        {
-          "label": "◀",
-          "style": "secundario",
-          "emoji": "",
-          "url": "",
-          "disabled": false
-        },
-        {
-          "label": "▶",
-          "style": "secundario",
-          "emoji": "",
-          "url": "",
-          "disabled": false
-        },
-        {
-          "label": "Volver",
-          "style": "secundario",
-          "emoji": "",
-          "url": "",
-          "disabled": false
-        }
-      ],
-      "menu": {
-        "activo": true,
-        "placeholder": "Filtrar por periodo",
-        "opciones": ""
-      }
-    },
-    {
-      "id": "src/utils/plantillasCard.js:441",
-      "archivo": "src/utils/plantillasCard.js",
-      "linea": 441,
-      "nombre": "⭐ PLANTILLAS — ESTADÍSTICAS TOTALES",
-      "tipo": "contenedor",
-      "color": "#5865f2",
-      "bloques": [
-        {
-          "tipo": "texto",
-          "texto": "### ⭐ PLANTILLAS — ESTADÍSTICAS TOTALES"
-        },
-        {
-          "tipo": "texto",
-          "texto": "-# Datos globales de instructores, pruebas excluidas (0 de test ignoradas)"
-        },
-        {
-          "tipo": "separador",
-          "tamano": "pequeno"
-        },
-        {
-          "tipo": "texto",
-          "texto": "**Resumen general**\n> Total enviadas: **2**\n>"
-        },
-        {
-          "tipo": "separador",
-          "tamano": "pequeno"
-        },
-        {
-          "tipo": "texto",
-          "texto": "**Instructores (los que aceptan)**"
-        },
-        {
-          "tipo": "separador",
-          "tamano": "pequeno"
-        },
-        {
-          "tipo": "texto",
-          "texto": "**Actividad**\n> Última semana: **2**, Último mes: **7**, Pendientes sin reclamar: **0**\n-# Actualizado <t:1797000000:F>"
-        }
-      ],
-      "botones": [
-        {
-          "label": "Guardar CSV",
-          "style": "primario",
-          "emoji": "",
-          "url": "",
-          "disabled": false
-        },
-        {
-          "label": "Guardar JSON",
-          "style": "secundario",
-          "emoji": "",
-          "url": "",
-          "disabled": false
-        }
-      ],
-      "menu": {
-        "activo": false,
-        "placeholder": "Selecciona una opción",
-        "opciones": ""
-      }
-    },
-    {
       "id": "src/utils/testVeto.js:42",
       "archivo": "src/utils/testVeto.js",
       "linea": 42,
-      "nombre": "⭐ VETO ACADÉMICO — `VETO-7K2M`",
+      "nombre": "<:verificado:1581106239675306115> VETO ACADÉMICO — `VETO-7K2M`",
       "tipo": "contenedor",
       "color": "#fee75c",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ VETO ACADÉMICO — `VETO-7K2M`"
+          "texto": "### <:verificado:1581106239675306115> VETO ACADÉMICO — `VETO-7K2M`"
         },
         {
           "tipo": "separador",
@@ -3570,13 +3253,13 @@
       "id": "src/utils/vetoSweep.js:68",
       "archivo": "src/utils/vetoSweep.js",
       "linea": 68,
-      "nombre": "⭐ VETO RETIRADO\n> Tu veto `VETO-7K2M` ha terminado: **tiempo cumplido*",
+      "nombre": "<:verificado:1581106239675306115> VETO RETIRADO\n> Tu veto `VETO-7K2M` ha terminado: **tiempo cumplido*",
       "tipo": "contenedor",
       "color": "#81c784",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "### ⭐ VETO RETIRADO\n> Tu veto `VETO-7K2M` ha terminado: **tiempo cumplido**.\n-# …"
+          "texto": "### <:verificado:1581106239675306115> VETO RETIRADO\n> Tu veto `VETO-7K2M` ha terminado: **tiempo cumplido**.\n-# …"
         }
       ],
       "botones": [],

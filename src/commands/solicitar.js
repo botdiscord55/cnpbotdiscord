@@ -42,10 +42,7 @@ module.exports = {
             const partes = [];
             if (!fecha) partes.push(`La fecha no es válida. Usa el formato dd/mm/aa (ejemplo: 24/12/26).`);
             if (!hora) partes.push(`La hora no es válida. Usa el formato 00:00 (ejemplo: 18:30).`);
-            const errorEmbed = new EmbedBuilder()
-                .setColor(0xed4245)
-                .setDescription(partes.map(p => `> <:${process.env.emoji_redtick}> ${p}`).join('\n'));
-            return interaction.editReply({ embeds: [errorEmbed] });
+            return interaction.editReply({ content: partes.join('\n') });
         }
 
 
@@ -55,10 +52,7 @@ module.exports = {
         if (activas.length > 0) {
             const activa = activas[0];
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion solicitar', motivo: 'ya hay una oposición activa' });
-            const errorEmbed = new EmbedBuilder()
-                .setColor(0xed4245)
-                .setDescription(`> <:${process.env.emoji_redtick}> Ya hay una oposición activa. Espera a que termine para solicitar otra.`);
-            return interaction.editReply({ embeds: [errorEmbed] });
+            return interaction.editReply({ content: 'Ya hay una oposición activa. Espera a que termine para solicitar otra.' });
         }
 
         const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
@@ -72,10 +66,7 @@ module.exports = {
         if (!canalSolicitud) {
 
             logAction(interaction, { tipo: 'comando', estado: 'error', nombre: '/oposicion solicitar', motivo: 'canal de solicitudes no disponible' });
-            const errorEmbed = new EmbedBuilder()
-                .setColor(0xed4245)
-                .setDescription(`> <:${process.env.emoji_redtick}> No se pudo acceder al canal de solicitudes. Inténtalo más tarde.`);
-            return interaction.editReply({ embeds: [errorEmbed] });
+            return interaction.editReply({ content: 'No se pudo acceder al canal de solicitudes. Inténtalo más tarde.' });
         }
 
         const embed = new EmbedBuilder()
@@ -106,10 +97,7 @@ module.exports = {
         } catch (e) {
             console.error('[solicitar] No se pudo publicar la solicitud:', e.message || e);
             logAction(interaction, { tipo: 'comando', estado: 'error', nombre: '/oposicion solicitar', motivo: 'no se pudo publicar la solicitud' });
-            const failEmbed = new EmbedBuilder()
-                .setColor(0xed4245)
-                .setDescription(`> <:${process.env.emoji_redtick}> No se pudo enviar tu solicitud. Inténtalo de nuevo más tarde.`);
-            return interaction.editReply({ embeds: [failEmbed] });
+            return interaction.editReply({ content: 'No se pudo enviar tu solicitud. Inténtalo de nuevo más tarde.' });
         }
 
         const confirmEmbed = new EmbedBuilder()

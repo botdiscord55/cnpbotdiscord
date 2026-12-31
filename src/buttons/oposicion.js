@@ -29,12 +29,7 @@ module.exports = [
 
             if (!(await hasPermission(interaction))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'aceptar la solicitud de oposición', motivo: 'no tienes permiso' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para realizar esta acción.`)
-                    );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.followUp({ content: 'No tienes permiso para realizar esta acción.', flags: MessageFlagsBitField.Flags.Ephemeral });
             }
 
             const parts = interaction.customId.replace('aceptar_oposicion|', '').split('|');
@@ -57,7 +52,7 @@ module.exports = [
 
             const acceptedEmbed = new EmbedBuilder()
                 .setColor(0x81c784)
-                .setDescription(`> <:verificado:1581106239675306115> Solicitud de oposición aceptada por **${interaction.member.nickname || interaction.user.username}** (<@${interaction.user.id}>)`)
+                .setDescription(`> ${process.env.emoji_oposiciones || '<:verificado:1581106239675306115>'} Solicitud de oposición aceptada por **${interaction.member.nickname || interaction.user.username}** (<@${interaction.user.id}>)`)
                 .addFields(
                     { name: 'Solicitante', value: `<@${userId}>`, inline: true },
                     { name: 'Aceptada', value: `${date} a las ${time}`, inline: true }
@@ -235,12 +230,7 @@ module.exports = [
 
             if (!(await hasPermission(interaction))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'denegar la solicitud de oposición', motivo: 'no tienes permiso' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para realizar esta acción.`)
-                    );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.followUp({ content: 'No tienes permiso para realizar esta acción.', flags: MessageFlagsBitField.Flags.Ephemeral });
             }
 
             const userId = interaction.customId.replace('denegar_oposicion_', '');

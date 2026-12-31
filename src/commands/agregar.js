@@ -5,11 +5,14 @@ const { guildDeOposicion } = require('../utils/servidores');
 const { esGestorOposicion, normalizarOposicion, cardTexto } = require('../utils/oposicionPanel');
 
 function respuesta(interaction, texto, color) {
-    return interaction.editReply({
-        components: [cardTexto(texto, color)],
-        flags: MessageFlagsBitField.Flags.IsComponentsV2,
-        allowedMentions: { parse: [] },
-    });
+    if (color === 0x81c784) {
+        return interaction.editReply({
+            components: [cardTexto(texto, color)],
+            flags: MessageFlagsBitField.Flags.IsComponentsV2,
+            allowedMentions: { parse: [] },
+        });
+    }
+    return interaction.editReply({ content: texto, allowedMentions: { parse: [] } });
 }
 
 module.exports = {

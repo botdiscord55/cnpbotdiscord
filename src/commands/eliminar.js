@@ -1,8 +1,6 @@
 const {
     SlashCommandSubcommandBuilder,
     EmbedBuilder,
-    ContainerBuilder,
-    TextDisplayBuilder,
     MessageFlagsBitField,
 } = require('discord.js');
 const { getOposicion, deleteOposicion } = require('../database/oposiciones');
@@ -32,33 +30,27 @@ module.exports = {
 
         if (!(await esSuperior(interaction))) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion eliminar', motivo: 'no tienes permiso' });
-            const errorContainer = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`No tienes permiso para eliminar oposiciones.`)
-                );
-            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+            return interaction.reply({
+                content: 'No tienes permiso para eliminar oposiciones.',
+                flags: MessageFlagsBitField.Flags.Ephemeral,
+            });
         }
 
         const oposicion = getOposicion(code);
         if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion eliminar', motivo: 'código de oposición no encontrado' });
-            const errorContainer = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`No se encontró ninguna oposición con el código \`${code}\`.`)
-                );
-            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+            return interaction.reply({
+                content: `No se encontró ninguna oposición con el código \`${code}\`.`,
+                flags: MessageFlagsBitField.Flags.Ephemeral,
+            });
         }
 
         if (oposicion.estado === 'en_curso') {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion eliminar', motivo: 'la oposición está en curso' });
-            const errorContainer = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`La oposición \`${code}\` está en curso. Finalízala o cancélala antes de eliminarla.`)
-                );
-            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+            return interaction.reply({
+                content: `La oposición \`${code}\` está en curso. Finalízala o cancélala antes de eliminarla.`,
+                flags: MessageFlagsBitField.Flags.Ephemeral,
+            });
         }
 
         if (oposicion.msgUnirseId) {

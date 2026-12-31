@@ -7,7 +7,7 @@ const {
     EmbedBuilder,
     StringSelectMenuBuilder,
 } = require('discord.js');
-const { esInstructor } = require('./plantillasCard');
+const { esInstructor } = require('./permisos');
 const { esSuperior, tienePermisoRol } = require('./permisos');
 const { formatearFechaHoraMadrid } = require('./tiempoMadrid');
 

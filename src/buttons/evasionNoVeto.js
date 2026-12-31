@@ -17,12 +17,10 @@ module.exports = [
             const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
             if (!member || !(await checkRole(member))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'no vetar la evasión', motivo: 'no tienes permiso' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para realizar esta acción.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.reply({
+                    content: 'No tienes permiso para realizar esta acción.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
+                });
             }
 
             const nickname = member.nickname || interaction.user.username;

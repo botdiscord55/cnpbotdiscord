@@ -74,7 +74,6 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 ### Comandos por prefijo (`!`)
 - `!cambiarapodo @usuario <apodo>`
 - `!comandos`
-- `!plantillas` responde con el aviso de búsqueda por ID de reconocimiento
 
 ---
 

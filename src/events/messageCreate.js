@@ -1,7 +1,5 @@
 const { Events, EmbedBuilder, PermissionsBitField } = require('discord.js');
 const { logAction } = require('../utils/actionLog');
-const { esInstructor } = require('../utils/plantillasCard');
-const { programarBorrado } = require('../utils/tempMsg');
 const { esDuenio, tienePermisoRol } = require('../utils/permisos');
 
 // Cola invisible de cambios de apodo: respeta un cooldown entre cambios y
@@ -46,26 +44,6 @@ function encolarCambioApodo(guildId, tarea) {
     })();
 }
 
-async function handlePlantillas(message) {
-    if (!(await esInstructor(message))) return;
-
-    try { await message.delete(); } catch {}
-
-    const sent = await message.channel.send({
-        content: '**Registro de plantillas:** `!plantillas ver` y `!plantillas vertotal` ya no se usan.\n' +
-            'El **ID de reconocimiento** de cada resolución aparece oculto en spoiler en la tarjeta de la plantilla y en el aviso del canal de resultados (púlsalo para mostrarlo):\n' +
-            '`ACE-XXXXXX` → aceptadas, `DEN-XXXXXX` → denegadas',
-        allowedMentions: { parse: [] },
-    });
-    programarBorrado(sent);
-    logAction(message, {
-        tipo: 'comando',
-        estado: 'ok',
-        nombre: '!plantillas',
-        extra: 'aviso de búsqueda por ID de reconocimiento',
-    });
-}
-
 function buildComandosEmbed() {
     return new EmbedBuilder()
         .setTitle('Comandos')
@@ -81,14 +59,6 @@ module.exports = {
     name: Events.MessageCreate,
     async execute(message) {
         if (message.author.bot) return;
-
-        if (message.content.startsWith('!')) {
-            const raw = message.content.slice(1).trim().split(/ +/);
-            if ((raw[0] || '').toLowerCase() === 'plantillas') {
-                return handlePlantillas(message);
-            }
-        }
-
         if (!message.content.startsWith('!')) return;
 
         const args = message.content.slice(1).trim().split(/ +/);

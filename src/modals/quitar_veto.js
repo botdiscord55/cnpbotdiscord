@@ -1,20 +1,10 @@
 const {
-    ContainerBuilder,
-    TextDisplayBuilder,
     EmbedBuilder,
     MessageFlagsBitField,
 } = require('discord.js');
 const { getVetoByUser, updateVeto } = require('../database/vetos');
 const { revokeVeto, checkRole } = require('../utils/vetoComun');
 const { logAction } = require('../utils/actionLog');
-
-function errorContainer(text) {
-    return new ContainerBuilder()
-        .setAccentColor(0xed4245)
-        .addTextDisplayComponents(
-            new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> ${text}`)
-        );
-}
 
 module.exports = [
     {
@@ -30,13 +20,13 @@ module.exports = [
             const member = (await interaction.guild.members.fetch(interaction.user.id).catch(() => null)) || { nickname: null };
             if (!(await checkRole(interaction))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'quitar el veto', motivo: 'no tienes permiso' });
-                return interaction.editReply({ components: [errorContainer('No tienes permiso para realizar esta acción.')], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                return interaction.editReply({ content: 'No tienes permiso para realizar esta acción.' });
             }
 
             const entry = getVetoByUser(targetUserId) || getVetoByUser(targetUserId, { includeTest: true });
             if (!entry) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'quitar el veto', motivo: 'sin veto activo' });
-                return interaction.editReply({ components: [errorContainer(`<@${targetUserId}> no tiene ningún veto activo.`)], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                return interaction.editReply({ content: `<@${targetUserId}> no tiene ningún veto activo.`, allowedMentions: { parse: [] } });
             }
 
             const vetoId = entry[0];
@@ -61,15 +51,10 @@ module.exports = [
                     });
                     await revokeVeto(interaction, veto.userId, nickname, veto.motivo, esTest, false);
                     await editarMensajeOriginal(interaction, channelId, messageId, veto, esTest, true);
-                    const legacyOk = new ContainerBuilder()
-                        .setAccentColor(0xfee75c)
-                        .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> Veto \`${vetoId}\` retirado **sin código** (veto anterior al sistema de códigos). Queda registrado en #logs.`)
-                        );
-                    return interaction.editReply({ components: [legacyOk], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                    return interaction.editReply({ content: `Veto \`${vetoId}\` retirado **sin código** (veto anterior al sistema de códigos). Queda registrado en #logs.` });
                 }
 
-                return interaction.editReply({ components: [errorContainer(`Código incorrecto. El veto de <@${veto.userId}> sigue activo.`)], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                return interaction.editReply({ content: `Código incorrecto. El veto de <@${veto.userId}> sigue activo.`, allowedMentions: { parse: [] } });
             }
 
             const nickname = member.nickname || interaction.user.username;
@@ -86,12 +71,7 @@ module.exports = [
 
             logAction(interaction, { tipo: 'accion', estado: 'ok', nombre: 'quitar el veto', extra: `sobre <@${veto.userId}> — motivo: ${veto.motivo}` });
 
-            const ok = new ContainerBuilder()
-                .setAccentColor(0x81c784)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Código correcto. Veto \`${vetoId}\` de <@${veto.userId}> retirado.`)
-                );
-            return interaction.editReply({ components: [ok], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            return interaction.editReply({ content: `Código correcto. Veto \`${vetoId}\` de <@${veto.userId}> retirado.`, allowedMentions: { parse: [] } });
         },
     },
 ];

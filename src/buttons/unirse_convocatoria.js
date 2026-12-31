@@ -34,43 +34,23 @@ module.exports = [
 
             if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'unirse a la convocatoria', motivo: 'convocatoria no encontrada' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Convocatoria no encontrada.`)
-                    );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.followUp({ content: 'Convocatoria no encontrada.', flags: MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (oposicion.estado !== 'en_curso') {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'unirse a la convocatoria', motivo: 'esta convocatoria no está activa' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta convocatoria no está activa.`)
-                    );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.followUp({ content: 'Esta convocatoria no está activa.', flags: MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (oposicion.unirseDesactivado) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'unirse a la convocatoria', motivo: 'el botón de unirse ha sido desactivado' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> El botón de unirse ha sido desactivado por un superior.`)
-                    );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.followUp({ content: 'El botón de unirse ha sido desactivado por un superior.', flags: MessageFlagsBitField.Flags.Ephemeral });
             }
 
             const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
             if (!member) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'unirse a la convocatoria', motivo: 'no se pudo obtener el miembro' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo comprobar tu membresía en el servidor.`)
-                    );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.followUp({ content: 'No se pudo comprobar tu membresía en el servidor.', flags: MessageFlagsBitField.Flags.Ephemeral });
             }
             const rolOposiciones = envGuild(interaction, 'rolen_oposiciones');
 
@@ -81,22 +61,12 @@ module.exports = [
             ].filter(Boolean);
             if (rolesBloqueados.some(r => member.roles.cache.has(r))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'unirse a la convocatoria', motivo: 'es Agente CNP o instructor' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Los **Agentes CNP** e **instructores** no pueden unirse a la convocatoria.`)
-                    );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.followUp({ content: 'Los **Agentes CNP** e **instructores** no pueden unirse a la convocatoria.', flags: MessageFlagsBitField.Flags.Ephemeral });
             }
 
             if (rolOposiciones && member.roles.cache.has(rolOposiciones)) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'unirse a la convocatoria', motivo: 'ya tienes el rol de oposiciones' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Ya tienes el rol de oposiciones, no puedes unirte de nuevo.`)
-                    );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.followUp({ content: 'Ya tienes el rol de oposiciones, no puedes unirte de nuevo.', flags: MessageFlagsBitField.Flags.Ephemeral });
             }
 
             const guildId = interaction.guild.id;

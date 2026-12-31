@@ -132,12 +132,10 @@ module.exports = [
             const member = (await fetchMember(interaction, interaction.user.id)) || { id: interaction.user.id, nickname: null, roles: { cache: new Map() } };
             if (!(await checkRole(interaction))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'autorizar el veto', motivo: 'no tienes permiso' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para realizar esta acción.`)
-                    );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.followUp({
+                    content: 'No tienes permiso para realizar esta acción.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
+                });
             }
 
             const nickname = member.nickname || interaction.user.username;
@@ -146,12 +144,10 @@ module.exports = [
                 const veto = getVeto(id);
                 if (!veto) {
                     logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'autorizar el veto', motivo: 'este veto ya no existe' });
-                    const errorContainer = new ContainerBuilder()
-                        .setAccentColor(0xed4245)
-                        .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Este veto ya no existe.`)
-                        );
-                    return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                    return interaction.followUp({
+                        content: 'Este veto ya no existe.',
+                        flags: MessageFlagsBitField.Flags.Ephemeral,
+                    });
                 }
 
                 updateVeto(id, {
@@ -165,12 +161,10 @@ module.exports = [
                 const plantilla = getPlantilla(id);
                 if (!plantilla) {
                     logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'autorizar el veto', motivo: 'esta plantilla ya no existe' });
-                    const errorContainer = new ContainerBuilder()
-                        .setAccentColor(0xed4245)
-                        .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta plantilla ya no existe.`)
-                        );
-                    return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                    return interaction.followUp({
+                        content: 'Esta plantilla ya no existe.',
+                        flags: MessageFlagsBitField.Flags.Ephemeral,
+                    });
                 }
 
                 updatePlantilla(id, {
@@ -201,12 +195,10 @@ module.exports = [
             const member = (await fetchMember(interaction, interaction.user.id)) || { id: interaction.user.id, nickname: null, roles: { cache: new Map() } };
             if (!(await checkRole(interaction))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'denegar el veto', motivo: 'no tienes permiso' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para realizar esta acción.`)
-                    );
-                return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.followUp({
+                    content: 'No tienes permiso para realizar esta acción.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
+                });
             }
 
             const nickname = member.nickname || interaction.user.username;
@@ -215,12 +207,10 @@ module.exports = [
                 const veto = getVeto(id);
                 if (!veto) {
                     logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'denegar el veto', motivo: 'este veto ya no existe' });
-                    const errorContainer = new ContainerBuilder()
-                        .setAccentColor(0xed4245)
-                        .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Este veto ya no existe.`)
-                        );
-                    return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                    return interaction.followUp({
+                        content: 'Este veto ya no existe.',
+                        flags: MessageFlagsBitField.Flags.Ephemeral,
+                    });
                 }
 
                 updateVeto(id, {
@@ -246,12 +236,10 @@ module.exports = [
                 const plantilla = getPlantilla(id);
                 if (!plantilla) {
                     logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'denegar el veto', motivo: 'esta plantilla ya no existe' });
-                    const errorContainer = new ContainerBuilder()
-                        .setAccentColor(0xed4245)
-                        .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta plantilla ya no existe.`)
-                        );
-                    return interaction.followUp({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                    return interaction.followUp({
+                        content: 'Esta plantilla ya no existe.',
+                        flags: MessageFlagsBitField.Flags.Ephemeral,
+                    });
                 }
 
                 await revokeVeto(interaction, plantilla.userId, nickname, 'edad ooc insuficiente', plantilla.test === true, false);
@@ -284,14 +272,9 @@ module.exports = [
         execute: async (interaction) => {
             const token = interaction.customId.replace('toggle_veto_revoke_', '');
             if (!(await checkRole(interaction))) {
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para realizar esta acción.`)
-                    );
                 return interaction.reply({
-                    components: [errorContainer],
-                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    content: 'No tienes permiso para realizar esta acción.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
                 });
             }
 
@@ -331,14 +314,9 @@ module.exports = [
         customId: 'toggle_veto_cancel_',
         execute: async (interaction) => {
             if (!(await checkRole(interaction))) {
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para realizar esta acción.`)
-                    );
                 return interaction.reply({
-                    components: [errorContainer],
-                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    content: 'No tienes permiso para realizar esta acción.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
                 });
             }
             await interaction.deferUpdate();
@@ -356,12 +334,10 @@ module.exports = [
             const member = (await fetchMember(interaction, interaction.user.id)) || { id: interaction.user.id, nickname: null, roles: { cache: new Map() } };
             if (!(await checkRole(interaction))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'quitar el veto', motivo: 'no tienes permiso' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para realizar esta acción.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.reply({
+                    content: 'No tienes permiso para realizar esta acción.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
+                });
             }
 
             const channelId = interaction.channelId || (interaction.message && interaction.message.channelId) || '';

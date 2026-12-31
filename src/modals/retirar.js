@@ -6,7 +6,7 @@ const {
 const { getPlantilla, updatePlantilla } = require('../database/plantillas');
 const { resolverReclamacion } = require('../database/reclamaciones');
 const { logAction } = require('../utils/actionLog');
-const { esInstructor } = require('../utils/plantillasCard');
+const { esInstructor } = require('../utils/permisos');
 
 module.exports = [
     {
@@ -18,22 +18,18 @@ module.exports = [
 
             if (!plantilla) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'retirar', motivo: 'esta plantilla ya no existe' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta plantilla ya no existe.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.reply({
+                    content: 'Esta plantilla ya no existe.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
+                });
             }
 
             if (plantilla.userId !== interaction.user.id && !(await esInstructor(interaction))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'retirar', motivo: 'no es el solicitante ni instructor' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Solo el solicitante o un instructor pueden retirar esta plantilla.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.reply({
+                    content: 'Solo el solicitante o un instructor pueden retirar esta plantilla.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
+                });
             }
 
             const confirmacionNormalizada = (confirmacion || '')
@@ -44,12 +40,10 @@ module.exports = [
 
             if (confirmacionNormalizada !== 'confirmar') {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'retirar', motivo: 'debías escribir CONFIRMAR' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Debes escribir **CONFIRMAR** para retirar la plantilla.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.reply({
+                    content: 'Debes escribir **CONFIRMAR** para retirar la plantilla.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
+                });
             }
 
             updatePlantilla(plantillaId, {

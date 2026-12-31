@@ -1,15 +1,15 @@
 const { MessageFlagsBitField } = require('discord.js');
 const { getOposicion, updateOposicion } = require('../database/oposiciones');
 const { guildDeOposicion, rolesDe } = require('../utils/servidores');
-const { normalizarOposicion, esGestorOposicion, buildOposicionPanel, cardTexto, adjuntosDeResultado } = require('../utils/oposicionPanel');
+const { normalizarOposicion, esGestorOposicion, buildOposicionPanel, adjuntosDeResultado } = require('../utils/oposicionPanel');
 const { guardarArchivoAdjunto } = require('../utils/oposicionAdjuntos');
 const { logAction } = require('../utils/actionLog');
 
 async function errorModal(interaction, texto, motivo = '') {
     if (motivo) logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'gestionar la convocatoria', motivo });
     return interaction.followUp({
-        components: [cardTexto(texto)],
-        flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+        content: texto,
+        flags: MessageFlagsBitField.Flags.Ephemeral,
         allowedMentions: { parse: [] },
     });
 }
@@ -287,8 +287,8 @@ module.exports = [
             await editarPanel(interaction, code, updated);
             if (avisos.length) {
                 return interaction.followUp({
-                    components: [cardTexto(`Se guardó la ficha, pero algunos archivos no se pudieron guardar:\n${avisos.map(a => `• ${a}`).join('\n')}`)],
-                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    content: `Se guardó la ficha, pero algunos archivos no se pudieron guardar:\n${avisos.map(a => `• ${a}`).join('\n')}`,
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
                     allowedMentions: { parse: [] },
                 });
             }

@@ -1,6 +1,4 @@
 const {
-    ContainerBuilder,
-    TextDisplayBuilder,
     ActionRowBuilder,
     StringSelectMenuBuilder,
     ButtonBuilder,
@@ -17,7 +15,7 @@ const { esTestMsg } = require('../database/testmsgs');
 const { envGuild, rolesDe } = require('../utils/servidores');
 
 const { buildPlantillaCard } = require('../utils/plantillaCard');
-const { esInstructor } = require('../utils/plantillasCard');
+const { esInstructor } = require('../utils/permisos');
 
 async function tryRecoverPlantilla(interaction, plantillaId) {
     try {
@@ -97,14 +95,9 @@ module.exports = [
         execute: async (interaction) => {
             if (!(await esInstructor(interaction))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'reclamar', motivo: 'no es instructor' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Solo los instructores pueden reclamar plantillas.`)
-                    );
                 return interaction.reply({
-                    components: [errorContainer],
-                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    content: 'Solo los instructores pueden reclamar plantillas.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
                     allowedMentions: { parse: [] },
                 });
             }
@@ -115,60 +108,39 @@ module.exports = [
                 const msgAge = Date.now() - interaction.message.createdTimestamp;
                 if (msgAge < 60000) {
                     logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'reclamar', motivo: 'esta plantilla ya no existe' });
-                    const errorContainer = new ContainerBuilder()
-                        .setAccentColor(0xfee75c)
-                        .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> Esta plantilla ya no existe.`)
-                        );
-                    return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                    return interaction.reply({
+                        content: 'Esta plantilla ya no existe.',
+                        flags: MessageFlagsBitField.Flags.Ephemeral,
+                    });
                 }
 
-                const recoverContainer = new ContainerBuilder()
-                    .setAccentColor(0xfee75c)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> Plantilla no encontrada en la base de datos. Intentando recuperar del mensaje...`)
-                    );
-                await interaction.reply({ components: [recoverContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                await interaction.reply({
+                    content: 'Plantilla no encontrada en la base de datos. Intentando recuperar del mensaje...',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
+                });
 
                 plantilla = await tryRecoverPlantilla(interaction, plantillaId);
 
                 if (!plantilla) {
                     logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'reclamar', motivo: 'no se pudo recuperar la plantilla' });
-                    const errorContainer = new ContainerBuilder()
-                        .setAccentColor(0xed4245)
-                        .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo recuperar la plantilla. El mensaje no contiene suficiente información.`)
-                        );
-                    return interaction.editReply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                    return interaction.editReply({ content: 'No se pudo recuperar la plantilla. El mensaje no contiene suficiente información.' });
                 }
 
                 if (plantilla.test === true) {
                     logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'reclamar', motivo: 'es una plantilla de prueba' });
-                    const testContainer = new ContainerBuilder()
-                        .setAccentColor(0xfee75c)
-                        .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent(`> Esta es una plantilla de prueba. No se puede reclamar.`)
-                        );
-                    return interaction.editReply({ components: [testContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                    return interaction.editReply({ content: 'Esta es una plantilla de prueba. No se puede reclamar.' });
                 }
 
-                const successContainer = new ContainerBuilder()
-                    .setAccentColor(0x81c784)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_greentick}> Plantilla recuperada correctamente. Ya puedes reclamarla.`)
-                    );
-                await interaction.editReply({ components: [successContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+                await interaction.editReply({ content: 'Plantilla recuperada correctamente. Ya puedes reclamarla.' });
                 return;
             }
 
             if (plantilla.estado !== 'pendiente') {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'reclamar', motivo: 'esta plantilla ya ha sido procesada' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta plantilla ya ha sido procesada.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.reply({
+                    content: 'Esta plantilla ya ha sido procesada.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
+                });
             }
 
             const idsDenegada2 = rolesDe(interaction, 'rolplantilla_denegada2');
@@ -190,14 +162,9 @@ module.exports = [
                         motivo: 'Solicitante sin intentos (2/2). Retirada automáticamente.',
                     });
 
-                    const warnContainer = new ContainerBuilder()
-                        .setAccentColor(0xfee75c)
-                        .addTextDisplayComponents(
-                            new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> **2/2 agotados**: <@${plantilla.userId}> ya no tiene intentos de plantilla. Esta solicitud ha sido **retirada automáticamente**.`)
-                        );
                     await interaction.reply({
-                        components: [warnContainer],
-                        flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                        content: `<@${plantilla.userId}> ya no tiene intentos de plantilla (2/2). Esta solicitud ha sido retirada automáticamente.`,
+                        flags: MessageFlagsBitField.Flags.Ephemeral,
                         allowedMentions: { parse: [], users: [plantilla.userId] },
                     });
                     try { await interaction.message.delete(); } catch {}
@@ -208,14 +175,9 @@ module.exports = [
             const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
             if (!member) {
                 logAction(interaction, { tipo: 'accion', estado: 'error', nombre: 'reclamar', motivo: 'no se pudo obtener el miembro' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo comprobar tu membresía en el servidor. Inténtalo de nuevo.`)
-                    );
                 return interaction.reply({
-                    components: [errorContainer],
-                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    content: 'No se pudo comprobar tu membresía en el servidor. Inténtalo de nuevo.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
                     allowedMentions: { parse: [] },
                 });
             }
@@ -320,22 +282,18 @@ module.exports = [
 
             if (!plantilla) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'retirar', motivo: 'esta plantilla ya no existe' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> Esta plantilla ya no existe.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.reply({
+                    content: 'Esta plantilla ya no existe.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
+                });
             }
 
             if (plantilla.estado !== 'pendiente') {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'retirar', motivo: 'esta plantilla ya ha sido procesada' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_yellowtick}> Esta plantilla ya ha sido procesada.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.reply({
+                    content: 'Esta plantilla ya ha sido procesada.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
+                });
             }
 
             const modal = new ModalBuilder()

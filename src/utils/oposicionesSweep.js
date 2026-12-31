@@ -66,7 +66,7 @@ async function avisar(client, guildId, titulo, texto, acento) {
         const container = new ContainerBuilder()
             .setAccentColor(acento)
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`### ${titulo}`)
+                new TextDisplayBuilder().setContent(`### ${process.env.emoji_oposiciones} ${titulo}`)
             )
             .addSeparatorComponents(
                 new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small)

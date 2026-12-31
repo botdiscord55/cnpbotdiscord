@@ -15,19 +15,15 @@ const { logAction } = require('../utils/actionLog');
 
 async function responderError(interaction, texto, motivo = '') {
     if (motivo) logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'gestionar la convocatoria', motivo });
-    const container = cardTexto(texto);
-    if (interaction.deferred || interaction.replied) {
-        return interaction.editReply({
-            components: [container],
-            flags: MessageFlagsBitField.Flags.IsComponentsV2,
-            allowedMentions: { parse: [] },
-        });
-    }
-    return interaction.reply({
-        components: [container],
-        flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+    const payload = {
+        content: texto,
+        flags: MessageFlagsBitField.Flags.Ephemeral,
         allowedMentions: { parse: [] },
-    });
+    };
+    if (interaction.deferred || interaction.replied) {
+        return interaction.followUp(payload);
+    }
+    return interaction.reply(payload);
 }
 
 async function cargarParaGestionar(interaction, code) {

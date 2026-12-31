@@ -35,23 +35,13 @@ module.exports = {
         // Antes cualquier usuario con acceso al comando podía tramitar un CK a un staff.
         if (!(await esSuperior(interaction))) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/tramitar ck', motivo: 'no tienes permiso' });
-            const sinPermiso = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No tienes permiso para tramitar CK.`)
-                );
-            return interaction.editReply({ components: [sinPermiso], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            return interaction.editReply({ content: 'No tienes permiso para tramitar CK.' });
         }
 
         const targetMember = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
         if (!targetMember) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/tramitar ck', motivo: 'el usuario no está en el servidor' });
-            const noEncontrado = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Ese usuario no está en el servidor.`)
-                );
-            return interaction.editReply({ components: [noEncontrado], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            return interaction.editReply({ content: 'Ese usuario no está en el servidor.' });
         }
 
         let canalCK = null;
@@ -61,12 +51,7 @@ module.exports = {
         } catch {}
         if (!canalCK) {
             logAction(interaction, { tipo: 'comando', estado: 'error', nombre: '/tramitar ck', motivo: 'canal de registro CK no disponible' });
-            const sinCanal = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> No se pudo acceder al canal de registro de CK. No se ha modificado al usuario.`)
-                );
-            return interaction.editReply({ components: [sinCanal], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+            return interaction.editReply({ content: 'No se pudo acceder al canal de registro de CK. No se ha modificado al usuario.' });
         }
 
         const targetNick = targetMember.nickname || targetUser.username;

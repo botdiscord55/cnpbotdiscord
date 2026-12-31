@@ -2,7 +2,7 @@ const { SlashCommandSubcommandBuilder, MessageFlagsBitField } = require('discord
 const { getOposicion, loadDB } = require('../database/oposiciones');
 const { logAction } = require('../utils/actionLog');
 const { guildDeOposicion } = require('../utils/servidores');
-const { buildOposicionPanel, esGestorOposicion, cardTexto } = require('../utils/oposicionPanel');
+const { buildOposicionPanel, esGestorOposicion } = require('../utils/oposicionPanel');
 
 function buscarActiva(guildId) {
     let db = {};
@@ -38,8 +38,8 @@ module.exports = {
             if (!oposicion) {
                 logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion estado', motivo: 'no hay convocatoria activa' });
                 return interaction.reply({
-                    components: [cardTexto('No hay ninguna convocatoria activa en este servidor. Pasa el código: `/oposicion estado codigo:OPS-XXXX`.', 0xed4245)],
-                    flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                    content: 'No hay ninguna convocatoria activa en este servidor. Pasa el código: `/oposicion estado codigo:OPS-XXXX`.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
                     allowedMentions: { parse: [] },
                 });
             }
@@ -48,8 +48,8 @@ module.exports = {
         if (!oposicion || guildDeOposicion(oposicion) !== interaction.guildId) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion estado', motivo: 'código de oposición no encontrado' });
             return interaction.reply({
-                components: [cardTexto(`No se encontró ninguna oposición con el código \`${code}\`.`, 0xed4245)],
-                flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                content: `No se encontró ninguna oposición con el código \`${code}\`.`,
+                flags: MessageFlagsBitField.Flags.Ephemeral,
                 allowedMentions: { parse: [] },
             });
         }
@@ -57,8 +57,8 @@ module.exports = {
         if (!(await esGestorOposicion(interaction, oposicion))) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion estado', motivo: 'este código no te pertenece y no eres instructor' });
             return interaction.reply({
-                components: [cardTexto('Este código no te pertenece.', 0xed4245)],
-                flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
+                content: 'Este código no te pertenece.',
+                flags: MessageFlagsBitField.Flags.Ephemeral,
                 allowedMentions: { parse: [] },
             });
         }

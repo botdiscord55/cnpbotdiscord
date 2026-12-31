@@ -26,7 +26,14 @@ function tarjeta(texto, color) {
 }
 
 function respuesta(interaction, texto, color) {
-    return interaction.editReply({ components: [tarjeta(texto, color)], flags: MessageFlagsBitField.Flags.IsComponentsV2 });
+    if (color === 0x81c784) {
+        return interaction.editReply({
+            components: [tarjeta(texto, color)],
+            flags: MessageFlagsBitField.Flags.IsComponentsV2,
+            allowedMentions: { parse: [] },
+        });
+    }
+    return interaction.editReply({ content: texto, allowedMentions: { parse: [] } });
 }
 
 module.exports = {

@@ -4,8 +4,6 @@ const {
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle,
-    ContainerBuilder,
-    TextDisplayBuilder,
     MessageFlagsBitField,
 } = require('discord.js');
 const { loadDB } = require('../database/oposiciones');
@@ -80,12 +78,10 @@ module.exports = {
     async execute(interaction) {
         if (!(await esSuperior(interaction))) {
             logAction(interaction, { tipo: 'comando', estado: 'warning', nombre: '/oposicion ver', motivo: 'no tienes permiso' });
-            const errorContainer = new ContainerBuilder()
-                .setAccentColor(0xed4245)
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`No tienes permiso para ver las oposiciones.`)
-                );
-            return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+            return interaction.reply({
+                content: 'No tienes permiso para ver las oposiciones.',
+                flags: MessageFlagsBitField.Flags.Ephemeral,
+            });
         }
 
         const { embed, row } = buildVerCard(interaction.user.id, 0, interaction.guildId);

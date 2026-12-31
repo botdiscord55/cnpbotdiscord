@@ -22,22 +22,18 @@ module.exports = [
 
             if (!plantilla) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'denegar la plantilla', motivo: 'esta plantilla ya no existe' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta plantilla ya no existe.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.reply({
+                    content: 'Esta plantilla ya no existe.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
+                });
             }
 
             if (plantilla.estado !== 'reclamada') {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'denegar la plantilla', motivo: 'esta plantilla ya ha sido procesada' });
-                const errorContainer = new ContainerBuilder()
-                    .setAccentColor(0xed4245)
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`> <:${process.env.emoji_redtick}> Esta plantilla ya ha sido procesada.`)
-                    );
-                return interaction.reply({ components: [errorContainer], flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral });
+                return interaction.reply({
+                    content: 'Esta plantilla ya ha sido procesada.',
+                    flags: MessageFlagsBitField.Flags.Ephemeral,
+                });
             }
 
             const motivo = (interaction.fields.getTextInputValue('motivo') || '').slice(0, 500);
