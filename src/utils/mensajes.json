@@ -687,7 +687,7 @@
         },
         {
           "tipo": "texto",
-          "texto": "-# Usa `/estado oposicion codigo: OPS-4821` para iniciar tu oposición."
+          "texto": "-# Un instructor de academia abrirá el panel para iniciar la convocatoria."
         }
       ],
       "botones": [],
@@ -1627,13 +1627,13 @@
       "id": "src/commands/estado.js:38",
       "archivo": "src/commands/estado.js",
       "linea": 38,
-      "nombre": "❌ No se encontró ninguna oposición con el código OPS-4821.",
+      "nombre": "❌ No hay ninguna convocatoria activa en este servidor.",
       "tipo": "contenedor",
       "color": "#ed4245",
       "bloques": [
         {
           "tipo": "texto",
-          "texto": "> ❌ No se encontró ninguna oposición con el código `OPS-4821`."
+          "texto": "> ❌ No hay ninguna convocatoria activa en este servidor."
         }
       ],
       "botones": [],
