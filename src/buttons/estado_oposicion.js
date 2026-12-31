@@ -403,6 +403,11 @@ module.exports = [
                 return interaction.editReply({ content: 'Oposición no encontrada.' });
             }
 
+            if (!(await esGestorOposicion(interaction, oposicion))) {
+                logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'descargar la lista', motivo: 'no tiene permiso' });
+                return interaction.editReply({ content: 'Solo instructores de academia o el dueño del bot pueden gestionar esta convocatoria.' });
+            }
+
             const participantes = oposicion.participantes || [];
             if (participantes.length === 0) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'descargar la lista', motivo: 'no hay participantes registrados' });
