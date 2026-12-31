@@ -47,7 +47,7 @@ module.exports = [
             if (!(await esGestorOposicion(interaction, op))) {
                 logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: 'no tiene permiso' });
                 return interaction.reply({
-                    components: [cardTexto(`Solo instructores, superiores o quien solicitó la convocatoria pueden editar resultados.`)],
+                    components: [cardTexto(`Solo instructores, superiores o quien solicitó la convocatoria pueden editar asistencia y resultados.`)],
                     flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
                     allowedMentions: { parse: [] },
                 });
@@ -74,6 +74,9 @@ module.exports = [
 
             const actual = normalizarOposicion(op).resultados[userId] || {};
             const actualResultado = actual.resultado || 'pendiente';
+            const actualAsistencia = actual.asistencia === 'asistio' || actual.asistencia === 'no_asistio'
+                ? actual.asistencia
+                : 'sin_marcar';
 
             const notaInput = new TextInputBuilder()
                 .setCustomId('nota')
@@ -96,6 +99,19 @@ module.exports = [
                 .setTitle(recortar(`Resultado · ${opositor.nombre || userId}`, 45))
                 .addLabelComponents(
                     new LabelBuilder()
+                        .setLabel('Asistencia')
+                        .setDescription('Marca si asistió a la convocatoria')
+                        .setStringSelectMenuComponent(
+                            new StringSelectMenuBuilder()
+                                .setCustomId('asistencia')
+                                .setRequired(true)
+                                .addOptions([
+                                    { label: 'Asistió', value: 'asistio', default: actualAsistencia === 'asistio' },
+                                    { label: 'No asistió', value: 'no_asistio', default: actualAsistencia === 'no_asistio' },
+                                    { label: 'Sin marcar', value: 'sin_marcar', default: actualAsistencia === 'sin_marcar' },
+                                ])
+                        ),
+                    new LabelBuilder()
                         .setLabel('Resultado')
                         .setDescription('Marca cómo le fue al opositor')
                         .setStringSelectMenuComponent(
@@ -111,13 +127,13 @@ module.exports = [
                         .setLabel('Observaciones (opcional)')
                         .setTextInputComponent(observacionesInput),
                     new LabelBuilder()
-                        .setLabel('PDF de la nota (opcional)')
-                        .setDescription('Sube el PDF con la nota de este opositor')
+                        .setLabel('Archivos (opcional)')
+                        .setDescription('PDF u otros archivos (no .zip/.rar/.7z ni ejecutables)')
                         .setFileUploadComponent(
                             new FileUploadBuilder()
-                                .setCustomId('pdf')
+                                .setCustomId('archivos')
                                 .setMinValues(0)
-                                .setMaxValues(1)
+                                .setMaxValues(5)
                                 .setRequired(false)
                         )
                 );

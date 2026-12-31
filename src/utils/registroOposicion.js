@@ -4,7 +4,7 @@ const {
 } = require('discord.js');
 const { updateOposicion } = require('../database/oposiciones');
 const { envGuild, guildDeOposicion } = require('./servidores');
-const { ESTADO_LABELS, normalizarOposicion, listaOpositores, recortar, adjuntosDeOposicion } = require('./oposicionPanel');
+const { ESTADO_LABELS, normalizarOposicion, listaOpositores, textoAsistencia, recortar, adjuntosDeOposicion } = require('./oposicionPanel');
 const { construirAdjuntos } = require('./oposicionAdjuntos');
 const { formatearFechaHoraMadrid } = require('./tiempoMadrid');
 
@@ -32,6 +32,7 @@ async function resolverNombres(client, guildId, opRaw) {
     if (op.userId) ids.add(String(op.userId));
     if (op.encargado && op.encargado.id) ids.add(String(op.encargado.id));
     for (const inst of op.instructoresAsistentes) if (inst && inst.id) ids.add(String(inst.id));
+    for (const inst of op.instructoresAusentes) if (inst && inst.id) ids.add(String(inst.id));
     for (const p of op.participantes) if (p && p.id) ids.add(String(p.id));
     for (const id of op.unidos) if (id) ids.add(String(id));
     for (const a of op.agregados) {
@@ -57,6 +58,12 @@ async function resolverNombres(client, guildId, opRaw) {
     return nombres;
 }
 
+function textoAsistenciaCSV(valor) {
+    if (valor === 'asistio') return 'Asistió';
+    if (valor === 'no_asistio') return 'No asistió';
+    return 'Sin marcar';
+}
+
 function construirCSV(opRaw, nombres = {}) {
     const op = normalizarOposicion(opRaw);
     const opositores = listaOpositores(op);
@@ -76,7 +83,8 @@ function construirCSV(opRaw, nombres = {}) {
                 resultado: '',
                 nota: '',
                 observaciones: '',
-                pdf: '',
+                asistencia: '',
+                archivos: '',
             });
         }
         return personas.get(key);
@@ -100,6 +108,14 @@ function construirCSV(opRaw, nombres = {}) {
         if (!inst || !inst.id) continue;
         const row = asegurar(inst.id);
         row.tipos.add('Instructor');
+        row.asistencia = 'Asistió';
+        if (inst.nombre) row.nombre = inst.nombre;
+    }
+    for (const inst of op.instructoresAusentes) {
+        if (!inst || !inst.id) continue;
+        const row = asegurar(inst.id);
+        row.tipos.add('Instructor');
+        row.asistencia = 'No asistió';
         if (inst.nombre) row.nombre = inst.nombre;
     }
     for (const id of op.unidos) {
@@ -125,7 +141,8 @@ function construirCSV(opRaw, nombres = {}) {
         row.resultado = o.resultado;
         row.nota = o.nota;
         row.observaciones = o.observaciones;
-        row.pdf = (o.adjuntos || []).map(a => a.nombre || a.archivo || 'PDF').join(' | ');
+        row.asistencia = o.asistencia || null;
+        row.archivos = (o.adjuntos || []).map(a => a.nombre || a.archivo || 'archivo').join(' | ');
         if ((!row.nombre || row.nombre === row.id) && o.nombre) row.nombre = o.nombre;
         if (o.username && !row.username) row.username = o.username;
     }
@@ -136,21 +153,28 @@ function construirCSV(opRaw, nombres = {}) {
     const instructores = op.instructoresAsistentes
         .map(i => `${i.nombre || nombres[String(i.id)] || ''} (${i.id})`.trim())
         .join(' | ');
+    const instructoresAusentes = op.instructoresAusentes
+        .map(i => `${i.nombre || nombres[String(i.id)] || ''} (${i.id})`.trim())
+        .join(' | ');
     const solicitante = [nombres[String(op.userId)] || '', op.userId ? `(${op.userId})` : ''].join(' ').trim();
 
     const cabecera = [
         'Codigo', 'Estado', 'Fecha', 'Hora', 'Iniciada', 'Finalizada',
-        'Solicitante', 'AceptadaPor', 'Encargado', 'Instructores asistentes',
-        'Tipo', 'Usuario', 'Usuario ID', 'Se unio', 'Resultado', 'Nota', 'Observaciones', 'PDF',
+        'Solicitante', 'AceptadaPor', 'Encargado', 'Instructores asistentes', 'Instructores ausentes',
+        'Tipo', 'Usuario', 'Usuario ID', 'Asistencia', 'Se unio', 'Resultado', 'Nota', 'Observaciones', 'Archivos',
     ];
     const lineas = [cabecera.join(';')];
     const filas = [...personas.values()];
     if (!filas.length) {
-        filas.push({ id: '', nombre: '', username: '', tipos: new Set(), seUnio: false, resultado: '', nota: '', observaciones: '', pdf: '' });
+        filas.push({ id: '', nombre: '', username: '', tipos: new Set(), seUnio: false, resultado: '', nota: '', observaciones: '', asistencia: '', archivos: '' });
     }
 
     for (const row of filas) {
         const esOpositor = row.tipos.has('Opositor');
+        const esInstructor = row.tipos.has('Instructor');
+        const asistencia = esOpositor
+            ? textoAsistenciaCSV(row.asistencia)
+            : (esInstructor ? (row.asistencia || 'Sin marcar') : '');
         const valores = [
             op.code || '',
             ESTADO_LABELS[op.estado] || op.estado || '',
@@ -162,14 +186,16 @@ function construirCSV(opRaw, nombres = {}) {
             op.aceptadoPorTag || '',
             encargado,
             instructores,
+            instructoresAusentes,
             [...row.tipos].join(' / '),
             row.nombre || row.username || '',
             row.id || '',
+            asistencia,
             esOpositor ? (row.seUnio ? 'Sí' : 'No') : '',
             esOpositor ? resultadoLegible(row.resultado || 'pendiente') : '',
             esOpositor ? row.nota || '' : '',
             esOpositor ? row.observaciones || '' : '',
-            esOpositor ? row.pdf || '' : '',
+            esOpositor ? row.archivos || '' : '',
         ];
         lineas.push(valores.map(campoCSV).join(';'));
     }
@@ -206,29 +232,36 @@ function buildResumenRegistro(opRaw, nombres = {}) {
     lineas.push('**Instructores a cargo:**');
     if (instructores.length) {
         for (const i of instructores.slice(0, 30)) {
-            lineas.push(`${i.id} (${nombreDe(i.id, i.nombre)})`);
+            lineas.push(`${i.id} (${nombreDe(i.id, i.nombre)}) — Asistió`);
         }
         if (instructores.length > 30) {
-            lineas.push(`… y ${instructores.length - 30} más (en el CSV).`);
+            lineas.push(`… y ${instructores.length - 30} más (en el Excel).`);
         }
     } else {
-        lineas.push('Ninguno anotado');
+        lineas.push('Ninguno anotado como asistente');
+    }
+    const ausentes = op.instructoresAusentes.filter(i => i && i.id);
+    if (ausentes.length) {
+        lineas.push('**Instructores que no asistieron:**');
+        for (const i of ausentes.slice(0, 30)) {
+            lineas.push(`${i.id} (${nombreDe(i.id, i.nombre)})`);
+        }
     }
     lineas.push('');
 
     lineas.push('**Opositores:**');
     if (opositores.length) {
         for (const o of opositores.slice(0, 30)) {
-            const partes = [resultadoLegible(o.resultado)];
+            const partes = [textoAsistencia(o.asistencia), resultadoLegible(o.resultado)];
             if (o.nota) partes.push(`Nota: ${recortar(o.nota, 30)}`);
             if (o.observaciones) partes.push(recortar(o.observaciones, 60));
             if (o.adjuntos && o.adjuntos.length) {
-                partes.push(`PDF: ${recortar(o.adjuntos.map(a => a.nombre || 'PDF').join(', '), 60)}`);
+                partes.push(`Archivos: ${recortar(o.adjuntos.map(a => a.nombre || 'archivo').join(', '), 60)}`);
             }
             lineas.push(`${o.id} (${nombreDe(o.id, o.nombre || o.username)}) — ${partes.join(' · ')}`);
         }
         if (opositores.length > 30) {
-            lineas.push(`… y ${opositores.length - 30} más (en el CSV).`);
+            lineas.push(`… y ${opositores.length - 30} más (en el Excel).`);
         }
         lineas.push(`Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes}`);
     } else {
@@ -238,9 +271,9 @@ function buildResumenRegistro(opRaw, nombres = {}) {
 
     const pdfs = adjuntosDeOposicion(op);
     if (pdfs.length) {
-        lineas.push(`**PDFs:** ${recortar(pdfs.map(a => a.nombre || 'PDF').join(', '), 300)}`);
+        lineas.push(`**Archivos:** ${recortar(pdfs.map(a => a.nombre || 'archivo').join(', '), 300)}`);
     }
-    lineas.push('**Datos completos:** en el archivo CSV adjunto (se abre con Excel).');
+    lineas.push('**Datos completos:** en el archivo Excel adjunto (.csv que se abre con Excel).');
 
     return new EmbedBuilder()
         .setColor(0x2b2d31)

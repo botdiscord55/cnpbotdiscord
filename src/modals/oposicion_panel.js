@@ -2,7 +2,7 @@ const { MessageFlagsBitField } = require('discord.js');
 const { getOposicion, updateOposicion } = require('../database/oposiciones');
 const { guildDeOposicion, rolesDe } = require('../utils/servidores');
 const { normalizarOposicion, esGestorOposicion, buildOposicionPanel, cardTexto, adjuntosDeResultado } = require('../utils/oposicionPanel');
-const { guardarPdfAdjunto } = require('../utils/oposicionAdjuntos');
+const { guardarArchivoAdjunto } = require('../utils/oposicionAdjuntos');
 const { logAction } = require('../utils/actionLog');
 
 async function errorModal(interaction, texto, motivo = '') {
@@ -89,70 +89,124 @@ module.exports = [
             if (!op) return;
 
             const norm = normalizarOposicion(op);
-            const agregados = [];
-            try {
-                const ids = interaction.fields.getStringSelectValues('instructores_add') || [];
-                for (const rawId of ids) {
-                    const id = String(rawId);
-                    let m = interaction.guild && interaction.guild.members && interaction.guild.members.cache
-                        ? interaction.guild.members.cache.get(id)
-                        : null;
-                    if (!m && interaction.guild && interaction.guild.members && typeof interaction.guild.members.fetch === 'function') {
-                        try { m = await interaction.guild.members.fetch(id); } catch {}
-                    }
-                    const user = (m && m.user) || {};
-                    agregados.push({
-                        id,
-                        nombre: (m && m.nickname) || user.globalName || user.username || id,
-                    });
+            const leerIds = (nombre) => {
+                try { return [...(interaction.fields.getStringSelectValues(nombre) || [])].map(String); } catch { return []; }
+            };
+            const nombreDeId = async (id) => {
+                let m = interaction.guild && interaction.guild.members && interaction.guild.members.cache
+                    ? interaction.guild.members.cache.get(id)
+                    : null;
+                if (!m && interaction.guild && interaction.guild.members && typeof interaction.guild.members.fetch === 'function') {
+                    try { m = await interaction.guild.members.fetch(id); } catch {}
                 }
-            } catch {}
+                const user = (m && m.user) || {};
+                return (m && m.nickname) || user.globalName || user.username || id;
+            };
+
+            const addIds = leerIds('instructores_add');
+            const quitarIds = new Set(leerIds('instructores_remove'));
+            const ausentesIds = leerIds('instructores_ausentes');
+            const quitarAusentesIds = new Set(leerIds('instructores_quitar_ausentes'));
+
             // Compatibilidad con modales antiguos que usaban selector de usuarios/miembros.
-            if (!agregados.length) {
+            if (!addIds.length) {
                 try {
                     const col = interaction.fields.getSelectedMembers('instructores_add');
-                    if (col) {
-                        for (const m of col.values()) {
-                            const user = (m && m.user) || m || {};
-                            agregados.push({
-                                id: String(m.id || user.id),
-                                nombre: (m && m.nickname) || user.globalName || user.username || String(m.id || user.id),
-                            });
-                        }
-                    }
+                    if (col) for (const m of col.values()) addIds.push(String(m.id || (m.user && m.user.id)));
                 } catch {}
-                if (!agregados.length) {
+                if (!addIds.length) {
                     try {
                         const col = interaction.fields.getSelectedUsers('instructores_add');
-                        if (col) {
-                            for (const u of col.values()) {
-                                agregados.push({
-                                    id: String(u.id),
-                                    nombre: u.globalName || u.username || String(u.id),
-                                });
-                            }
-                        }
+                        if (col) for (const u of col.values()) addIds.push(String(u.id));
                     } catch {}
                 }
             }
 
-            let quitar = [];
-            try { quitar = [...(interaction.fields.getStringSelectValues('instructores_remove') || [])]; } catch {}
-            const quitSet = new Set(quitar.map(String));
-
-            const porId = new Map();
+            const asistentes = new Map();
             for (const inst of norm.instructoresAsistentes) {
                 if (!inst || !inst.id) continue;
                 const id = String(inst.id);
-                if (quitSet.has(id)) continue;
-                porId.set(id, { id, nombre: inst.nombre || id });
+                if (quitarIds.has(id)) continue;
+                asistentes.set(id, { id, nombre: inst.nombre || id });
             }
-            for (const inst of agregados) {
-                if (!inst.id || quitSet.has(inst.id)) continue;
-                if (!porId.has(inst.id)) porId.set(inst.id, inst);
+            for (const id of addIds) {
+                if (!id) continue;
+                asistentes.set(id, { id, nombre: await nombreDeId(id) });
             }
 
-            const updated = updateOposicion(code, { instructoresAsistentes: [...porId.values()] });
+            const ausentes = new Map();
+            for (const inst of norm.instructoresAusentes) {
+                if (!inst || !inst.id) continue;
+                const id = String(inst.id);
+                if (quitarAusentesIds.has(id) || addIds.includes(id)) continue;
+                ausentes.set(id, { id, nombre: inst.nombre || id });
+            }
+            for (const id of ausentesIds) {
+                if (!id || asistentes.has(id)) continue;
+                ausentes.set(id, { id, nombre: await nombreDeId(id) });
+            }
+            for (const id of asistentes.keys()) ausentes.delete(id);
+
+            const updated = updateOposicion(code, {
+                instructoresAsistentes: [...asistentes.values()],
+                instructoresAusentes: [...ausentes.values()],
+            });
+            return editarPanel(interaction, code, updated);
+        },
+    },
+    {
+        customId: 'modal_opos_add_opos_',
+        execute: async (interaction) => {
+            await interaction.deferUpdate();
+            const code = interaction.customId.slice('modal_opos_add_opos_'.length);
+            const op = await cargarOposicionModal(interaction, code);
+            if (!op) return;
+
+            const norm = normalizarOposicion(op);
+            const seleccionados = [];
+            try {
+                const col = interaction.fields.getSelectedMembers('opositor_add');
+                if (col) for (const m of col.values()) seleccionados.push(m);
+            } catch {}
+            if (!seleccionados.length) {
+                try {
+                    const col = interaction.fields.getSelectedUsers('opositor_add');
+                    if (col) for (const u of col.values()) seleccionados.push(u);
+                } catch {}
+            }
+            if (!seleccionados.length) return errorModal(interaction, 'No has elegido ninguna persona.');
+
+            const participantes = [...norm.participantes];
+            const agregados = [...norm.agregados];
+            const yaOpos = new Set();
+            for (const p of participantes) {
+                if (p && p.id && (!p.tipo || String(p.tipo).toLowerCase() === 'opositor')) yaOpos.add(String(p.id));
+            }
+            for (const a of agregados) {
+                if (a && typeof a === 'object' && a.id) yaOpos.add(String(a.id));
+                else if (a) yaOpos.add(String(a));
+            }
+            for (const r of Object.keys(norm.resultados || {})) yaOpos.add(String(r));
+
+            for (const persona of seleccionados) {
+                const id = String(persona.id || (persona.user && persona.user.id) || '');
+                if (!id || yaOpos.has(id)) continue;
+                const user = persona.user || persona;
+                const apodo = persona.nickname || user.globalName || user.username || id;
+                agregados.push({ id, nombre: apodo, agregadoPor: interaction.user.id, agregadoEn: new Date().toISOString() });
+                participantes.push({
+                    id,
+                    username: user.username || '',
+                    apodo,
+                    nombre: apodo,
+                    tipo: 'Opositor',
+                    agregadoPor: interaction.user.id,
+                    agregadoEn: new Date().toISOString(),
+                });
+                yaOpos.add(id);
+            }
+
+            const updated = updateOposicion(code, { participantes, agregados });
             return editarPanel(interaction, code, updated);
         },
     },
@@ -174,31 +228,53 @@ module.exports = [
                 if (['pendiente', 'aprobado', 'suspendido'].includes(valores[0])) resultado = valores[0];
             } catch {}
 
+            let asistenciaLeida = null;
+            try {
+                const valores = interaction.fields.getStringSelectValues('asistencia') || [];
+                if (['asistio', 'no_asistio', 'sin_marcar'].includes(valores[0])) asistenciaLeida = valores[0];
+            } catch {}
+
             let nota = '';
             try { nota = String(interaction.fields.getTextInputValue('nota') || '').trim(); } catch {}
+            if (/^\d+([.,]\d+)?$/.test(nota)) nota = nota.replace('.', ',');
             let observaciones = '';
             try { observaciones = String(interaction.fields.getTextInputValue('observaciones') || '').trim(); } catch {}
 
-            let archivo = null;
-            try { archivo = primerValor(interaction.fields.getUploadedFiles('pdf')); } catch {}
-            let metaPdf = null;
-            let avisoPdf = '';
-            if (archivo) {
+            const subidos = [];
+            const recolectar = (id) => {
                 try {
-                    metaPdf = await guardarPdfAdjunto({ code, attachment: archivo, userId: interaction.user.id });
+                    const col = interaction.fields.getUploadedFiles(id);
+                    if (!col) return;
+                    if (typeof col.values === 'function') subidos.push(...[...col.values()].filter(Boolean));
+                    else if (typeof col.first === 'function') { const f = col.first(); if (f) subidos.push(f); }
+                } catch {}
+            };
+            recolectar('archivos');
+            recolectar('pdf');
+            const metas = [];
+            const avisos = [];
+            for (const archivo of subidos) {
+                try {
+                    const meta = await guardarArchivoAdjunto({ code, attachment: archivo, userId: interaction.user.id });
+                    metas.push(meta);
                 } catch (e) {
-                    avisoPdf = e && e.message ? e.message : 'No se pudo guardar el PDF.';
-                    logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: `no se pudo guardar el PDF: ${avisoPdf}` });
+                    const msg = e && e.message ? e.message : 'No se pudo guardar el archivo.';
+                    avisos.push(`${(archivo && archivo.name) || 'archivo'}: ${msg}`);
+                    logAction(interaction, { tipo: 'accion', estado: 'warning', nombre: 'editar el resultado de un opositor', motivo: `no se pudo guardar un archivo: ${msg}` });
                 }
             }
 
             const actual = getOposicion(code) || op;
             const resultados = { ...(actual.resultados || {}) };
             const previo = resultados[userId] || {};
+            const asistencia = asistenciaLeida === null
+                ? (previo.asistencia || null)
+                : (asistenciaLeida === 'sin_marcar' ? null : asistenciaLeida);
             const adjuntos = adjuntosDeResultado(previo);
-            if (metaPdf) adjuntos.push(metaPdf);
+            for (const meta of metas) adjuntos.push(meta);
             resultados[userId] = {
                 ...previo,
+                asistencia,
                 resultado,
                 nota: nota.slice(0, 50),
                 observaciones: observaciones.slice(0, 300),
@@ -209,9 +285,9 @@ module.exports = [
 
             const updated = updateOposicion(code, { resultados });
             await editarPanel(interaction, code, updated);
-            if (avisoPdf) {
+            if (avisos.length) {
                 return interaction.followUp({
-                    components: [cardTexto(`La nota se guardó, pero el PDF no se pudo guardar: ${avisoPdf}`)],
+                    components: [cardTexto(`Se guardó la ficha, pero algunos archivos no se pudieron guardar:\n${avisos.map(a => `• ${a}`).join('\n')}`)],
                     flags: MessageFlagsBitField.Flags.IsComponentsV2 | MessageFlagsBitField.Flags.Ephemeral,
                     allowedMentions: { parse: [] },
                 });

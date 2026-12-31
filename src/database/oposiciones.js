@@ -39,6 +39,7 @@ function createOposicion(data) {
         fechaInicio: null,
         encargado: null,
         instructoresAsistentes: null,
+        instructoresAusentes: [],
         resultados: {},
         agregados: [],
         adjuntos: [],

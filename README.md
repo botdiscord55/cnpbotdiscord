@@ -33,11 +33,14 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 - `/oposicion solicitar`: pide una convocatoria (fecha y hora).
 - Botones para que superiores acepten o denieguen la solicitud.
 - Publicación de la convocatoria con imagen, menciones a roles implicados y reacciones de confirmación de asistencia.
-- `/oposicion estado`: panel de la oposición (pendiente, en curso, finalizada o cancelada) con encargado, instructores asistentes (el selector solo ofrece candidatos con rol que aún no estén añadidos), selector «Poner nota o resultado a un opositor» (nota, observaciones y PDF de la nota, máx. 15 MB) y selector «Ver ficha» que muestra una tarjeta con la información, nota y PDF adjunto de cada opositor. Iniciar y finalizar responden al instante y dejan la lectura de reacciones/registro/limpieza en segundo plano.
-- Botones para iniciar, finalizar, cancelar, descargar la lista de asistentes, desactivar o reactivar inscripciones, exportar CSV y reenviar el registro.
+- `/oposicion estado [código]`: panel efímero de gestión (si no se pasa código, coge la convocatoria activa). Muestra estado, encargado, instructores asistentes y ausentes, opositores con su asistencia manual, resultado, nota y archivos. Incluye:
+  - Selector «Poner nota o asistencia a un opositor»: abre un modal con asistencia (Asistió / No asistió / Sin marcar), resultado, nota en décimas, observaciones y hasta 5 archivos (PDF u otros; se bloquean comprimidos como .zip/.rar/.7z y ejecutables/scripts; máx. 15 MB cada uno).
+  - Selector «Ver ficha»: tarjeta efímera con información, asistencia, nota y archivos descargables.
+  - Botones «A cargo», «Instructores» (añadir asistentes, quitarlos, marcar y desmarcar no asistentes; solo candidatos con rol no añadidos), «Añadir opositor», «Ver archivos», «Descargar Excel» (hoja de cálculo .csv con asistentes, notas y archivos, disponible en cualquier estado) e iniciar/finalizar/cancelar/desactivar unirse/reenviar registro.
+  - Todo se puede editar en cualquier momento (también con la convocatoria finalizada) sin tener que cerrarla; la asistencia es 100 % manual. Iniciar y finalizar responden al instante y dejan la lectura de reacciones/registro/limpieza en segundo plano.
 - `/oposicion agregar`: agrega un opositor a la convocatoria en curso.
 - `/oposicion resultado`: registra aprobado o suspendido (hasta 2/2), actualiza roles y lo refleja en la convocatoria en curso; lleva el control de suspendidas.
-- Al finalizar (manual o automáticamente) se envía al canal de registros un resumen con CSV compatible con Excel y los PDFs adjuntos.
+- Al finalizar (manual o automáticamente) se envía al canal de registros un resumen con el Excel (.csv) y los archivos adjuntos.
 - `/oposicion ver`: listado paginado de oposiciones activas (solo superiores).
 - `/oposicion eliminar`: elimina una oposición registrada (solo superiores).
 - Cierre automático de convocatorias vencidas (`oposicionesSweep`).
@@ -58,7 +61,7 @@ Bot de Discord (Node.js + discord.js v14) para gestionar la academia de rol del 
 |---|---|---|
 | `/enviar plantilla` | Rellena y envía la plantilla de ingreso | Usuario sin plantilla aceptada, en el canal configurado |
 | `/oposicion solicitar` | Solicita una convocatoria | Usuarios |
-| `/oposicion estado` | Panel de gestión de una oposición por código | Solicitante, instructores o superiores |
+| `/oposicion estado` | Panel de gestión de una oposición (por código o la activa) | Solicitante, instructores o superiores |
 | `/oposicion agregar` | Agrega un opositor a la convocatoria en curso | Solicitante, instructores o superiores |
 | `/oposicion resultado` | Apunta aprobado/suspendido | Superiores |
 | `/oposicion ver` | Lista oposiciones activas | Superiores |

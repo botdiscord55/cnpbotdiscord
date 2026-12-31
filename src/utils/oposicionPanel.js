@@ -74,6 +74,7 @@ function normalizarOposicion(opRaw) {
     const unidos = Array.isArray(op.unidos) ? op.unidos : [];
     const agregados = Array.isArray(op.agregados) ? op.agregados : [];
     const adjuntos = Array.isArray(op.adjuntos) ? op.adjuntos : [];
+    const instructoresAusentes = Array.isArray(op.instructoresAusentes) ? op.instructoresAusentes : [];
 
     let instructoresAsistentes = Array.isArray(op.instructoresAsistentes)
         ? op.instructoresAsistentes
@@ -99,6 +100,7 @@ function normalizarOposicion(opRaw) {
         agregados,
         adjuntos,
         instructoresAsistentes,
+        instructoresAusentes,
     };
 }
 
@@ -151,9 +153,16 @@ function listaOpositores(opRaw) {
             resultado: r.resultado || 'pendiente',
             nota: r.nota || '',
             observaciones: r.observaciones || '',
+            asistencia: r.asistencia === 'asistio' || r.asistencia === 'no_asistio' ? r.asistencia : null,
             adjuntos: adjuntosDeResultado(r),
         };
     });
+}
+
+function textoAsistencia(valor) {
+    if (valor === 'asistio') return 'Asistió';
+    if (valor === 'no_asistio') return 'No asistió';
+    return 'Sin marcar';
 }
 
 async function esGestorOposicion(ctx, op) {
@@ -210,6 +219,10 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
     } else {
         lineas.push('**Instructores asistentes:** ninguno anotado');
     }
+    if (op.instructoresAusentes.length) {
+        const nombres = op.instructoresAusentes.map(i => (i.id ? `<@${i.id}>` : i.nombre || '—'));
+        lineas.push(`**Instructores que no asistieron (${op.instructoresAusentes.length}):** ${recortar(nombres.join(', '), 600)}`);
+    }
 
     if (op.fechaInicio) lineas.push(`**Iniciada:** ${formatearFechaHoraMadrid(op.fechaInicio)}`);
     if (op.fechaFin) lineas.push(`**Finalizada:** ${formatearFechaHoraMadrid(op.fechaFin)}`);
@@ -225,26 +238,31 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
     const aprobados = opositores.filter(o => o.resultado === 'aprobado').length;
     const suspendidos = opositores.filter(o => o.resultado === 'suspendido').length;
     const pendientes = opositores.length - aprobados - suspendidos;
+    const asistieron = opositores.filter(o => o.asistencia === 'asistio').length;
+    const noAsistieron = opositores.filter(o => o.asistencia === 'no_asistio').length;
 
-    lineas.push(`**Opositores (${opositores.length})** — Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes}`);
+    lineas.push(`**Opositores (${opositores.length})** — Aprobados: ${aprobados} · Suspendidos: ${suspendidos} · Sin resultado: ${pendientes} · Asistieron: ${asistieron} · No asistieron: ${noAsistieron}`);
     if (!opositores.length) {
-        lineas.push('Agrégalos con `/oposicion agregar` o con el botón **Unirse a la convocatoria**.');
+        lineas.push('Agrégalos con `/oposicion agregar`, con el botón **Unirse a la convocatoria** o con **Añadir opositor**.');
     } else {
         for (const o of opositores.slice(0, 20)) {
             const nota = o.nota ? ` · Nota: ${recortar(o.nota, 30)}` : '';
             const obs = o.observaciones ? ` · ${recortar(o.observaciones, 40)}` : '';
-            const pdf = o.adjuntos.length
-                ? ` · PDF: ${recortar(o.adjuntos.map(a => a.nombre || a.archivo || 'PDF').join(', '), 60)}`
+            const archivos = o.adjuntos.length
+                ? ` · Archivos: ${recortar(o.adjuntos.map(a => a.nombre || a.archivo || 'archivo').join(', '), 60)}`
                 : '';
-            lineas.push(`• <@${o.id}> — ${resultadoTexto(o.resultado)}${nota}${obs}${pdf}`);
+            lineas.push(`• <@${o.id}> — ${textoAsistencia(o.asistencia)} · ${resultadoTexto(o.resultado)}${nota}${obs}${archivos}`);
         }
         if (opositores.length > 20) {
             lineas.push(`… y ${opositores.length - 20} más (elige abajo para editarlos).`);
         }
         if (puedeGestionar && estado !== 'cancelada') {
             lineas.push('');
-            lineas.push('**Para poner la nota:** elige al opositor en el menú de abajo («Poner nota o resultado a un opositor») y rellena el formulario.');
+            lineas.push('**Poner nota/asistencia:** elige al opositor en el menú de abajo («Poner nota o asistencia a un opositor») y rellena el formulario (nota en décimas y archivos opcionales).');
         }
+    }
+    if (puedeGestionar) {
+        lineas.push('**Excel:** hoja de cálculo (se abre en Excel/Sheets) con asistentes, notas y archivos; se descarga con **Descargar Excel**.');
     }
 
     const embed = new EmbedBuilder()
@@ -259,10 +277,11 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
         const fila = new ActionRowBuilder().addComponents(
             boton(`opos_encargado_${code}`, 'A cargo', ButtonStyle.Secondary, 'emoji_ciudadano', '👤'),
             boton(`opos_instructores_${code}`, 'Instructores', ButtonStyle.Secondary, 'emoji_libreta', '👮'),
+            boton(`opos_add_opos_${code}`, 'Añadir opositor', ButtonStyle.Secondary, null, '➕'),
         );
         if (pdfs.length) {
             fila.addComponents(
-                boton(`opos_adjuntos_${code}`, 'Ver PDFs', ButtonStyle.Secondary, null, '📄')
+                boton(`opos_adjuntos_${code}`, 'Ver archivos', ButtonStyle.Secondary, null, '📄')
             );
         }
         rows.push(fila);
@@ -270,7 +289,8 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
         if (opositores.length) {
             const opciones = opositores.slice(0, 25).map(o => {
                 const nota = o.nota ? ` · ${o.nota}` : '';
-                const descripcion = `${resultadoTexto(o.resultado)}${nota}${o.observaciones ? ` · ${o.observaciones}` : ''}`;
+                const asistencia = textoAsistencia(o.asistencia);
+                const descripcion = `${asistencia} · ${resultadoTexto(o.resultado)}${nota}${o.observaciones ? ` · ${o.observaciones}` : ''}`;
                 return {
                     label: recortar(`${o.nombre || o.id}${o.nota ? ` · ${o.nota}` : ''}`, 100),
                     description: recortar(descripcion, 100),
@@ -281,20 +301,20 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
                 new ActionRowBuilder().addComponents(
                     new StringSelectMenuBuilder()
                         .setCustomId(`opos_res_sel_${code}`)
-                        .setPlaceholder('Poner nota o resultado a un opositor')
+                        .setPlaceholder('Poner nota o asistencia a un opositor')
                         .addOptions(opciones)
                 )
             );
             const opcionesVer = opositores.slice(0, 25).map(o => ({
                 label: recortar(`${o.nombre || o.id}${o.nota ? ` · ${o.nota}` : ''}`, 100),
-                description: recortar(`${resultadoTexto(o.resultado)}${o.adjuntos.length ? ' · PDF adjunto' : ''}`, 100),
+                description: recortar(`${textoAsistencia(o.asistencia)} · ${resultadoTexto(o.resultado)}${o.adjuntos.length ? ' · con archivos' : ''}`, 100),
                 value: o.id,
             }));
             rows.push(
                 new ActionRowBuilder().addComponents(
                     new StringSelectMenuBuilder()
                         .setCustomId(`opos_ver_sel_${code}`)
-                        .setPlaceholder('Ver ficha de un opositor (nota y PDF)')
+                        .setPlaceholder('Ver ficha de un opositor (nota y archivos)')
                         .addOptions(opcionesVer)
                 )
             );
@@ -305,6 +325,7 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
                 new ActionRowBuilder().addComponents(
                     boton(`iniciar_oposicion_${code}`, 'Iniciar', ButtonStyle.Success, 'emoji_greentick', '▶️'),
                     boton(`cancelar_oposicion_${code}`, 'Cancelar', ButtonStyle.Danger, 'emoji_redtick', '⛔'),
+                    boton(`opos_exportar_${code}`, 'Descargar Excel', ButtonStyle.Secondary, null, '📊'),
                 )
             );
         } else if (estado === 'en_curso') {
@@ -320,11 +341,14 @@ function buildOposicionPanel(code, opRaw, { puedeGestionar = false } = {}) {
                     boton(`desactivar_unirse_${code}`, 'Desactivar unirse', ButtonStyle.Danger, null, '🚫')
                 );
             }
+            fila.addComponents(
+                boton(`opos_exportar_${code}`, 'Descargar Excel', ButtonStyle.Secondary, null, '📊')
+            );
             rows.push(fila);
         } else if (estado === 'finalizada') {
             rows.push(
                 new ActionRowBuilder().addComponents(
-                    boton(`opos_exportar_${code}`, 'Descargar CSV', ButtonStyle.Secondary, null, '📄'),
+                    boton(`opos_exportar_${code}`, 'Descargar Excel', ButtonStyle.Secondary, null, '📊'),
                     boton(`opos_reenviar_reg_${code}`, 'Reenviar registro', ButtonStyle.Secondary, 'emoji_oposiciones', '📤'),
                 )
             );
@@ -342,10 +366,11 @@ function buildOpositorCard(code, opositor) {
     const lineas = [];
     lineas.push(`> **Usuario:** <@${o.id}>`);
     lineas.push(`> **Convocatoria:** \`${code}\``);
+    lineas.push(`> **Asistencia:** ${textoAsistencia(o.asistencia)}`);
     lineas.push(`> **Resultado:** ${resultadoTexto(resultado)}`);
     lineas.push(`> **Nota:** ${o.nota ? recortar(o.nota, 50) : 'sin nota'}`);
     lineas.push(`> **Observaciones:** ${o.observaciones ? recortar(o.observaciones, 300) : 'ninguna'}`);
-    lineas.push(`> **PDF:** ${adjuntos.length ? recortar(adjuntos.map(a => a.nombre || a.archivo || 'PDF').join(', '), 300) : 'ninguno'}`);
+    lineas.push(`> **Archivos:** ${adjuntos.length ? recortar(adjuntos.map(a => a.nombre || a.archivo || 'archivo').join(', '), 300) : 'ninguno'}`);
     return new EmbedBuilder()
         .setColor(color)
         .setTitle(recortar(`FICHA DE OPOSITOR · ${o.nombre || o.id || '—'}`, 256))
@@ -357,6 +382,7 @@ module.exports = {
     ESTADO_COLORES,
     normalizarOposicion,
     listaOpositores,
+    textoAsistencia,
     esGestorOposicion,
     buildOposicionPanel,
     buildOpositorCard,

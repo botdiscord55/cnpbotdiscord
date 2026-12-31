@@ -150,11 +150,15 @@ module.exports = [
             const op = await cargarParaGestionar(interaction, code);
             if (!op) return;
 
-            const actuales = normalizarOposicion(op).instructoresAsistentes.filter(i => i && i.id);
+            const norm = normalizarOposicion(op);
+            const actuales = norm.instructoresAsistentes.filter(i => i && i.id);
+            const ausentesActuales = norm.instructoresAusentes.filter(i => i && i.id);
             const candidatos = await instructoresCandidatos(interaction, op);
+            const yaAusentes = new Set(ausentesActuales.map(i => String(i.id)));
+            const paraMarcarAusentes = candidatos.filter(c => !yaAusentes.has(String(c.id)));
 
-            if (!actuales.length && !candidatos.length) {
-                return responderError(interaction, 'No hay instructores disponibles para añadir ni quitar.');
+            if (!actuales.length && !candidatos.length && !ausentesActuales.length) {
+                return responderError(interaction, 'No hay instructores disponibles para añadir, quitar o marcar.');
             }
 
             const modal = new ModalBuilder()
@@ -165,7 +169,7 @@ module.exports = [
                 const opciones = opcionesInstructores(candidatos);
                 modal.addLabelComponents(
                     new LabelBuilder()
-                        .setLabel('Añadir instructores')
+                        .setLabel('Añadir instructores que asistieron')
                         .setDescription(candidatos.length > 25
                             ? `Elige hasta 25 (hay ${candidatos.length} candidatos)`
                             : 'Elige los instructores que acudieron')
@@ -184,11 +188,45 @@ module.exports = [
                 const opciones = opcionesInstructores(actuales);
                 modal.addLabelComponents(
                     new LabelBuilder()
-                        .setLabel('Quitar de la lista')
-                        .setDescription('Marca los que no acudieron')
+                        .setLabel('Quitar de asistentes')
+                        .setDescription('Quita a los que ya no quieras como asistentes')
                         .setStringSelectMenuComponent(
                             new StringSelectMenuBuilder()
                                 .setCustomId('instructores_remove')
+                                .setMinValues(0)
+                                .setMaxValues(opciones.length)
+                                .setRequired(false)
+                                .addOptions(opciones)
+                        )
+                );
+            }
+
+            if (paraMarcarAusentes.length) {
+                const opciones = opcionesInstructores(paraMarcarAusentes);
+                modal.addLabelComponents(
+                    new LabelBuilder()
+                        .setLabel('Marcar instructores que NO asistieron')
+                        .setDescription('Se guardan como no asistentes')
+                        .setStringSelectMenuComponent(
+                            new StringSelectMenuBuilder()
+                                .setCustomId('instructores_ausentes')
+                                .setMinValues(0)
+                                .setMaxValues(opciones.length)
+                                .setRequired(false)
+                                .addOptions(opciones)
+                        )
+                );
+            }
+
+            if (ausentesActuales.length) {
+                const opciones = opcionesInstructores(ausentesActuales);
+                modal.addLabelComponents(
+                    new LabelBuilder()
+                        .setLabel('Quitar de no asistieron')
+                        .setDescription('Quita la marca de inasistencia')
+                        .setStringSelectMenuComponent(
+                            new StringSelectMenuBuilder()
+                                .setCustomId('instructores_quitar_ausentes')
                                 .setMinValues(0)
                                 .setMaxValues(opciones.length)
                                 .setRequired(false)
@@ -209,6 +247,39 @@ module.exports = [
         },
     },
     {
+        customId: 'opos_add_opos_',
+        execute: async (interaction) => {
+            const code = interaction.customId.slice('opos_add_opos_'.length);
+            const op = await cargarParaGestionar(interaction, code);
+            if (!op) return;
+
+            const modal = new ModalBuilder()
+                .setCustomId(`modal_opos_add_opos_${code}`)
+                .setTitle('Añadir opositores')
+                .addLabelComponents(
+                    new LabelBuilder()
+                        .setLabel('Personas a añadir')
+                        .setDescription('Elige hasta 10 personas para la convocatoria')
+                        .setUserSelectMenuComponent(
+                            new UserSelectMenuBuilder()
+                                .setCustomId('opositor_add')
+                                .setMinValues(1)
+                                .setMaxValues(10)
+                                .setRequired(true)
+                        )
+                );
+            try {
+                await interaction.showModal(modal);
+            } catch (e) {
+                console.error('[Oposiciones] No se pudo abrir el modal de añadir opositor:', e && e.message ? e.message : e);
+                logAction(interaction, { tipo: 'accion', estado: 'error', nombre: 'gestionar la convocatoria', motivo: 'no se pudo abrir el formulario para añadir opositor' });
+                if (!interaction.replied && !interaction.deferred) {
+                    return responderError(interaction, 'No se pudo abrir el formulario. Inténtalo de nuevo.');
+                }
+            }
+        },
+    },
+    {
         customId: 'opos_adjuntos_',
         execute: async (interaction) => {
             await interaction.deferReply({ flags: MessageFlagsBitField.Flags.Ephemeral });
@@ -223,9 +294,9 @@ module.exports = [
             const adjuntos = adjuntosDeOposicion(op);
             const files = construirAdjuntos(code, adjuntos, 10);
             if (!files.length) {
-                return responderError(interaction, 'No hay ningún PDF guardado en esta convocatoria.');
+                return responderError(interaction, 'No hay ningún archivo guardado en esta convocatoria.');
             }
-            const container = cardTexto(`PDFs guardados de la convocatoria \`${code}\` (${files.length}).`, 0x81c784);
+            const container = cardTexto(`Archivos guardados de la convocatoria \`${code}\` (${files.length}).`, 0x81c784);
             return interaction.editReply({
                 components: [container],
                 files,
@@ -246,13 +317,10 @@ module.exports = [
             if (!(await esGestorOposicion(interaction, op))) {
                 return responderError(interaction, 'Solo instructores, superiores o quien solicitó la convocatoria pueden exportar el registro.', 'no tiene permiso');
             }
-            if (op.estado !== 'finalizada') {
-                return responderError(interaction, 'El registro solo está disponible cuando la convocatoria está finalizada.', 'la oposición no está finalizada');
-            }
             try {
                 const { buffer, nombre } = await exportarCSV(interaction.client, code, op);
                 const file = new AttachmentBuilder(buffer, { name: nombre });
-                const container = cardTexto(`Registro de \`${code}\` exportado: \`${nombre}\`.`, 0x81c784);
+                const container = cardTexto(`Excel de \`${code}\` descargado: \`${nombre}\` (hoja de cálculo con asistentes, notas y archivos; se abre en Excel/Sheets).`, 0x81c784);
                 return interaction.editReply({
                     components: [container],
                     files: [file],
